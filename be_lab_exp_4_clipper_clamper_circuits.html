@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE Lab Exp 4: Clipper &amp; Clamper Circuits — Virtual Electronics Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .circuit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .ckt-btn {
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ckt-btn:hover { border-color: var(--indigo); }
+    .ckt-btn.active {
+      background: var(--indigo);
+      color: #fff;
+      border-color: var(--indigo);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.73rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+    }
+
+    .warn-banner {
+      display: none;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .warn-banner.show { display: block; }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & OSCILLOSCOPE
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 1.04rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .scope-wrap {
+      position: relative; width: 100%; height: 325px;
+      background: #090f1a; border: 2px solid #334155; border-radius: var(--radius-md); overflow: hidden;
+    }
+    .scope-wrap.mini { height: 220px; margin-bottom: 14px; }
+    .scope-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (WARM PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.72); color: #991b1b; }
+    [data-theme="dark"] .nb-box.warn { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: #ef4444; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.selected { border-color: var(--indigo); background: var(--indigo-soft); font-weight: 600; }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab Exp 4: Clipper &amp; Clamper Circuits</h1>
+          <p>Department of Electronics &amp; Communication Engineering · NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          1N4007 (0.7V) | 7 Wave-Shaping Circuits | RC Transient Solver
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual &amp; Viva</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Transfer &amp; Droop Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> Fault Diagnostic Quiz</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL & VIVA
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Diode Wave-Shaping &amp; DC Level Restoration</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          To realize and verify different <strong>Clipping</strong> (Positive Shunt, Negative Shunt, Biased Positive, and Combination Dual-Level)
+          and <strong>Clamping</strong> (Positive, Negative, and Biased Positive) circuits using <strong>1N4007</strong> silicon diodes,
+          observe the input and output waveforms on a Dual-Channel CRO, and study the effect of DC bias references and RC time constant ($\tau = R_L C$).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Components &amp; Equipment Required</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Silicon Junction Diodes</td><td class="mono">1N4007 (V_γ = 0.7 V, r_d ≈ 10 Ω)</td><td>2</td></tr>
+              <tr><td>2</td><td>Resistors</td><td class="mono">1 kΩ (series R), 10 kΩ, 47 kΩ, 100 kΩ (load R_L)</td><td>1 Set</td></tr>
+              <tr><td>3</td><td>Capacitors (Ceramic &amp; Electrolytic)</td><td class="mono">102 (1 nF), 103 (10 nF), 104 (0.1 µF), 1 µF, 10 µF</td><td>1 Set</td></tr>
+              <tr><td>4</td><td>Function Generator</td><td class="mono">Sine Wave 6 V_pp – 10 V_pp, 100 Hz – 10 kHz (default 1 kHz)</td><td>1</td></tr>
+              <tr><td>5</td><td>Dual Regulated Power Supply (RPS)</td><td class="mono">0 – 30 V DC (for Biased V_B1 = +2 V, V_B2 = −2 V)</td><td>1</td></tr>
+              <tr><td>6</td><td>Dual-Channel CRO &amp; Breadboard</td><td class="mono">20 MHz CRO (DC Coupling for Clampers) + Patch Cords</td><td>1 Set</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE INLINE SVG SCHEMATIC CARDS -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Shunt &amp; Combination Clipper Circuits</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 460 215" width="100%" height="205" aria-label="Shunt and Combination Clippers">
+              <!-- Ground rail -->
+              <line x1="25" y1="184" x2="435" y2="184" stroke="#0f172a" stroke-width="2"/>
+              <line x1="230" y1="184" x2="230" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="218" y1="196" x2="242" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="223" y1="202" x2="237" y2="202" stroke="#0f172a" stroke-width="2"/>
+              <!-- Vin Source -->
+              <line x1="42" y1="184" x2="42" y2="128" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="42" cy="110" r="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <path d="M 33 110 Q 37 100 42 110 T 51 110" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="42" y="84" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">V_in (1kHz)</text>
+              <line x1="42" y1="92" x2="42" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <!-- Series R = 1k -->
+              <line x1="42" y1="42" x2="82" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <rect x="82" y="34" width="46" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="105" y="26" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="bold">R = 1 kΩ</text>
+              <line x1="128" y1="42" x2="410" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <!-- Branch 1: D1 (Down) + VB1 (+2V) -->
+              <circle cx="185" cy="42" r="3" fill="#0f172a"/>
+              <line x1="185" y1="42" x2="185" y2="70" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="173,70 197,70 185,94" fill="#4f46e5" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="172" y1="94" x2="198" y2="94" stroke="#0f172a" stroke-width="2.5"/>
+              <text x="166" y="85" text-anchor="end" fill="#3730a3" font-size="9" font-weight="bold">D1</text>
+              <line x1="185" y1="94" x2="185" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- VB1 Battery (+ up) -->
+              <line x1="173" y1="128" x2="197" y2="128" stroke="#059669" stroke-width="2.4"/>
+              <line x1="178" y1="136" x2="192" y2="136" stroke="#059669" stroke-width="3.2"/>
+              <text x="166" y="136" text-anchor="end" fill="#059669" font-size="9" font-weight="bold">V_B1</text>
+              <line x1="185" y1="136" x2="185" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Branch 2: D2 (Up) + VB2 (-2V) -->
+              <circle cx="275" cy="42" r="3" fill="#0f172a"/>
+              <line x1="275" y1="42" x2="275" y2="70" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="262" y1="70" x2="288" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+              <polygon points="263,94 287,94 275,70" fill="#d97706" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="294" y="85" fill="#b45309" font-size="9" font-weight="bold">D2</text>
+              <line x1="275" y1="94" x2="275" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- VB2 Battery (- up) -->
+              <line x1="268" y1="128" x2="282" y2="128" stroke="#dc2626" stroke-width="3.2"/>
+              <line x1="263" y1="136" x2="287" y2="136" stroke="#dc2626" stroke-width="2.4"/>
+              <text x="294" y="136" fill="#dc2626" font-size="9" font-weight="bold">V_B2</text>
+              <line x1="275" y1="136" x2="275" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Load RL -->
+              <circle cx="360" cy="42" r="3" fill="#0f172a"/>
+              <line x1="360" y1="42" x2="360" y2="82" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="352" y="82" width="16" height="48" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="374" y="109" fill="#0f172a" font-size="9.5" font-weight="bold">R_L</text>
+              <line x1="360" y1="130" x2="360" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="410" cy="42" r="4" fill="#0284c7"/>
+              <text x="415" y="32" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="bold">V_out</text>
+            </svg>
+            <div class="svg-caption">Dual-Level Combination Clipper (omit D2 for Positive/Biased Positive; omit D1 &amp; V_B2 for Negative Shunt).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Positive, Negative &amp; Biased Clamper Circuits</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 460 215" width="100%" height="205" aria-label="Positive Negative and Biased Clampers">
+              <!-- Ground rail -->
+              <line x1="25" y1="184" x2="435" y2="184" stroke="#0f172a" stroke-width="2"/>
+              <line x1="230" y1="184" x2="230" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="218" y1="196" x2="242" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="223" y1="202" x2="237" y2="202" stroke="#0f172a" stroke-width="2"/>
+              <!-- Vin Source -->
+              <line x1="42" y1="184" x2="42" y2="128" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="42" cy="110" r="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <path d="M 33 110 Q 37 100 42 110 T 51 110" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="42" y="84" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">V_in (1kHz)</text>
+              <line x1="42" y1="92" x2="42" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <!-- Series Capacitor C -->
+              <line x1="42" y1="42" x2="108" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <line x1="108" y1="26" x2="108" y2="58" stroke="#059669" stroke-width="2.8"/>
+              <line x1="118" y1="26" x2="118" y2="58" stroke="#059669" stroke-width="2.8"/>
+              <text x="113" y="19" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="bold">C (10µF)</text>
+              <line x1="118" y1="42" x2="410" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <!-- Shunt Diode (Up for Positive Clamper) + Optional VB1 -->
+              <circle cx="215" cy="42" r="3" fill="#0f172a"/>
+              <line x1="215" y1="42" x2="215" y2="70" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="202" y1="70" x2="228" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+              <polygon points="203,94 227,94 215,70" fill="#059669" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="236" y="84" fill="#065f46" font-size="9" font-weight="bold">D (1N4007)</text>
+              <text x="236" y="96" fill="#64748b" font-size="8">Flip for Neg Clamper</text>
+              <line x1="215" y1="94" x2="215" y2="128" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Optional Bias VB1 -->
+              <line x1="203" y1="128" x2="227" y2="128" stroke="#d97706" stroke-width="2.4"/>
+              <line x1="208" y1="136" x2="222" y2="136" stroke="#d97706" stroke-width="3.2"/>
+              <text x="234" y="135" fill="#b45309" font-size="9" font-weight="bold">V_B1 (0V or +2V)</text>
+              <line x1="215" y1="136" x2="215" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Load Resistor RL -->
+              <circle cx="348" cy="42" r="3" fill="#0f172a"/>
+              <line x1="348" y1="42" x2="348" y2="82" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="340" y="82" width="16" height="48" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="364" y="108" fill="#0f172a" font-size="9.5" font-weight="bold">R_L (10k–100k)</text>
+              <line x1="348" y1="130" x2="348" y2="184" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="410" cy="42" r="4" fill="#0284c7"/>
+              <text x="415" y="32" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="bold">V_out (CRO DC)</text>
+            </svg>
+            <div class="svg-caption">Clamper Circuit: Series C stores DC shift V<sub>C</sub>; requires τ = R<sub>L</sub>C ≫ T and CRO in DC Coupling.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theory & Procedure -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">4. Theory — Clipping vs. Clamping</div></div>
+          <p style="font-size:0.89rem; color:var(--text-muted); margin-bottom:8px;">
+            <strong>Clippers (Limiters)</strong> remove portions of an input waveform above or below a chosen threshold voltage without altering the remaining signal.
+            <strong>Clampers (DC Restorers)</strong> add a positive or negative DC shift to the entire AC waveform without changing its peak-to-peak amplitude, provided the discharge time constant satisfies $\tau = R_L C \gg T$.
+          </p>
+          <div class="formula-box">
+            <strong>Clipper Thresholds:</strong> V<sub>clip+</sub> = +(V<sub>B1</sub> + V<sub>γ</sub>), &nbsp; V<sub>clip−</sub> = V<sub>B2</sub> − V<sub>γ</sub><br/>
+            <strong>Clamper Condition:</strong> τ = R<sub>L</sub> · C ≥ 10 · T &nbsp; (T = 1 / f)<br/>
+            <strong>Positive Clamper:</strong> V<sub>out,min</sub> = V<sub>B1</sub> − V<sub>γ</sub>, &nbsp; V<sub>DC</sub> ≈ V<sub>m</sub> + V<sub>B1</sub> − V<sub>γ</sub>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li>Connect the desired Clipper or Clamper circuit on the breadboard using `1N4007` diode(s).</li>
+            <li>Apply a $6\text{ V}_{pp}$ or $10\text{ V}_{pp}$, $1\text{ kHz}$ sine wave from the Function Generator.</li>
+            <li>For biased circuits, set $V_{B1} = +2\text{ V}$ (and $V_{B2} = -2\text{ V}$ for combination clipper) using the RPS.</li>
+            <li>Ensure the CRO is set to <strong>DC Coupling</strong>, align 0 V GND, and measure $V_{out,\max}$, $V_{out,\min}$, and DC shift $V_{DC}$.</li>
+            <li>For clampers, test small capacitors (`102`, `103`) vs. `10 µF` to observe capacitor droop when $\tau \le T$.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">6. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-workbench">
+        <!-- Left Controls Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Circuit &amp; Signal Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Select Wave-Shaping Circuit (7 Modes)</span></div>
+            <div class="circuit-grid" id="circuitSelector"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Quick Lab Manual Presets</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm" id="preManual6">Manual: 6Vpp, 1kHz, ±2V</button>
+              <button type="button" class="btn btn-emerald btn-sm" id="preManual10">10Vpp, 1kHz, ±2V</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Input Amplitude V<sub>in,pp</sub> (2–16 V)</span><span class="mono" style="color:var(--indigo);" id="lblVin">10.0 Vpp</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVin" min="2" max="16" step="0.5" value="10" />
+              <input type="number" id="numVin" min="2" max="16" step="0.5" value="10" />
+            </div>
+            <div class="control-label"><span>Frequency f (100 Hz – 10 kHz)</span><span class="mono" id="lblFreq">1000 Hz</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngFreq" min="100" max="10000" step="100" value="1000" />
+              <input type="number" id="numFreq" min="100" max="10000" step="100" value="1000" />
+            </div>
+          </div>
+
+          <div class="control-group" id="grpBias">
+            <div id="rowVb1">
+              <div class="control-label"><span>Bias Reference V<sub>B1</sub> (0 to +6 V)</span><span class="mono" style="color:var(--emerald);" id="lblVb1">+2.0 V</span></div>
+              <div class="control-input-row" style="margin-bottom:6px;">
+                <input type="range" id="rngVb1" min="0" max="6" step="0.2" value="2.0" />
+                <input type="number" id="numVb1" min="0" max="6" step="0.2" value="2.0" />
+              </div>
+            </div>
+            <div id="rowVb2">
+              <div class="control-label"><span>Bias Reference V<sub>B2</sub> (−6 to 0 V)</span><span class="mono" style="color:var(--red);" id="lblVb2">-2.0 V</span></div>
+              <div class="control-input-row">
+                <input type="range" id="rngVb2" min="-6" max="0" step="0.2" value="-2.0" />
+                <input type="number" id="numVb2" min="-6" max="0" step="0.2" value="-2.0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group" id="grpCap">
+            <div class="control-label"><span>Clamper Capacitor C</span><span class="mono" style="color:var(--emerald);" id="lblCap">10 µF</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm cap-btn" data-c="1e-9">1nF (102)</button>
+              <button type="button" class="btn btn-outline btn-sm cap-btn" data-c="1e-8">10nF (103)</button>
+              <button type="button" class="btn btn-outline btn-sm cap-btn" data-c="1e-7">0.1µF (104)</button>
+              <button type="button" class="btn btn-outline btn-sm cap-btn" data-c="1e-6">1 µF</button>
+              <button type="button" class="btn btn-primary btn-sm cap-btn" data-c="1e-5">10 µF</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Load Resistance R<sub>L</sub></span><span class="mono" id="lblRl">100 kΩ</span></div>
+            <div class="btn-group" style="margin-bottom:8px;">
+              <button type="button" class="btn btn-outline btn-sm rl-btn" data-rl="10000">10 kΩ</button>
+              <button type="button" class="btn btn-outline btn-sm rl-btn" data-rl="47000">47 kΩ</button>
+              <button type="button" class="btn btn-primary btn-sm rl-btn" data-rl="100000">100 kΩ</button>
+            </div>
+            <div class="control-label"><span>Diode Model &amp; CRO Coupling</span></div>
+            <div class="seg-group" style="margin-bottom:6px;">
+              <button type="button" class="seg-btn active" id="btnDiodeSi">1N4007 (0.7 V)</button>
+              <button type="button" class="seg-btn" id="btnDiodeIdeal">Ideal (0.0 V)</button>
+            </div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" id="btnCoupDc">CRO: DC Coupling</button>
+              <button type="button" class="seg-btn" id="btnCoupAc">CRO: AC Coupling</button>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnRecord" style="flex:1;">+ Record Reading</button>
+            <button type="button" class="btn btn-emerald" id="btnAutoAll">Auto-Record All 7</button>
+            <button type="button" class="btn btn-outline" id="btnExportCsv">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline" id="btnClearTbl">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right Readouts, CRO, Live SVG & Observation Table -->
+        <div>
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Input V<sub>in,peak</sub></div><div class="dmm-val" id="mVinPk">5.00 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output V<sub>out,max</sub></div><div class="dmm-val emerald" id="mVmax">0.70 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output V<sub>out,min</sub></div><div class="dmm-val amber" id="mVmin">-4.95 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output V<sub>out,pp</sub></div><div class="dmm-val" id="mVpp">5.65 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">DC Shift (V<sub>DC</sub>)</div><div class="dmm-val amber" id="mVdc">-1.36 V</div></div>
+            <div class="dmm-card"><div class="dmm-label" id="mMetricLbl">Clipped Level</div><div class="dmm-val emerald" id="mMetricVal">+0.70 V</div></div>
+          </div>
+
+          <div class="warn-banner" id="acWarnBanner">
+            ⚠ CRO AC Coupling Active: The DC clamping shift (V_DC) is blocked by the CRO input capacitor! Switch to DC Coupling to see the true clamped level.
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Dual-Channel Digital CRO (CH1 Blue: V<sub>in</sub> | CH2 Emerald: V<sub>out</sub>)</div>
+              <span class="badge badge-ok" id="croModeBadge">DC COUPLING</span>
+            </div>
+            <div class="scope-wrap"><canvas id="croCanvas"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Live Dynamic SVG Schematic -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" id="liveSvgTitle">Live Circuit: Positive Shunt Clipper</div>
+                <span class="badge badge-info" id="liveSvgBadge">CLIPPER</span>
+              </div>
+              <div class="svg-frame" id="liveSvgBox" style="min-height:195px;"></div>
+            </div>
+
+            <!-- Observation Table -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">Observation Table</div>
+                <span class="mono" style="font-size:0.75rem; color:var(--text-light);" id="obsCount">0 rows</span>
+              </div>
+              <div class="table-wrap" style="max-height:205px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>#</th><th>Circuit</th><th>V<sub>in,pp</sub></th><th>Bias / C</th><th>V<sub>max</sub></th><th>V<sub>min</sub></th><th>V<sub>DC</sub></th></tr></thead>
+                  <tbody id="obsBody">
+                    <tr><td colspan="7" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Record All 7".</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: TRANSFER & DROOP PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Voltage Transfer Characteristic (V<sub>out</sub> vs V<sub>in</sub>)</div>
+            <span class="badge badge-info" id="p1Badge">Active Circuit</span>
+          </div>
+          <div class="plot-wrap"><canvas id="transferCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Plots V<sub>out</sub> vs. V<sub>in</sub> with unity-slope reference (V<sub>out</sub> = V<sub>in</sub> dashed) and annotated clipping/clamping breakpoints.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Clamper Time-Constant (τ/T) &amp; Droop Comparison</div>
+            <span class="badge badge-ok">Rule of Thumb: τ ≥ 10·T</span>
+          </div>
+          <div class="plot-wrap"><canvas id="droopCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Compares clamping efficiency (%) across manual capacitors (102=1nF, 103=10nF, 104=0.1µF, 1µF, 10µF) at current f and R<sub>L</sub>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: 6-MODE FAULT DIAGNOSTIC QUIZ
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <div class="scope-wrap mini"><canvas id="faultCroCanvas"></canvas></div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT PHYSICS, CRO, PLOTS & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. CIRCUITS METADATA & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp4_theme";
+      const CIRCUITS = [
+        { id: "pos_clip",       name: "Positive Shunt Clipper",     type: "clipper", usesVb1: false, usesVb2: false },
+        { id: "neg_clip",       name: "Negative Shunt Clipper",     type: "clipper", usesVb1: false, usesVb2: false },
+        { id: "bias_pos_clip",  name: "Biased Positive Clipper",    type: "clipper", usesVb1: true,  usesVb2: false },
+        { id: "comb_clip",      name: "Combination Clipper",        type: "clipper", usesVb1: true,  usesVb2: true  },
+        { id: "pos_clamp",      name: "Positive Clamper",           type: "clamper", usesVb1: false, usesVb2: false },
+        { id: "neg_clamp",      name: "Negative Clamper",           type: "clamper", usesVb1: false, usesVb2: false },
+        { id: "bias_pos_clamp", name: "Biased Positive Clamper",    type: "clamper", usesVb1: true,  usesVb2: false }
+      ];
+
+      const CAP_LIST = [
+        { val: 1e-9, label: "1nF (102)" },
+        { val: 1e-8, label: "10nF (103)" },
+        { val: 1e-7, label: "0.1µF (104)" },
+        { val: 1e-6, label: "1 µF" },
+        { val: 1e-5, label: "10 µF" }
+      ];
+
+      const state = {
+        circuit: "pos_clip",
+        vinPP: 10.0,
+        freq: 1000,
+        vb1: 2.0,
+        vb2: -2.0,
+        capF: 1e-5,     // 10 uF
+        rl: 100000,     // 100 kOhm
+        Rser: 1000,     // 1 kOhm series resistor for clippers
+        practical: true,// 0.7V vs 0.0V
+        coupling: "DC", // "DC" | "AC"
+        obs: [],
+        sim: null,
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set()
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function capLabel(c) {
+        const f = CAP_LIST.find(x => Math.abs(x.val - c) / c < 0.05);
+        return f ? f.label : (c * 1e6).toFixed(2) + " µF";
+      }
+
+      function getCircuitObj(id) {
+        return CIRCUITS.find(c => c.id === id) || CIRCUITS[0];
+      }
+
+      /* -----------------------------------------------------------------------
+         2. EXACT WAVE-SHAPING & DISCRETE-TIME CLAMPER PHYSICS SOLVER
+         ----------------------------------------------------------------------- */
+      function evalClipperSample(cktId, vin, Vg, R, RL, vb1, vb2) {
+        const rd = Vg > 0 ? 10.0 : 0.1;
+        const vOpen = vin * (RL / (R + RL));
+
+        if (cktId === "pos_clip") {
+          const vTh = Vg;
+          if (vOpen > vTh) return (vin / R + vTh / rd) / (1 / R + 1 / RL + 1 / rd);
+          return vOpen;
+        }
+        if (cktId === "neg_clip") {
+          const vTh = -Vg;
+          if (vOpen < vTh) return (vin / R + vTh / rd) / (1 / R + 1 / RL + 1 / rd);
+          return vOpen;
+        }
+        if (cktId === "bias_pos_clip") {
+          const vTh = vb1 + Vg;
+          if (vOpen > vTh) return (vin / R + vTh / rd) / (1 / R + 1 / RL + 1 / rd);
+          return vOpen;
+        }
+        if (cktId === "comb_clip") {
+          const vTop = vb1 + Vg;
+          const vBot = vb2 - Vg;
+          if (vOpen > vTop) return (vin / R + vTop / rd) / (1 / R + 1 / RL + 1 / rd);
+          if (vOpen < vBot) return (vin / R + vBot / rd) / (1 / R + 1 / RL + 1 / rd);
+          return vOpen;
+        }
+        return vOpen;
+      }
+
+      function simulateCircuit(cktId, vinPP, freq, vb1, vb2, capF, RL, practical) {
+        const ckt = getCircuitObj(cktId);
+        const Vg = practical ? 0.7 : 0.0;
+        const Vm = vinPP / 2;
+        const stepsPerCycle = 400;
+        const dispN = 2 * stepsPerCycle;
+        const vinArr = new Float64Array(dispN);
+        const voutArr = new Float64Array(dispN);
+
+        if (ckt.type === "clipper") {
+          for (let i = 0; i < dispN; i++) {
+            const ph = (i / stepsPerCycle) * 2 * Math.PI;
+            const vi = Vm * Math.sin(ph);
+            vinArr[i] = vi;
+            voutArr[i] = evalClipperSample(cktId, vi, Vg, state.Rser, RL, vb1, vb2);
+          }
+        } else {
+          // Real discrete-time implicit RC-diode solver over 4 full cycles
+          const totalCycles = 4;
+          const totalN = totalCycles * stepsPerCycle;
+          const T = 1 / freq;
+          const dt = T / stepsPerCycle;
+          const Rf = practical ? 20.0 : 0.5;
+          const Cdt = capF / dt;
+          const gL = 1 / RL;
+          const gF = 1 / Rf;
+          let vc = 0;
+
+          const startIdx = totalN - dispN;
+          for (let i = 0; i < totalN; i++) {
+            const ph = (i / stepsPerCycle) * 2 * Math.PI;
+            const vi = Vm * Math.sin(ph);
+
+            // Step 1: Assume diode OFF (implicit backward-Euler)
+            const vcOff = (Cdt * vc + gL * vi) / (Cdt + gL);
+            let vo = vi - vcOff;
+            let vcNew = vcOff;
+
+            // Step 2: Check diode conduction
+            if (cktId === "pos_clamp" || cktId === "bias_pos_clamp") {
+              const vRef = cktId === "bias_pos_clamp" ? vb1 : 0;
+              const vClamp = vRef - Vg;
+              if (vo < vClamp) {
+                vo = (Cdt * (vi - vc) + gF * vClamp) / (Cdt + gL + gF);
+                vcNew = vi - vo;
+              }
+            } else if (cktId === "neg_clamp") {
+              const vClamp = Vg;
+              if (vo > vClamp) {
+                vo = (Cdt * (vi - vc) + gF * vClamp) / (Cdt + gL + gF);
+                vcNew = vi - vo;
+              }
+            }
+            vc = vcNew;
+
+            if (i >= startIdx) {
+              const k = i - startIdx;
+              vinArr[k] = vi;
+              voutArr[k] = vo;
+            }
+          }
+        }
+
+        let vMax = -1e9, vMin = 1e9, sum = 0;
+        for (let i = 0; i < dispN; i++) {
+          const v = voutArr[i];
+          if (v > vMax) vMax = v;
+          if (v < vMin) vMin = v;
+          sum += v;
+        }
+        const vdc = sum / dispN;
+        const vpp = vMax - vMin;
+        const tau = RL * capF;
+        const T = 1 / freq;
+        const tauOverT = tau / T;
+
+        return { vinArr, voutArr, Vm, Vg, vMax, vMin, vpp, vdc, tau, T, tauOverT };
+      }
+
+      /* -----------------------------------------------------------------------
+         3. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab2") requestAnimationFrame(() => requestAnimationFrame(drawMainCRO));
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") requestAnimationFrame(() => requestAnimationFrame(renderFaultScenario));
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 1: 8 EXPANDABLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the fundamental difference between a Clipper and a Clamper?", a: "A Clipper removes (slices off) part of the input waveform above or below a reference level, changing its shape. A Clamper adds a DC level to shift the entire waveform up or down without altering its peak-to-peak shape." },
+        { q: "2. Why must the CRO be set to DC Coupling when observing Clamper circuits?", a: "AC coupling inserts a series capacitor inside the CRO that blocks the DC shift added by the clamper, making the output look centered around 0 V as if clamping failed." },
+        { q: "3. What is the RC time-constant condition for an ideal Clamper?", a: "The discharge time constant τ = R_L·C must be much larger than the input signal period T (typically τ ≥ 10·T) so the capacitor holds its charge with negligible droop during the diode-OFF interval." },
+        { q: "4. How does the 1N4007 silicon diode cut-in voltage (0.7 V) affect clipping and clamping levels?", a: "A positive clipper clips at +0.7 V instead of 0 V; a biased positive clipper clips at +(V_B1 + 0.7 V); and a positive clamper clamps the negative peak at −0.7 V instead of 0 V." },
+        { q: "5. What is the effect of adding a DC bias reference voltage V_B1 to a clipper or clamper?", a: "It shifts the clipping threshold (to V_B1 ± V_γ) or the clamping reference level (to V_B1 ∓ V_γ), allowing arbitrary slicing or DC level restoration." },
+        { q: "6. How does a Combination (Dual-Level) Clipper shape a large sine wave?", a: "By using two oppositely oriented biased diode branches (+V_B1 and −V_B2), it slices both positive and negative peaks, converting a large sine wave into a quasi-square / trapezoidal wave." },
+        { q: "7. What is the role of the series resistor R (1 kΩ) in a Shunt Clipper?", a: "When the shunt diode conducts, R limits the forward current through the diode and drops the excess input voltage (V_in − V_out) so the source is not shorted." },
+        { q: "8. How do you read ceramic capacitor codes 102, 103, and 104?", a: "The first two digits are significant figures and the third digit is the multiplier in picofarads (pF): 102 = 10 × 10² pF = 1 nF; 103 = 10 × 10³ pF = 10 nF; 104 = 10 × 10⁴ pF = 100 nF = 0.1 µF." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 2: WORKBENCH CONTROLS, LIVE SVG, CRO & OBSERVATION TABLE
+         ----------------------------------------------------------------------- */
+      const cktSel = document.getElementById("circuitSelector");
+      CIRCUITS.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ckt-btn" + (c.id === state.circuit ? " active" : "");
+        b.dataset.id = c.id;
+        b.textContent = c.name;
+        b.addEventListener("click", () => {
+          state.circuit = c.id;
+          document.querySelectorAll(".ckt-btn").forEach(x => x.classList.toggle("active", x.dataset.id === c.id));
+          updateAll();
+        });
+        cktSel.appendChild(b);
+      });
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(200, rect.height || 315);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function renderLiveSVG() {
+        const ckt = getCircuitObj(state.circuit);
+        const rlStr = (state.rl / 1000).toFixed(0) + "kΩ";
+        document.getElementById("liveSvgTitle").textContent = "Live Circuit: " + ckt.name;
+        const lb = document.getElementById("liveSvgBadge");
+        lb.textContent = ckt.type === "clipper" ? "CLIPPER" : "CLAMPER";
+        lb.className = "badge " + (ckt.type === "clipper" ? "badge-info" : "badge-ok");
+
+        const serComp = ckt.type === "clipper"
+          ? `<rect x="86" y="34" width="44" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+             <text x="108" y="26" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9" font-weight="bold">R=1kΩ</text>`
+          : `<line x1="102" y1="27" x2="102" y2="57" stroke="#059669" stroke-width="2.8"/>
+             <line x1="112" y1="27" x2="112" y2="57" stroke="#059669" stroke-width="2.8"/>
+             <text x="107" y="20" text-anchor="middle" fill="#059669" font-family="monospace" font-size="9" font-weight="bold">${capLabel(state.capF)}</text>`;
+
+        let branchSvg = "";
+        const diodeDown = (x, col) => `
+          <line x1="${x}" y1="42" x2="${x}" y2="74" stroke="#0f172a" stroke-width="1.8"/>
+          <polygon points="${x-11},74 ${x+11},74 ${x},96" fill="${col}" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="${x-12}" y1="96" x2="${x+12}" y2="96" stroke="#0f172a" stroke-width="2.4"/>
+        `;
+        const diodeUp = (x, col) => `
+          <line x1="${x}" y1="42" x2="${x}" y2="74" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="${x-12}" y1="74" x2="${x+12}" y2="74" stroke="#0f172a" stroke-width="2.4"/>
+          <polygon points="${x-11},96 ${x+11},96 ${x},74" fill="${col}" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+
+        if (state.circuit === "pos_clip" || state.circuit === "neg_clamp") {
+          branchSvg = diodeDown(200, "#4f46e5") + `<line x1="200" y1="96" x2="200" y2="168" stroke="#0f172a" stroke-width="1.8"/>`;
+        } else if (state.circuit === "neg_clip" || state.circuit === "pos_clamp") {
+          branchSvg = diodeUp(200, "#059669") + `<line x1="200" y1="96" x2="200" y2="168" stroke="#0f172a" stroke-width="1.8"/>`;
+        } else if (state.circuit === "bias_pos_clip") {
+          branchSvg = diodeDown(200, "#4f46e5") +
+            `<line x1="200" y1="96" x2="200" y2="122" stroke="#0f172a" stroke-width="1.8"/>
+             <line x1="188" y1="122" x2="212" y2="122" stroke="#059669" stroke-width="2.4"/>
+             <line x1="193" y1="130" x2="207" y2="130" stroke="#059669" stroke-width="3"/>
+             <text x="218" y="130" fill="#059669" font-family="monospace" font-size="9" font-weight="bold">+${state.vb1.toFixed(1)}V</text>
+             <line x1="200" y1="130" x2="200" y2="168" stroke="#0f172a" stroke-width="1.8"/>`;
+        } else if (state.circuit === "bias_pos_clamp") {
+          branchSvg = diodeUp(200, "#059669") +
+            `<line x1="200" y1="96" x2="200" y2="122" stroke="#0f172a" stroke-width="1.8"/>
+             <line x1="188" y1="122" x2="212" y2="122" stroke="#d97706" stroke-width="2.4"/>
+             <line x1="193" y1="130" x2="207" y2="130" stroke="#d97706" stroke-width="3"/>
+             <text x="218" y="130" fill="#b45309" font-family="monospace" font-size="9" font-weight="bold">+${state.vb1.toFixed(1)}V</text>
+             <line x1="200" y1="130" x2="200" y2="168" stroke="#0f172a" stroke-width="1.8"/>`;
+        } else {
+          // Combination clipper
+          branchSvg = diodeDown(175, "#4f46e5") +
+            `<line x1="175" y1="96" x2="175" y2="122" stroke="#0f172a" stroke-width="1.8"/>
+             <line x1="164" y1="122" x2="186" y2="122" stroke="#059669" stroke-width="2.4"/>
+             <line x1="169" y1="129" x2="181" y2="129" stroke="#059669" stroke-width="3"/>
+             <text x="160" y="130" text-anchor="end" fill="#059669" font-family="monospace" font-size="8.5" font-weight="bold">+${state.vb1.toFixed(1)}V</text>
+             <line x1="175" y1="129" x2="175" y2="168" stroke="#0f172a" stroke-width="1.8"/>` +
+            diodeUp(245, "#d97706") +
+            `<line x1="245" y1="96" x2="245" y2="122" stroke="#0f172a" stroke-width="1.8"/>
+             <line x1="239" y1="122" x2="251" y2="122" stroke="#dc2626" stroke-width="3"/>
+             <line x1="234" y1="129" x2="256" y2="129" stroke="#dc2626" stroke-width="2.4"/>
+             <text x="260" y="130" fill="#dc2626" font-family="monospace" font-size="8.5" font-weight="bold">${state.vb2.toFixed(1)}V</text>
+             <line x1="245" y1="129" x2="245" y2="168" stroke="#0f172a" stroke-width="1.8"/>`;
+        }
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 380 185" width="100%" height="182">
+            <line x1="36" y1="168" x2="352" y2="168" stroke="#0f172a" stroke-width="2"/>
+            <line x1="36" y1="168" x2="36" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="36" cy="105" r="19" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+            <text x="36" y="102" text-anchor="middle" fill="#3730a3" font-size="8.5" font-weight="bold">V_in</text>
+            <text x="36" y="114" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="8.5" font-weight="bold">${state.vinPP.toFixed(0)}Vpp</text>
+            <line x1="36" y1="42" x2="102" y2="42" stroke="#0f172a" stroke-width="2"/>
+            ${serComp}
+            <line x1="112" y1="42" x2="342" y2="42" stroke="#0f172a" stroke-width="2"/>
+            ${branchSvg}
+            <line x1="310" y1="42" x2="310" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="302" y="76" width="16" height="46" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+            <line x1="310" y1="122" x2="310" y2="168" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="326" y="102" fill="#0f172a" font-family="monospace" font-size="9" font-weight="bold">${rlStr}</text>
+            <circle cx="342" cy="42" r="4" fill="#0284c7"/>
+            <text x="352" y="34" text-anchor="end" fill="#0284c7" font-family="monospace" font-size="9.5" font-weight="bold">V_out</text>
+          </svg>
+        `;
+      }
+
+      function drawMainCRO() {
+        const canvas = document.getElementById("croCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const s = state.sim;
+        const ckt = getCircuitObj(state.circuit);
+
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        for (let j = 1; j < 8; j++) { const y = (h/8)*j; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.48)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const dcSub = state.coupling === "AC" ? s.vdc : 0;
+        const maxAbs = Math.max(s.Vm, Math.abs(s.vMax - dcSub), Math.abs(s.vMin - dcSub), 4.0) * 1.18;
+        const yToPx = v => h / 2 - (v / maxAbs) * (h * 0.44);
+        const N = s.vinArr.length;
+
+        // Dashed Threshold / Clamping Reference Line(s)
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+        if (ckt.type === "clipper") {
+          const lines = [];
+          if (state.circuit === "pos_clip") lines.push(s.Vg);
+          else if (state.circuit === "neg_clip") lines.push(-s.Vg);
+          else if (state.circuit === "bias_pos_clip") lines.push(state.vb1 + s.Vg);
+          else if (state.circuit === "comb_clip") { lines.push(state.vb1 + s.Vg); lines.push(state.vb2 - s.Vg); }
+          lines.forEach(lvl => {
+            const py = yToPx(lvl - dcSub);
+            ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+          });
+        } else {
+          const pyDc = yToPx(s.vdc - dcSub);
+          ctx.beginPath(); ctx.moveTo(0, pyDc); ctx.lineTo(w, pyDc); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // CH1: Input Vin (Dashed Sky Blue)
+        ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const px = (i / (N - 1)) * w, py = yToPx(s.vinArr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // CH2: Output Vout (Solid Emerald)
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const px = (i / (N - 1)) * w, py = yToPx(s.voutArr[i] - dcSub);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live Legend
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#38bdf8"; ctx.fillText(`CH1 Vin: ±${s.Vm.toFixed(1)}V (Dashed)`, 10, 18);
+        ctx.fillStyle = "#34d399"; ctx.fillText(`CH2 Vout: [${(s.vMin - dcSub).toFixed(2)}V, ${(s.vMax - dcSub).toFixed(2)}V]`, 195, 18);
+        ctx.fillStyle = "#94a3b8"; ctx.fillText("0V", 6, h / 2 - 4);
+      }
+
+      function updateAll() {
+        const ckt = getCircuitObj(state.circuit);
+        document.getElementById("grpBias").style.display = (ckt.usesVb1 || ckt.usesVb2) ? "block" : "none";
+        document.getElementById("rowVb1").style.display = ckt.usesVb1 ? "block" : "none";
+        document.getElementById("rowVb2").style.display = ckt.usesVb2 ? "block" : "none";
+        document.getElementById("grpCap").style.display = ckt.type === "clamper" ? "block" : "none";
+
+        document.getElementById("lblVin").textContent = state.vinPP.toFixed(1) + " Vpp";
+        document.getElementById("rngVin").value = state.vinPP; document.getElementById("numVin").value = state.vinPP.toFixed(1);
+        document.getElementById("lblFreq").textContent = state.freq + " Hz";
+        document.getElementById("rngFreq").value = state.freq; document.getElementById("numFreq").value = state.freq;
+        document.getElementById("lblVb1").textContent = "+" + state.vb1.toFixed(1) + " V";
+        document.getElementById("rngVb1").value = state.vb1; document.getElementById("numVb1").value = state.vb1.toFixed(1);
+        document.getElementById("lblVb2").textContent = state.vb2.toFixed(1) + " V";
+        document.getElementById("rngVb2").value = state.vb2; document.getElementById("numVb2").value = state.vb2.toFixed(1);
+        document.getElementById("lblCap").textContent = capLabel(state.capF);
+        document.getElementById("lblRl").textContent = (state.rl / 1000).toFixed(0) + " kΩ";
+
+        state.sim = simulateCircuit(state.circuit, state.vinPP, state.freq, state.vb1, state.vb2, state.capF, state.rl, state.practical);
+        const s = state.sim;
+
+        document.getElementById("mVinPk").textContent = s.Vm.toFixed(2) + " V";
+        document.getElementById("mVmax").textContent  = s.vMax.toFixed(2) + " V";
+        document.getElementById("mVmin").textContent  = s.vMin.toFixed(2) + " V";
+        document.getElementById("mVpp").textContent   = s.vpp.toFixed(2) + " V";
+        document.getElementById("mVdc").textContent   = (s.vdc >= 0 ? "+" : "") + s.vdc.toFixed(2) + " V";
+
+        if (ckt.type === "clamper") {
+          document.getElementById("mMetricLbl").textContent = "Ratio τ / T";
+          document.getElementById("mMetricVal").textContent = s.tauOverT >= 10 ? s.tauOverT.toFixed(0) + "× (Good)" : s.tauOverT.toFixed(2) + "× (Droop)";
+          document.getElementById("mMetricVal").className = "dmm-val " + (s.tauOverT >= 10 ? "emerald" : "red");
+        } else {
+          document.getElementById("mMetricLbl").textContent = "Clipped Level";
+          let cl = "+0.70 V";
+          if (state.circuit === "pos_clip") cl = "+" + s.Vg.toFixed(2) + " V";
+          else if (state.circuit === "neg_clip") cl = "-" + s.Vg.toFixed(2) + " V";
+          else if (state.circuit === "bias_pos_clip") cl = "+" + (state.vb1 + s.Vg).toFixed(2) + " V";
+          else cl = `+${(state.vb1 + s.Vg).toFixed(1)} / ${(state.vb2 - s.Vg).toFixed(1)}V`;
+          document.getElementById("mMetricVal").textContent = cl;
+          document.getElementById("mMetricVal").className = "dmm-val emerald";
+        }
+
+        const acWarn = document.getElementById("acWarnBanner");
+        acWarn.classList.toggle("show", state.coupling === "AC" && ckt.type === "clamper");
+        const cb = document.getElementById("croModeBadge");
+        cb.textContent = state.coupling + " COUPLING";
+        cb.className = "badge " + (state.coupling === "DC" ? "badge-ok" : "badge-warn");
+
+        document.getElementById("p1Badge").textContent = ckt.name;
+
+        renderLiveSVG();
+        if (document.getElementById("tab2").classList.contains("active")) drawMainCRO();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.getElementById("preManual6").addEventListener("click", () => {
+        state.vinPP = 6.0; state.freq = 1000; state.vb1 = 2.0; state.vb2 = -2.0;
+        updateAll(); showToast("Loaded Manual Default: 6 Vpp, 1 kHz, ±2 V.");
+      });
+      document.getElementById("preManual10").addEventListener("click", () => {
+        state.vinPP = 10.0; state.freq = 1000; state.vb1 = 2.0; state.vb2 = -2.0;
+        updateAll(); showToast("Loaded Preset: 10 Vpp, 1 kHz, ±2 V.");
+      });
+
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngVin", "numVin", "vinPP", 2, 16);
+      bindPair("rngFreq", "numFreq", "freq", 100, 10000);
+      bindPair("rngVb1", "numVb1", "vb1", 0, 6);
+      bindPair("rngVb2", "numVb2", "vb2", -6, 0);
+
+      document.querySelectorAll(".cap-btn").forEach(b => b.addEventListener("click", () => {
+        state.capF = parseFloat(b.dataset.c);
+        document.querySelectorAll(".cap-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+      document.querySelectorAll(".rl-btn").forEach(b => b.addEventListener("click", () => {
+        state.rl = parseInt(b.dataset.rl, 10);
+        document.querySelectorAll(".rl-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      document.getElementById("btnDiodeSi").addEventListener("click", () => {
+        state.practical = true; document.getElementById("btnDiodeSi").classList.add("active"); document.getElementById("btnDiodeIdeal").classList.remove("active"); updateAll();
+      });
+      document.getElementById("btnDiodeIdeal").addEventListener("click", () => {
+        state.practical = false; document.getElementById("btnDiodeIdeal").classList.add("active"); document.getElementById("btnDiodeSi").classList.remove("active"); updateAll();
+      });
+      document.getElementById("btnCoupDc").addEventListener("click", () => {
+        state.coupling = "DC"; document.getElementById("btnCoupDc").classList.add("active"); document.getElementById("btnCoupAc").classList.remove("active"); updateAll();
+      });
+      document.getElementById("btnCoupAc").addEventListener("click", () => {
+        state.coupling = "AC"; document.getElementById("btnCoupAc").classList.add("active"); document.getElementById("btnCoupDc").classList.remove("active"); updateAll();
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.circuit = "pos_clip"; state.vinPP = 10.0; state.freq = 1000; state.vb1 = 2.0; state.vb2 = -2.0;
+        state.capF = 1e-5; state.rl = 100000; state.practical = true; state.coupling = "DC";
+        document.querySelector('.ckt-btn[data-id="pos_clip"]').click();
+        document.querySelector('.cap-btn[data-c="1e-5"]').click();
+        document.querySelector('.rl-btn[data-rl="100000"]').click();
+        document.getElementById("btnDiodeSi").click();
+        document.getElementById("btnCoupDc").click();
+        updateAll(); showToast("Reset to default Positive Shunt Clipper (10 Vpp, 1 kHz).");
+      });
+
+      // Observation Table & CSV Export
+      function renderObs() {
+        document.getElementById("obsCount").textContent = state.obs.length + " rows";
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="7" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Record All 7".</td></tr>'
+          : state.obs.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td><td>${r.name}</td><td class="mono">${r.vpp.toFixed(1)}V</td>
+              <td class="mono">${r.param}</td><td class="mono">${r.vmax.toFixed(2)}V</td>
+              <td class="mono">${r.vmin.toFixed(2)}V</td><td class="mono" style="font-weight:700;">${r.vdc.toFixed(2)}V</td>
+            </tr>
+          `).join("");
+      }
+
+      function makeRow(cktId, sim) {
+        const ckt = getCircuitObj(cktId);
+        let param = "0 V";
+        if (cktId === "bias_pos_clip") param = `+${state.vb1.toFixed(1)}V`;
+        else if (cktId === "comb_clip") param = `+${state.vb1.toFixed(1)}/${state.vb2.toFixed(1)}V`;
+        else if (ckt.type === "clamper") param = capLabel(state.capF) + (ckt.usesVb1 ? `,+${state.vb1.toFixed(1)}V` : "");
+        return { name: ckt.name, vpp: state.vinPP, param, vmax: sim.vMax, vmin: sim.vMin, vdc: sim.vdc };
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        state.obs.push(makeRow(state.circuit, state.sim));
+        renderObs(); showToast("Recorded reading to Observation Table.");
+      });
+      document.getElementById("btnAutoAll").addEventListener("click", () => {
+        state.obs = [];
+        CIRCUITS.forEach(c => {
+          const s = simulateCircuit(c.id, state.vinPP, state.freq, state.vb1, state.vb2, state.capF, state.rl, state.practical);
+          state.obs.push(makeRow(c.id, s));
+        });
+        renderObs(); showToast("Auto-recorded all 7 Clipper & Clamper circuits.");
+      });
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "#,Circuit,Vin_pp (V),Bias/C,Vout_max (V),Vout_min (V),Vdc_Shift (V)\n";
+        state.obs.forEach((r, i) => csv += `${i+1},"${r.name}",${r.vpp.toFixed(2)},"${r.param}",${r.vmax.toFixed(3)},${r.vmin.toFixed(3)},${r.vdc.toFixed(3)}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "BE_Exp4_Clippers_Clampers.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported BE_Exp4_Clippers_Clampers.csv");
+      });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 3: TRANSFER CHARACTERISTIC & CLAMPER DROOP PLOTS
+         ----------------------------------------------------------------------- */
+      function drawTransferPlot() {
+        const canvas = document.getElementById("transferCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", axisCol = isDark ? "#64748b" : "#334155", textCol = isDark ? "#cbd5e1" : "#475569";
+        const pad = 44;
+        const pw = w - 2 * pad, ph = h - 2 * pad;
+        const lim = Math.max(8, Math.ceil(state.sim.Vm * 2.2));
+        const xToPx = v => pad + ((v + lim) / (2 * lim)) * pw;
+        const yToPx = v => pad + ph - ((v + lim) / (2 * lim)) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        const step = lim > 12 ? 4 : 2;
+        for (let v = -lim; v <= lim; v += step) {
+          const px = xToPx(v), py = yToPx(v);
+          ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, h - pad); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(w - pad, py); ctx.stroke();
+          if (v !== 0) {
+            ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - pad + 14);
+            ctx.textAlign = "right"; ctx.fillText(v + "V", pad - 6, py + 4);
+          }
+        }
+        ctx.strokeStyle = axisCol; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pad, yToPx(0)); ctx.lineTo(w - pad, yToPx(0));
+        ctx.moveTo(xToPx(0), pad); ctx.lineTo(xToPx(0), h - pad);
+        ctx.stroke();
+
+        // Unity slope Vout = Vin dashed
+        ctx.strokeStyle = "#94a3b8"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xToPx(-lim), yToPx(-lim)); ctx.lineTo(xToPx(lim), yToPx(lim)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Active Transfer Curve
+        const ckt = getCircuitObj(state.circuit);
+        const s = state.sim;
+        ctx.strokeStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (ckt.type === "clipper") {
+          for (let i = 0; i <= 160; i++) {
+            const vi = -lim + (i / 160) * 2 * lim;
+            const vo = evalClipperSample(state.circuit, vi, s.Vg, state.Rser, state.rl, state.vb1, state.vb2);
+            const px = xToPx(vi), py = yToPx(vo);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+        } else {
+          // Clamper steady-state Lissajous Vout(t) vs Vin(t)
+          for (let i = 0; i < s.vinArr.length; i += 2) {
+            const px = xToPx(s.vinArr[i]), py = yToPx(s.voutArr[i]);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+      }
+
+      function drawDroopPlot() {
+        const canvas = document.getElementById("droopCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#cbd5e1" : "#334155", gridCol = isDark ? "#1e293b" : "#e2e8f0";
+        const padL = 52, padR = 20, padT = 32, padB = 48;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const yToPx = pct => padT + ph - (Math.min(100, Math.max(0, pct)) / 100) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        [0, 25, 50, 75, 100].forEach(p => {
+          const py = yToPx(p);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(p + "%", padL - 6, py + 4);
+        });
+
+        // 90% Ideal Clamping Reference Line (tau >= 10T)
+        const py90 = yToPx(90);
+        ctx.strokeStyle = "#059669"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, py90); ctx.lineTo(w - padR, py90); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#059669"; ctx.textAlign = "left";
+        ctx.fillText("τ ≥ 10·T Target (≥90% Clamping Efficiency)", padL + 6, py90 - 5);
+
+        const barSlot = pw / CAP_LIST.length;
+        const idealDc = Math.max(0.1, state.vinPP / 2 - (state.practical ? 0.7 : 0));
+
+        CAP_LIST.forEach((c, idx) => {
+          const sim = simulateCircuit("pos_clamp", state.vinPP, state.freq, 0, 0, c.val, state.rl, state.practical);
+          const eff = Math.min(100, Math.max(0, (sim.vdc / idealDc) * 100));
+          const isAct = Math.abs(c.val - state.capF) / state.capF < 0.05;
+          const bx = padL + idx * barSlot + barSlot * 0.18;
+          const bw = barSlot * 0.64;
+          const by = yToPx(eff);
+          const bh = (padT + ph) - by;
+
+          ctx.fillStyle = isAct ? "#4f46e5" : (sim.tauOverT >= 10 ? "#10b981" : "#f59e0b");
+          ctx.fillRect(bx, by, bw, bh);
+
+          ctx.fillStyle = textCol; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+          ctx.fillText(eff.toFixed(0) + "%", bx + bw / 2, by - 6);
+          ctx.fillText(c.label, bx + bw / 2, h - padB + 16);
+          ctx.font = "9.5px monospace";
+          ctx.fillText(`τ/T=${sim.tauOverT >= 10 ? sim.tauOverT.toFixed(0) : sim.tauOverT.toFixed(2)}`, bx + bw / 2, h - padB + 30);
+        });
+      }
+
+      function drawTab3Plots() { drawTransferPlot(); drawDroopPlot(); }
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab2").classList.contains("active")) drawMainCRO();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab5").classList.contains("active")) drawFaultMiniCRO();
+      });
+
+      /* -----------------------------------------------------------------------
+         7. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const ckt = getCircuitObj(state.circuit);
+        const s = state.sim;
+        let step2 = "";
+        if (ckt.type === "clipper") {
+          step2 = `
+            <div class="nb-step">
+              <div class="nb-step-title">2. Clipper Thresholds &amp; Divider Factor (R = 1 kΩ, R<sub>L</sub> = ${(state.rl/1000).toFixed(0)} kΩ, V<sub>γ</sub> = ${s.Vg.toFixed(1)} V):</div>
+              <div class="nb-eq">
+                Diode OFF Divider: R<sub>L</sub>/(R + R<sub>L</sub>) = <strong>${(state.rl / (state.Rser + state.rl)).toFixed(4)}</strong><br/>
+                Active Clipping Level(s): <span class="nb-box">${document.getElementById("mMetricVal").textContent}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          step2 = `
+            <div class="nb-step">
+              <div class="nb-step-title">2. Clamper Time Constant (τ = R<sub>L</sub> · C) vs. Input Period (T = 1 / f):</div>
+              <div class="nb-eq">
+                T = 1 / ${state.freq} Hz = <strong>${(s.T * 1000).toFixed(3)} ms</strong> &nbsp;|&nbsp;
+                τ = ${(state.rl/1000).toFixed(0)} kΩ × ${capLabel(state.capF)} = <strong>${(s.tau * 1000).toFixed(3)} ms</strong><br/>
+                Ratio τ / T = <span class="nb-box ${s.tauOverT >= 10 ? '' : 'warn'}">${s.tauOverT.toFixed(2)}× (${s.tauOverT >= 10 ? 'Clean Clamping: τ ≥ 10T' : 'Visible Droop: τ < 10T'})</span>
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 4: ${ckt.name} — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Input Signal Parameters:</div>
+            <div class="nb-eq">
+              V<sub>in(p-p)</sub> = <strong>${state.vinPP.toFixed(1)} V</strong> ⇒ Peak Amplitude V<sub>m</sub> = <span class="nb-box">${s.Vm.toFixed(2)} V</span>, &nbsp; f = <strong>${state.freq} Hz</strong>
+            </div>
+          </div>
+          ${step2}
+          <div class="nb-step">
+            <div class="nb-step-title">3. Steady-State Output Measurements (DC Coupled CRO):</div>
+            <div class="nb-eq">
+              V<sub>out,max</sub> = <span class="nb-box">${s.vMax.toFixed(2)} V</span>, &nbsp;
+              V<sub>out,min</sub> = <span class="nb-box">${s.vMin.toFixed(2)} V</span>, &nbsp;
+              V<sub>out(p-p)</sub> = <strong>${s.vpp.toFixed(2)} V</strong><br/>
+              Average DC Shift V<sub>DC</sub> = <span class="nb-box">${(s.vdc >= 0 ? "+" : "") + s.vdc.toFixed(2)} V</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         8. TAB 5: 6-MODE FAULT DIAGNOSTIC QUIZ (Score: X / 6)
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. Positive Shunt Clipper — No Clipping",
+          symptom: "Circuit: Positive Shunt Clipper (10 Vpp, 1 kHz). The CRO shows a full ±4.95 V unclipped sine wave identical to the input.",
+          normalCkt: "pos_clip", faultMode: "unclipped",
+          options: [
+            "Open-circuit diode D1 (or disconnected cathode)",
+            "Short-circuit diode D1",
+            "CRO switched to AC coupling",
+            "Load resistor R_L is shorted"
+          ],
+          ans: 0,
+          explain: "Correct! An open diode cannot conduct during the positive half-cycle, so the full sine wave passes unclipped to V_out."
+        },
+        {
+          title: "2. Negative Shunt Clipper — Flat 0 V Output",
+          symptom: "Circuit: Negative Shunt Clipper (10 Vpp, 1 kHz). The output trace on the CRO is a flat 0.00 V line across both half-cycles.",
+          normalCkt: "neg_clip", faultMode: "flat0",
+          options: [
+            "Open-circuit diode D1",
+            "Short-circuit diode D1 across the output",
+            "Bias voltage V_B1 is too high",
+            "Input frequency is too low"
+          ],
+          ans: 1,
+          explain: "Correct! A shorted shunt diode ties V_out directly to ground on both positive and negative half-cycles."
+        },
+        {
+          title: "3. Positive Clamper — Shifted Downward Instead of Upward",
+          symptom: "Circuit: Positive Clamper (10 Vpp, 1 kHz, 10 µF). Instead of shifting up to [−0.7 V, +9.3 V], the output shifted DOWN to [−9.3 V, +0.7 V].",
+          normalCkt: "pos_clamp", faultMode: "neg_clamp",
+          options: [
+            "Capacitor C is open-circuited",
+            "CRO is in AC coupling mode",
+            "Diode polarity is reversed (anode to output, cathode to GND)",
+            "Load resistor R_L is too large"
+          ],
+          ans: 2,
+          explain: "Correct! Reversing the diode converts a Positive Clamper into a Negative Clamper, shifting the waveform downward."
+        },
+        {
+          title: "4. Positive Clamper — Zero DC Shift on CRO",
+          symptom: "Circuit: Positive Clamper (10 Vpp, 1 kHz, 10 µF). The diode and capacitor are verified good, yet the CRO displays a centered ±5 V sine wave with 0 V DC shift.",
+          normalCkt: "pos_clamp", faultMode: "ac_coupled",
+          options: [
+            "Series capacitor C is shorted",
+            "Diode is reversed",
+            "CRO input coupling is switched to AC instead of DC",
+            "Load resistor R_L is open"
+          ],
+          ans: 2,
+          explain: "Correct! CRO AC coupling blocks the DC offset added by the clamper, re-centering the waveform around 0 V."
+        },
+        {
+          title: "5. Negative Clamper — Severe Droop & Minimal Shift",
+          symptom: "Circuit: Negative Clamper (10 Vpp, 1 kHz, R_L = 10 kΩ). The waveform shows heavy tilt/droop and barely shifts below 0 V.",
+          normalCkt: "neg_clamp", faultMode: "small_cap",
+          options: [
+            "Wrong capacitor 102 (1 nF) inserted instead of 10 µF (τ ≪ T)",
+            "Diode is shorted",
+            "Function generator amplitude is too small",
+            "CRO is in GND mode"
+          ],
+          ans: 0,
+          explain: "Correct! With C = 1 nF (102) and R_L = 10 kΩ, τ = 10 µs ≪ T = 1 ms, so the capacitor discharges almost immediately."
+        },
+        {
+          title: "6. Biased Positive Clipper — Clips at +0.7 V Instead of +2.7 V",
+          symptom: "Circuit: Biased Positive Clipper (V_B1 = +2.0 V, 10 Vpp). Instead of clipping at +2.7 V, the output clips at +0.7 V (or fails to clip if branch is open).",
+          normalCkt: "bias_pos_clip", faultMode: "bias_zero",
+          options: [
+            "Series resistor R is open",
+            "DC bias supply V_B1 is turned OFF (0 V) / shorted to ground",
+            "Diode D1 is reversed",
+            "Load resistor R_L is too small"
+          ],
+          ans: 1,
+          explain: "Correct! With V_B1 = 0 V, the biased positive clipper reverts to an unbiased positive shunt clipper clipping at +0.7 V."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.82rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function drawFaultMiniCRO() {
+        const canvas = document.getElementById("faultCroCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const q = QUIZ[state.activeFaultIdx];
+
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const norm = simulateCircuit(q.normalCkt, 10, 1000, 2.0, -2.0, 1e-5, 10000, true);
+        let faultArr = norm.voutArr;
+        if (q.faultMode === "unclipped") faultArr = norm.vinArr;
+        else if (q.faultMode === "flat0") faultArr = new Float64Array(norm.voutArr.length);
+        else if (q.faultMode === "neg_clamp") faultArr = simulateCircuit("neg_clamp", 10, 1000, 0, 0, 1e-5, 10000, true).voutArr;
+        else if (q.faultMode === "ac_coupled") faultArr = norm.voutArr.map(v => v - norm.vdc);
+        else if (q.faultMode === "small_cap") faultArr = simulateCircuit("neg_clamp", 10, 1000, 0, 0, 1e-9, 10000, true).voutArr;
+        else if (q.faultMode === "bias_zero") faultArr = simulateCircuit("pos_clip", 10, 1000, 0, 0, 1e-5, 10000, true).voutArr;
+
+        const maxV = 11.5;
+        const yToPx = v => h / 2 - (v / maxV) * (h * 0.43);
+        const N = norm.voutArr.length;
+
+        // Normal Expected (Dashed Emerald)
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.65)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const px = (i / (N - 1)) * w, py = yToPx(norm.voutArr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Faulty Observed (Solid Red/Orange)
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const px = (i / (N - 1)) * w, py = yToPx(faultArr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#34d399"; ctx.fillText("┅ Expected Normal Output", 10, 16);
+        ctx.fillStyle = "#f97316"; ctx.fillText("━ Observed Faulty Output", 205, 16);
+      }
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+        drawFaultMiniCRO();
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            document.getElementById("quizScoreBadge").textContent = `Score: ${state.solvedSet.size} / 6`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) {
+          fb.textContent = "";
+        } else if (chosen === q.ans) {
+          fb.style.color = "var(--emerald)";
+          fb.textContent = "✓ " + q.explain;
+        } else {
+          fb.style.color = "var(--red)";
+          fb.textContent = "✗ Not quite. Compare the dashed normal trace with the solid orange faulty trace and try again.";
+        }
+      }
+
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        renderFaultScenario();
+        showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         9. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderObs();
+      renderNotebook();
+      renderFaultScenario();
+    });
+  </script>
+</body>
+</html>

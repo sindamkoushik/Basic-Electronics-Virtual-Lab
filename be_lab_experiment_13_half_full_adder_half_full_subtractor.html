@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE Lab — Experiment 13: Half/Full Adder &amp; Half/Full Subtractor</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Comic Sans MS", "Bradley Hand", "Segoe Print", cursive, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 385px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .grid-2, .grid-workbench { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .mode-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mode-pill {
+      padding: 8px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover { border-color: var(--indigo); }
+    .mode-pill.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.active-row { background: var(--indigo-soft); }
+
+    .arith-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px; border-radius: var(--radius-md);
+      background: var(--indigo-soft); border: 1.5px solid var(--indigo);
+      margin-bottom: 14px; font-family: var(--font-mono); font-size: 0.92rem; font-weight: 700;
+      color: var(--indigo-dark);
+    }
+
+    .brownout-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--red-soft);
+      border: 1.5px solid var(--red);
+      color: var(--red);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .brownout-banner.show { display: block; }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-frame.dark-board {
+      background: #0b1220;
+      border-color: #334155;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, TACTILE LOGIC SWITCHES & TELEMETRY CARDS
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+
+    .switch-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .logic-switch {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 10px 6px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-main); cursor: pointer; transition: all 0.16s ease;
+      user-select: none;
+    }
+    .logic-switch.high {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+    }
+    .logic-switch.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .sw-bit { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .logic-switch.high .sw-bit { color: var(--emerald); }
+    .sw-volt { font-family: var(--font-mono); font-size: 0.69rem; color: var(--text-light); }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 390px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 0.96rem; padding-left: 12px; font-family: var(--font-mono); }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .led-dot {
+      display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+      background: #334155; border: 1.5px solid #64748b; vertical-align: middle; margin-right: 5px;
+    }
+    .led-dot.on { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 8px #10b981; }
+    .led-dot.err { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 8px #ef4444; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab — Experiment 13: Half/Full Adder &amp; Half/Full Subtractor</h1>
+          <p>Department of Electronics &amp; Communication Engineering · NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          7486 / 7408 / 7432 / 7404 &amp; 7400 (NAND) | 5V TTL
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">☀️ Light Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Timing &amp; K-Maps</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Ruled Notebook</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Combinational Binary Arithmetic Circuits</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          To design, construct, and verify the truth tables of <strong>Half Adder (HA)</strong>, <strong>Full Adder (FA)</strong>,
+          <strong>Half Subtractor (HS)</strong>, and <strong>Full Subtractor (FS)</strong> circuits using standard 5V TTL Basic Logic Gates
+          (<strong>IC 7486, 7408, 7432, 7404</strong>) and Universal NAND Gates (<strong>IC 7400</strong>).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Components &amp; TTL IC Specifications</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>S.No.</th><th>Component / IC</th><th>Description &amp; Rating</th><th>Qty</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="mono">IC 7486</td><td>Quad 2-Input XOR Gate (14-Pin DIP, t_pd ≈ 10 ns)</td><td>1</td></tr>
+              <tr><td>2</td><td class="mono">IC 7408</td><td>Quad 2-Input AND Gate (14-Pin DIP, t_pd ≈ 10 ns)</td><td>1</td></tr>
+              <tr><td>3</td><td class="mono">IC 7432</td><td>Quad 2-Input OR Gate (14-Pin DIP, t_pd ≈ 10 ns)</td><td>1</td></tr>
+              <tr><td>4</td><td class="mono">IC 7404</td><td>Hex Inverter / NOT Gate (14-Pin DIP, t_pd ≈ 10 ns)</td><td>1</td></tr>
+              <tr><td>5</td><td class="mono">IC 7400</td><td>Quad 2-Input Universal NAND Gate (5 for HA/HS, 9 for FA/FS)</td><td>3</td></tr>
+              <tr><td>6</td><td>Digital IC Trainer Kit</td><td>+5V DC Supply (V_OH ≈ 3.60V, V_OL ≈ 0.20V), Switches, LEDs &amp; Patch Cords</td><td>1 Set</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4 CRISP EMBEDDED SVG CIRCUIT DIAGRAMS IN 2x2 GRID -->
+      <div class="grid-2">
+        <!-- SVG 1: Half Adder -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Half Adder (HA)</div><span class="mono" style="font-size:0.78rem; color:var(--indigo);">S = A⊕B | C = A·B</span></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 380 170" width="100%" height="162" aria-label="Half Adder Schematic">
+              <text x="20" y="49" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">A</text>
+              <text x="20" y="119" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">B</text>
+              <line x1="34" y1="45" x2="144" y2="45" stroke="#0f172a" stroke-width="2"/>
+              <line x1="34" y1="115" x2="144" y2="115" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="80" cy="45" r="3" fill="#0f172a"/>
+              <polyline points="80,45 80,103 144,103" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="105" cy="115" r="3" fill="#0f172a"/>
+              <polyline points="105,115 105,63 144,63" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- XOR Gate -->
+              <path d="M 140 36 Q 150 54 140 72" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+              <path d="M 146 36 Q 156 54 146 72 L 172 72 Q 192 70 200 54 Q 192 38 172 36 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="172" y="57" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">XOR</text>
+              <line x1="200" y1="54" x2="295" y2="54" stroke="#4f46e5" stroke-width="2"/>
+              <text x="302" y="58" fill="#4f46e5" font-family="monospace" font-size="10.5" font-weight="bold">S = A⊕B</text>
+              <!-- AND Gate -->
+              <path d="M 144 92 L 172 92 A 18 18 0 0 1 172 128 L 144 128 Z" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="166" y="113" text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">AND</text>
+              <line x1="190" y1="110" x2="295" y2="110" stroke="#059669" stroke-width="2"/>
+              <text x="302" y="114" fill="#059669" font-family="monospace" font-size="10.5" font-weight="bold">C = A·B</text>
+            </svg>
+            <div class="svg-caption">Half Adder: 1× XOR (7486) + 1× AND (7408).</div>
+          </div>
+        </div>
+
+        <!-- SVG 2: Full Adder -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Full Adder (FA)</div><span class="mono" style="font-size:0.78rem; color:var(--indigo);">2× HA + 1× OR</span></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 420 170" width="100%" height="162" aria-label="Full Adder Schematic">
+              <text x="14" y="34" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">A</text>
+              <text x="14" y="58" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">B</text>
+              <text x="14" y="106" fill="#d97706" font-family="monospace" font-size="10" font-weight="bold">Cin</text>
+              <!-- XOR1 -->
+              <line x1="28" y1="30" x2="72" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="28" y1="54" x2="72" y2="54" stroke="#0f172a" stroke-width="1.8"/>
+              <path d="M 68 22 Q 76 42 68 62" fill="none" stroke="#4f46e5" stroke-width="2"/>
+              <path d="M 74 22 Q 82 42 74 62 L 96 62 Q 112 60 118 42 Q 112 24 96 22 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="95" y="45" text-anchor="middle" fill="#3730a3" font-size="8" font-weight="bold">XOR1</text>
+              <!-- XOR2 -->
+              <line x1="118" y1="42" x2="188" y2="42" stroke="#4f46e5" stroke-width="1.8"/>
+              <polyline points="38,102 152,102 152,60 188,60" fill="none" stroke="#d97706" stroke-width="1.8"/>
+              <path d="M 184 32 Q 192 51 184 70" fill="none" stroke="#4f46e5" stroke-width="2"/>
+              <path d="M 190 32 Q 198 51 190 70 L 212 70 Q 228 68 234 51 Q 228 34 212 32 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="211" y="54" text-anchor="middle" fill="#3730a3" font-size="8" font-weight="bold">XOR2</text>
+              <line x1="234" y1="51" x2="345" y2="51" stroke="#4f46e5" stroke-width="2"/>
+              <text x="352" y="55" fill="#4f46e5" font-family="monospace" font-size="10" font-weight="bold">Sum S</text>
+              <!-- AND1 (Cin & A^B) -->
+              <polyline points="140,42 140,92 188,92" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
+              <polyline points="152,102 152,112 188,112" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <path d="M 188 84 L 210 84 A 16 16 0 0 1 210 116 L 188 116 Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="206" y="103" text-anchor="middle" fill="#065f46" font-size="8" font-weight="bold">AND1</text>
+              <!-- AND2 (A & B) -->
+              <polyline points="46,30 46,134 188,134" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <polyline points="56,54 56,152 188,152" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <path d="M 188 126 L 210 126 A 16 16 0 0 1 210 158 L 188 158 Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="206" y="145" text-anchor="middle" fill="#065f46" font-size="8" font-weight="bold">AND2</text>
+              <!-- OR Gate -->
+              <polyline points="226,100 264,100 264,112 284,112" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <polyline points="226,142 264,142 264,130 284,130" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <path d="M 280 103 Q 290 121 280 139 L 304 139 Q 320 137 328 121 Q 320 105 304 103 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="304" y="124" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="bold">OR</text>
+              <line x1="328" y1="121" x2="345" y2="121" stroke="#d97706" stroke-width="2"/>
+              <text x="352" y="125" fill="#d97706" font-family="monospace" font-size="10" font-weight="bold">Cout</text>
+            </svg>
+            <div class="svg-caption">Full Adder: S = A⊕B⊕Cin | Cout = A·B + Cin·(A⊕B).</div>
+          </div>
+        </div>
+
+        <!-- SVG 3: Half Subtractor -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3C. Half Subtractor (HS)</div><span class="mono" style="font-size:0.78rem; color:var(--indigo);">D = A⊕B | Bout = A̅·B</span></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 380 170" width="100%" height="162" aria-label="Half Subtractor Schematic">
+              <text x="20" y="49" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">A</text>
+              <text x="20" y="125" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">B</text>
+              <line x1="34" y1="45" x2="154" y2="45" stroke="#0f172a" stroke-width="2"/>
+              <line x1="34" y1="121" x2="154" y2="121" stroke="#0f172a" stroke-width="2"/>
+              <!-- NOT on A -->
+              <circle cx="68" cy="45" r="3" fill="#0f172a"/>
+              <polyline points="68,45 68,103 94,103" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="94,92 94,114 114,103" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+              <circle cx="118" cy="103" r="3.5" fill="#fff" stroke="#dc2626" stroke-width="1.8"/>
+              <line x1="122" y1="103" x2="154" y2="103" stroke="#dc2626" stroke-width="1.8"/>
+              <!-- B to XOR -->
+              <circle cx="132" cy="121" r="3" fill="#0f172a"/>
+              <polyline points="132,121 132,63 154,63" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- XOR -->
+              <path d="M 150 36 Q 160 54 150 72" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+              <path d="M 156 36 Q 166 54 156 72 L 182 72 Q 202 70 210 54 Q 202 38 182 36 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="182" y="57" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">XOR</text>
+              <line x1="210" y1="54" x2="290" y2="54" stroke="#4f46e5" stroke-width="2"/>
+              <text x="296" y="58" fill="#4f46e5" font-family="monospace" font-size="10.5" font-weight="bold">D = A⊕B</text>
+              <!-- AND -->
+              <path d="M 154 94 L 182 94 A 18 18 0 0 1 182 130 L 154 130 Z" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="176" y="115" text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">AND</text>
+              <line x1="200" y1="112" x2="290" y2="112" stroke="#059669" stroke-width="2"/>
+              <text x="296" y="116" fill="#059669" font-family="monospace" font-size="10.5" font-weight="bold">Bout = A̅·B</text>
+            </svg>
+            <div class="svg-caption">Half Subtractor: 1× XOR (7486) + 1× NOT (7404) + 1× AND (7408).</div>
+          </div>
+        </div>
+
+        <!-- SVG 4: Full Subtractor -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3D. Full Subtractor (FS)</div><span class="mono" style="font-size:0.78rem; color:var(--indigo);">2× HS + 1× OR</span></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 420 170" width="100%" height="162" aria-label="Full Subtractor Schematic">
+              <text x="14" y="34" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">A</text>
+              <text x="14" y="58" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">B</text>
+              <text x="14" y="106" fill="#d97706" font-family="monospace" font-size="10" font-weight="bold">Bin</text>
+              <!-- XOR1 -->
+              <line x1="28" y1="30" x2="72" y2="30" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="28" y1="54" x2="72" y2="54" stroke="#0f172a" stroke-width="1.8"/>
+              <path d="M 68 22 Q 76 42 68 62" fill="none" stroke="#4f46e5" stroke-width="2"/>
+              <path d="M 74 22 Q 82 42 74 62 L 96 62 Q 112 60 118 42 Q 112 24 96 22 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="95" y="45" text-anchor="middle" fill="#3730a3" font-size="8" font-weight="bold">XOR1</text>
+              <!-- XOR2 -->
+              <line x1="118" y1="42" x2="188" y2="42" stroke="#4f46e5" stroke-width="1.8"/>
+              <polyline points="38,102 152,102 152,60 188,60" fill="none" stroke="#d97706" stroke-width="1.8"/>
+              <path d="M 184 32 Q 192 51 184 70" fill="none" stroke="#4f46e5" stroke-width="2"/>
+              <path d="M 190 32 Q 198 51 190 70 L 212 70 Q 228 68 234 51 Q 228 34 212 32 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="211" y="54" text-anchor="middle" fill="#3730a3" font-size="8" font-weight="bold">XOR2</text>
+              <line x1="234" y1="51" x2="345" y2="51" stroke="#4f46e5" stroke-width="2"/>
+              <text x="352" y="55" fill="#4f46e5" font-family="monospace" font-size="10" font-weight="bold">Diff D</text>
+              <!-- NOT2 + AND1 (Bin & ~(A^B)) -->
+              <polyline points="134,42 134,92 154,92" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
+              <polygon points="154,84 154,100 168,92" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+              <circle cx="171" cy="92" r="2.8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <line x1="174" y1="92" x2="188" y2="92" stroke="#dc2626" stroke-width="1.6"/>
+              <polyline points="152,102 152,112 188,112" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <path d="M 188 84 L 210 84 A 16 16 0 0 1 210 116 L 188 116 Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="206" y="103" text-anchor="middle" fill="#065f46" font-size="8" font-weight="bold">AND1</text>
+              <!-- NOT1 + AND2 (~A & B) -->
+              <polyline points="44,30 44,134 154,134" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <polygon points="154,126 154,142 168,134" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+              <circle cx="171" cy="134" r="2.8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+              <line x1="174" y1="134" x2="188" y2="134" stroke="#dc2626" stroke-width="1.6"/>
+              <polyline points="56,54 56,152 188,152" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <path d="M 188 126 L 210 126 A 16 16 0 0 1 210 158 L 188 158 Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="206" y="145" text-anchor="middle" fill="#065f46" font-size="8" font-weight="bold">AND2</text>
+              <!-- OR Gate -->
+              <polyline points="226,100 264,100 264,112 284,112" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <polyline points="226,142 264,142 264,130 284,130" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <path d="M 280 103 Q 290 121 280 139 L 304 139 Q 320 137 328 121 Q 320 105 304 103 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="304" y="124" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="bold">OR</text>
+              <line x1="328" y1="121" x2="345" y2="121" stroke="#d97706" stroke-width="2"/>
+              <text x="352" y="125" fill="#d97706" font-family="monospace" font-size="10" font-weight="bold">Bout</text>
+            </svg>
+            <div class="svg-caption">Full Subtractor: D = A⊕B⊕Bin | Bout = A̅·B + Bin·(A⊕B)̅.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedure -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Step-by-Step Procedure</div></div>
+        <ol class="clean-list">
+          <li>Insert the required TTL ICs (7486, 7408, 7432, 7404, or 7400) onto the Digital Trainer Kit and connect Pin 14 to +5 V ($V_{CC}$) and Pin 7 to GND.</li>
+          <li>Wire the <strong>Half Adder</strong> circuit, apply all 4 input combinations ($AB = 00, 01, 10, 11$), and verify Sum ($S$) and Carry ($C$) LEDs &amp; TTL voltages.</li>
+          <li>Extend the circuit to a <strong>Full Adder</strong> by cascading a second Half Adder and an OR gate; verify all 8 input states ($A, B, C_{in}$).</li>
+          <li>Repeat the verification for <strong>Half Subtractor</strong> (4 states) and <strong>Full Subtractor</strong> (8 states) and compare with Universal NAND-Only implementations.</li>
+        </ol>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">5. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="brownout-banner" id="brownoutBanner">
+        ⚠ TTL BROWNOUT WARNING (V_CC &lt; 3.5 V) — Supply voltage is below TTL operating threshold! Outputs collapse near 0 V.
+      </div>
+
+      <div class="grid-workbench">
+        <!-- Left Controls Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Arithmetic Bench Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Circuit Mode</span></div>
+            <div class="mode-pill-grid">
+              <button type="button" class="mode-pill mode-btn" data-m="ha">Half Adder (HA)</button>
+              <button type="button" class="mode-pill active mode-btn" data-m="fa">Full Adder (FA)</button>
+              <button type="button" class="mode-pill mode-btn" data-m="hs">Half Subtractor (HS)</button>
+              <button type="button" class="mode-pill mode-btn" data-m="fs">Full Subtractor (FS)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Gate Implementation Topology</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active topo-btn" data-t="basic">Basic Gates (7486/08/32/04)</button>
+              <button type="button" class="seg-btn topo-btn" data-t="nand">Universal NAND (7400)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Logic Input Toggle Switches</span></div>
+            <div class="switch-grid-3">
+              <button type="button" class="logic-switch" id="swA">
+                <span style="font-size:0.72rem; font-weight:700;">INPUT A</span>
+                <span class="sw-bit" id="swABit">1</span>
+                <span class="sw-volt" id="swAVolt">4.85V</span>
+              </button>
+              <button type="button" class="logic-switch" id="swB">
+                <span style="font-size:0.72rem; font-weight:700;">INPUT B</span>
+                <span class="sw-bit" id="swBBit">1</span>
+                <span class="sw-volt" id="swBVolt">4.85V</span>
+              </button>
+              <button type="button" class="logic-switch" id="swC">
+                <span style="font-size:0.72rem; font-weight:700;" id="swCLbl">INPUT Cin</span>
+                <span class="sw-bit" id="swCBit">1</span>
+                <span class="sw-volt" id="swCVolt">4.85V</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>TTL Supply V<sub>CC</sub> (3.0 – 5.5 V)</span><span class="mono" style="color:var(--amber);" id="lblVcc">5.00 V</span></div>
+            <div class="control-input-row" style="margin-bottom:10px;">
+              <input type="range" id="rngVcc" min="3.0" max="5.5" step="0.1" value="5.0" />
+            </div>
+            <button type="button" class="btn btn-emerald" id="btnAutoCycle" style="width:100%;">▶ Auto-Cycle States (1.2s)</button>
+          </div>
+        </div>
+
+        <!-- Right Arithmetic Banner, Live SVG, Telemetry & Observation Table -->
+        <div>
+          <!-- Live Binary Arithmetic Banner -->
+          <div class="arith-banner" id="arithBanner">
+            <span id="arithEq">1 + 1 + 1 = (11)₂ = 3₁₀</span>
+            <span id="arithOut">Sum = 1, Carry Out = 1</span>
+          </div>
+
+          <!-- 6 Telemetry Readout Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label" id="lblOut1">Output Sum (S)</div><div class="dmm-val emerald" id="mOut1">1 (3.60 V)</div></div>
+            <div class="dmm-card"><div class="dmm-label" id="lblOut2">Output Carry (Cout)</div><div class="dmm-val amber" id="mOut2">1 (3.60 V)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Gates / ICs</div><div class="dmm-val" id="mGates">5 Gates (3 ICs)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Prop. Delay (t<sub>pd</sub>)</div><div class="dmm-val emerald" id="mTpd">20ns / 30ns</div></div>
+            <div class="dmm-card"><div class="dmm-label">Supply V<sub>CC</sub></div><div class="dmm-val" id="mVccStat">5.00V (OK)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Binary Result</div><div class="dmm-val amber" id="mBinRes">(11)₂ = 3</div></div>
+          </div>
+
+          <!-- Glowing Live Interactive SVG Schematic -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Schematic: Full Adder — Basic Gates</div>
+              <span class="badge badge-ok" id="liveSvgBadge">V_OH = 3.60 V | V_OL = 0.20 V</span>
+            </div>
+            <div class="svg-frame dark-board" id="liveSvgBox" style="min-height:235px;"></div>
+          </div>
+
+          <!-- Observation Truth Table -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Observation Truth Table</div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btnRecord">+ Record Current State</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="btnRecordAll">Auto-Record All States</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearTbl">Clear Table</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:215px; overflow-y:auto;">
+              <table>
+                <thead id="obsHead"></thead>
+                <tbody id="obsBody">
+                  <tr><td colspan="7" style="text-align:center; color:var(--text-light);">Click "+ Record Current State" or "Auto-Record All States".</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: TIMING & K-MAPS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Multi-Channel Digital Timing Diagram</div>
+            <span class="badge badge-info" id="timingBadge">All 8 States + t_pd Skew</span>
+          </div>
+          <div class="plot-wrap"><canvas id="timingCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Displays all binary input combinations with realistic gate propagation delay (t<sub>pd</sub>) skew on outputs and a highlighted column for the active Workbench state.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Dual Interactive Karnaugh Maps (K-Maps)</div>
+            <span class="badge badge-ok" id="kmapBadge">Gray-Coded 2×4 K-Maps</span>
+          </div>
+          <div class="plot-wrap"><canvas id="kmapCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Left: Sum/Diff K-Map (checkerboard XOR pattern). Right: Carry/Borrow K-Map with colored SOP grouping loops and a glowing border on the active Workbench cell.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED NOTEBOOK
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Scenario Hardware Fault Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevFault">← Prev</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Interactive Probe Bench for Active Fault -->
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="quiz-box" style="margin-top:0;">
+            <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+            <div style="font-size:0.78rem; font-weight:700; margin-bottom:6px; color:var(--indigo);">Interactive Fault Probe Switches (Test Inputs):</div>
+            <div class="switch-grid-3">
+              <button type="button" class="logic-switch" id="fSwA"><span style="font-size:0.7rem; font-weight:700;">PROBE A</span><span class="sw-bit" id="fSwABit">0</span></button>
+              <button type="button" class="logic-switch" id="fSwB"><span style="font-size:0.7rem; font-weight:700;">PROBE B</span><span class="sw-bit" id="fSwBBit">1</span></button>
+              <button type="button" class="logic-switch" id="fSwC"><span style="font-size:0.7rem; font-weight:700;" id="fSwCLbl">PROBE Cin</span><span class="sw-bit" id="fSwCBit">0</span></button>
+            </div>
+          </div>
+
+          <div class="quiz-box" style="margin-top:0;">
+            <div style="font-weight:700; font-size:0.88rem; margin-bottom:10px;">Live Probe Comparison (Expected vs. Observed Faulty Board)</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Output</th><th>Expected</th><th>Observed (Faulty)</th><th>Status</th></tr></thead>
+                <tbody id="faultProbeBody"></tbody>
+              </table>
+            </div>
+            <p style="font-size:0.76rem; color:var(--text-light); margin-top:8px;">
+              Toggle Probe Switches A, B, and Cin/Bin on the left to catch where the faulty circuit deviates from the expected truth table.
+            </p>
+          </div>
+        </div>
+
+        <div class="quiz-box" style="margin-top:0;">
+          <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px;">Select the root cause of this hardware fault:</div>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT LOGIC ENGINE, SVG, TIMING, K-MAP & QUIZ
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. STATE & EXACT DIGITAL LOGIC + TTL ENGINE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp13_theme";
+
+      const state = {
+        mode: "fa",          // "ha" | "fa" | "hs" | "fs"
+        topo: "basic",       // "basic" | "nand"
+        A: 1,
+        B: 1,
+        C: 1,                // Cin for FA, Bin for FS
+        Vcc: 5.0,
+        cycling: false,
+        cycleTimer: null,
+        obs: [],
+        activeFaultIdx: 0,
+        fA: 0, fB: 1, fC: 0,
+        quizAnswers: {},
+        solvedSet: new Set()
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function isFull(m) { return m === "fa" || m === "fs"; }
+      function isSub(m)  { return m === "hs" || m === "fs"; }
+
+      /** Exact Logic + Intermediate Nodes + TTL Voltage + Delay Solver */
+      function evalCircuit(mode, topo, A, B, C, Vcc) {
+        const brownout = Vcc < 3.5;
+        const xor1 = A ^ B;
+        const notA = A ? 0 : 1;
+        const notXor1 = xor1 ? 0 : 1;
+
+        let out1 = 0, out2 = 0, nodes = {};
+        let gates = 2, ics = 2, tpd1 = 10, tpd2 = 10;
+
+        if (mode === "ha") {
+          out1 = xor1;
+          out2 = A & B;
+          nodes = { xor1, and1: out2 };
+          if (topo === "basic") { gates = 2; ics = 2; tpd1 = 10; tpd2 = 10; }
+          else { gates = 5; ics = 2; tpd1 = 30; tpd2 = 20; }
+        } else if (mode === "fa") {
+          out1 = xor1 ^ C;
+          const and1 = C & xor1;
+          const and2 = A & B;
+          out2 = and1 | and2;
+          nodes = { xor1, and1, and2 };
+          if (topo === "basic") { gates = 5; ics = 3; tpd1 = 20; tpd2 = 30; }
+          else { gates = 9; ics = 3; tpd1 = 60; tpd2 = 50; }
+        } else if (mode === "hs") {
+          out1 = xor1;
+          out2 = notA & B;
+          nodes = { xor1, notA, and1: out2 };
+          if (topo === "basic") { gates = 3; ics = 3; tpd1 = 10; tpd2 = 20; }
+          else { gates = 5; ics = 2; tpd1 = 30; tpd2 = 30; }
+        } else {
+          // Full Subtractor
+          out1 = xor1 ^ C;
+          const and1 = C & notXor1;
+          const and2 = notA & B;
+          out2 = and1 | and2;
+          nodes = { xor1, notA, notXor1, and1, and2 };
+          if (topo === "basic") { gates = 7; ics = 4; tpd1 = 20; tpd2 = 40; }
+          else { gates = 9; ics = 3; tpd1 = 60; tpd2 = 60; }
+        }
+
+        const out1Eff = brownout ? 0 : out1;
+        const out2Eff = brownout ? 0 : out2;
+        const vOH = Math.max(0, Vcc - 1.4);
+        const vOL = 0.20;
+        const vOut1 = brownout ? 0.12 : (out1Eff ? vOH : vOL);
+        const vOut2 = brownout ? 0.12 : (out2Eff ? vOH : vOL);
+
+        return {
+          out1: out1Eff, out2: out2Eff, out1Ideal: out1, out2Ideal: out2,
+          vOut1, vOut2, vOH, vOL, brownout, nodes, gates, ics, tpd1, tpd2
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+        else applyTheme("dark", false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") renderFaultScenario();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 COLLAPSIBLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the main difference between a Half Adder and a Full Adder?", a: "A Half Adder adds two single bits (A, B) and cannot accept a carry-in from a previous stage. A Full Adder adds three bits (A, B, Cin), allowing multi-bit binary addition." },
+        { q: "2. How is a Full Adder constructed from two Half Adders and an OR gate?", a: "HA1 computes S1 = A⊕B and C1 = A·B. HA2 adds S1 and Cin to produce final Sum S = A⊕B⊕Cin and C2 = Cin·(A⊕B). An OR gate combines C1 and C2 to produce Cout = A·B + Cin·(A⊕B)." },
+        { q: "3. How is a Full Subtractor constructed from two Half Subtractors and an OR gate?", a: "HS1 computes D1 = A⊕B and B1 = A̅·B. HS2 subtracts Bin from D1 to produce final Diff D = A⊕B⊕Bin and B2 = (A⊕B)̅·Bin. An OR gate combines B1 and B2 to yield Bout." },
+        { q: "4. Why is the XOR gate used for both Sum and Difference?", a: "Modulo-2 addition and modulo-2 subtraction produce the exact same truth table: 0 when inputs are equal (00 or 11), and 1 when inputs differ (01 or 10), which is the definition of XOR." },
+        { q: "5. How many 2-input NAND gates (IC 7400) are needed for a Half Adder and Full Adder?", a: "A Half Adder requires 5 NAND gates (4 for XOR + 1 inverter for Carry). A Full Adder requires 9 NAND gates (two 4-gate XORs + 1 final NAND combining the inverted carries)." },
+        { q: "6. What is Ripple-Carry propagation delay in an n-bit adder?", a: "Each Full Adder must wait for Cout from the preceding stage before its own Sum and Cout settle. For an n-bit Ripple-Carry Adder, worst-case delay scales linearly as n × t_pd(carry)." },
+        { q: "7. How can binary subtraction (A − B) be performed using Full Adders?", a: "Using 2's complement arithmetic: invert all bits of B (using NOT or XOR gates) and set the initial Carry-In Cin = 1. The Full Adder then computes A + B̅ + 1 = A − B." },
+        { q: "8. Why is IC 7404 (NOT gate) required in Subtractors but not in Adders?", a: "Borrow occurs when subtracting a larger bit from a smaller bit (0 − 1), which requires inverting the minuend A (A̅·B in HS, and both A̅ and (A⊕B)̅ in FS)." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: LIVE GLOWING SVG SCHEMATIC, CONTROLS & OBSERVATION TABLE
+         ----------------------------------------------------------------------- */
+      function renderLiveSVG(ev) {
+        const m = state.mode, t = state.topo, A = state.A, B = state.B, C = state.C;
+        const wCol = b => (b && !ev.brownout) ? "#10b981" : "#64748b";
+        const modeNames = { ha: "Half Adder", fa: "Full Adder", hs: "Half Subtractor", fs: "Full Subtractor" };
+        document.getElementById("liveSvgTitle").textContent =
+          `Live Schematic: ${modeNames[m]} — ${t === "basic" ? "Basic Gates" : "Universal NAND (7400)"}`;
+        document.getElementById("liveSvgBadge").textContent =
+          ev.brownout ? "BROWNOUT (<3.5V)" : `V_OH = ${ev.vOH.toFixed(2)} V | V_OL = 0.20 V`;
+
+        const led = (x, y, bit, lbl, volt) => `
+          <circle cx="${x}" cy="${y}" r="15" fill="${bit ? 'rgba(16,185,129,0.28)' : 'rgba(100,116,139,0.12)'}"/>
+          <circle cx="${x}" cy="${y}" r="9.5" fill="${bit ? '#10b981' : '#334155'}" stroke="${bit ? '#6ee7b7' : '#64748b'}" stroke-width="2"/>
+          <text x="${x}" y="${y-18}" text-anchor="middle" fill="${bit ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="9.5" font-weight="bold">${lbl}=${bit}</text>
+          <text x="${x}" y="${y+24}" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="8.5">${volt.toFixed(2)}V</text>
+        `;
+        const nodeBadge = (x, y, txt, bit) => `
+          <rect x="${x-22}" y="${y-9}" width="44" height="17" rx="4" fill="${bit ? '#064e3b' : '#1e293b'}" stroke="${wCol(bit)}"/>
+          <text x="${x}" y="${y+3}" text-anchor="middle" fill="${bit ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="8.5" font-weight="bold">${txt}:${bit}</text>
+        `;
+        const inDot = (y, lbl, bit) => `
+          <circle cx="28" cy="${y}" r="11" fill="${bit ? '#064e3b' : '#1e293b'}" stroke="${wCol(bit)}" stroke-width="2"/>
+          <text x="28" y="${y+4}" text-anchor="middle" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">${lbl}</text>
+        `;
+
+        let inner = "";
+        const o1Lbl = isSub(m) ? "D" : "S";
+        const o2Lbl = m === "ha" ? "C" : (m === "fa" ? "Cout" : "Bout");
+
+        if (t === "nand") {
+          // Universal NAND-Only Block & Gate-Flow View
+          const nGates = isFull(m) ? 9 : 5;
+          inner = inDot(58, "A", A) + inDot(112, "B", B) + (isFull(m) ? inDot(166, isSub(m) ? "Bi" : "Ci", C) : "") +
+            `<line x1="39" y1="58" x2="115" y2="58" stroke="${wCol(A)}" stroke-width="2.5"/>` +
+            `<line x1="39" y1="112" x2="115" y2="112" stroke="${wCol(B)}" stroke-width="2.5"/>` +
+            (isFull(m) ? `<line x1="39" y1="166" x2="245" y2="166" stroke="${wCol(C)}" stroke-width="2.5"/>` : "") +
+            `<rect x="115" y="34" width="120" height="100" rx="8" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>` +
+            `<text x="175" y="64" text-anchor="middle" fill="#818cf8" font-family="monospace" font-size="10" font-weight="bold">STAGE 1 (7400)</text>` +
+            `<text x="175" y="82" text-anchor="middle" fill="#cbd5e1" font-size="9">${isFull(m) ? '4× NAND (HA1/HS1)' : '5× NAND Gates'}</text>` +
+            nodeBadge(175, 108, "A⊕B", ev.nodes.xor1) +
+            (isFull(m) ? `
+              <line x1="235" y1="84" x2="265" y2="84" stroke="${wCol(ev.nodes.xor1)}" stroke-width="2.5"/>
+              <rect x="265" y="34" width="128" height="150" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+              <text x="329" y="64" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">STAGE 2 (7400)</text>
+              <text x="329" y="82" text-anchor="middle" fill="#cbd5e1" font-size="9">5× NAND (Total 9)</text>
+              ${nodeBadge(329, 114, o1Lbl, ev.out1)}
+              ${nodeBadge(329, 148, o2Lbl, ev.out2)}
+              <line x1="393" y1="74" x2="438" y2="74" stroke="${wCol(ev.out1)}" stroke-width="2.8"/>
+              <line x1="393" y1="146" x2="438" y2="146" stroke="${wCol(ev.out2)}" stroke-width="2.8"/>
+            ` : `
+              <line x1="235" y1="64" x2="438" y2="64" stroke="${wCol(ev.out1)}" stroke-width="2.8"/>
+              <line x1="235" y1="112" x2="438" y2="112" stroke="${wCol(ev.out2)}" stroke-width="2.8"/>
+              ${nodeBadge(335, 64, o1Lbl, ev.out1)}
+              ${nodeBadge(335, 112, o2Lbl, ev.out2)}
+            `) +
+            led(456, isFull(m) ? 74 : 64, ev.out1, o1Lbl, ev.vOut1) +
+            led(456, isFull(m) ? 146 : 112, ev.out2, o2Lbl, ev.vOut2) +
+            `<text x="245" y="212" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="9.5">Universal IC 7400 NAND-Only Realization (${nGates} NAND Gates)</text>`;
+        } else if (!isFull(m)) {
+          // Basic Gates: HA or HS
+          const sub = isSub(m);
+          inner = inDot(60, "A", A) + inDot(150, "B", B) +
+            `<line x1="39" y1="60" x2="210" y2="60" stroke="${wCol(A)}" stroke-width="2.5"/>` +
+            `<line x1="39" y1="150" x2="210" y2="150" stroke="${wCol(B)}" stroke-width="2.5"/>` +
+            `<polyline points="84,60 84,132 ${sub ? 124 : 210},132" fill="none" stroke="${wCol(A)}" stroke-width="2.2"/>` +
+            `<polyline points="175,150 175,78 210,78" fill="none" stroke="${wCol(B)}" stroke-width="2.2"/>` +
+            (sub ? `<polygon points="124,121 124,143 144,132" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/><circle cx="148" cy="132" r="3.5" fill="#0b1220" stroke="${wCol(ev.nodes.notA)}" stroke-width="1.8"/><line x1="152" y1="132" x2="210" y2="132" stroke="${wCol(ev.nodes.notA)}" stroke-width="2.2"/>${nodeBadge(138, 110, "A̅", ev.nodes.notA)}` : "") +
+            // XOR Gate
+            `<path d="M 206 50 Q 216 69 206 88" fill="none" stroke="#6366f1" stroke-width="2.2"/>` +
+            `<path d="M 212 50 Q 222 69 212 88 L 240 88 Q 258 86 266 69 Q 258 52 240 50 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>` +
+            `<text x="238" y="72" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="bold">XOR</text>` +
+            `<line x1="266" y1="69" x2="438" y2="69" stroke="${wCol(ev.out1)}" stroke-width="2.8"/>` +
+            // AND Gate
+            `<path d="M 210 122 L 240 122 A 18 18 0 0 1 240 158 L 210 158 Z" fill="#1e293b" stroke="#10b981" stroke-width="2"/>` +
+            `<text x="234" y="143" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="bold">AND</text>` +
+            `<line x1="258" y1="140" x2="438" y2="140" stroke="${wCol(ev.out2)}" stroke-width="2.8"/>` +
+            led(456, 69, ev.out1, o1Lbl, ev.vOut1) +
+            led(456, 140, ev.out2, o2Lbl, ev.vOut2);
+        } else {
+          // Basic Gates: FA or FS
+          const sub = isSub(m);
+          inner = inDot(42, "A", A) + inDot(78, "B", B) + inDot(138, sub ? "Bi" : "Ci", C) +
+            `<line x1="39" y1="42" x2="104" y2="42" stroke="${wCol(A)}" stroke-width="2.2"/>` +
+            `<line x1="39" y1="78" x2="104" y2="78" stroke="${wCol(B)}" stroke-width="2.2"/>` +
+            // XOR1
+            `<path d="M 100 34 Q 108 60 100 86" fill="none" stroke="#6366f1" stroke-width="2"/>` +
+            `<path d="M 106 34 Q 114 60 106 86 L 130 86 Q 146 84 152 60 Q 146 36 130 34 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>` +
+            `<text x="128" y="63" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">XOR1</text>` +
+            `<line x1="152" y1="60" x2="236" y2="60" stroke="${wCol(ev.nodes.xor1)}" stroke-width="2.4"/>` +
+            nodeBadge(194, 42, "A⊕B", ev.nodes.xor1) +
+            // Cin/Bin to XOR2 & AND1
+            `<polyline points="39,138 206,138 206,78 236,78" fill="none" stroke="${wCol(C)}" stroke-width="2.2"/>` +
+            // XOR2
+            `<path d="M 232 50 Q 240 69 232 88" fill="none" stroke="#6366f1" stroke-width="2"/>` +
+            `<path d="M 238 50 Q 246 69 238 88 L 262 88 Q 278 86 284 69 Q 278 52 262 50 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>` +
+            `<text x="260" y="72" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">XOR2</text>` +
+            `<line x1="284" y1="69" x2="438" y2="69" stroke="${wCol(ev.out1)}" stroke-width="2.8"/>` +
+            // AND1 & AND2
+            `<rect x="236" y="106" width="52" height="32" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>` +
+            `<text x="262" y="126" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">AND1</text>` +
+            nodeBadge(262, 102, "N1", ev.nodes.and1) +
+            `<rect x="236" y="154" width="52" height="32" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>` +
+            `<text x="262" y="174" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">AND2</text>` +
+            nodeBadge(262, 194, "N2", ev.nodes.and2) +
+            // OR Gate
+            `<polyline points="288,122 320,122 320,138 344,138" fill="none" stroke="${wCol(ev.nodes.and1)}" stroke-width="2.2"/>` +
+            `<polyline points="288,170 320,170 320,154 344,154" fill="none" stroke="${wCol(ev.nodes.and2)}" stroke-width="2.2"/>` +
+            `<path d="M 340 128 Q 350 146 340 164 L 366 164 Q 382 162 390 146 Q 382 130 366 128 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>` +
+            `<text x="364" y="149" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">OR</text>` +
+            `<line x1="390" y1="146" x2="438" y2="146" stroke="${wCol(ev.out2)}" stroke-width="2.8"/>` +
+            led(456, 69, ev.out1, o1Lbl, ev.vOut1) +
+            led(456, 146, ev.out2, o2Lbl, ev.vOut2);
+        }
+
+        document.getElementById("liveSvgBox").innerHTML = `<svg viewBox="0 0 492 222" width="100%" height="220">${inner}</svg>`;
+      }
+
+      function updateAll() {
+        const m = state.mode, full = isFull(m), sub = isSub(m);
+        const ev = evalCircuit(m, state.topo, state.A, state.B, state.C, state.Vcc);
+
+        document.getElementById("brownoutBanner").classList.toggle("show", ev.brownout);
+        document.getElementById("lblVcc").textContent = state.Vcc.toFixed(2) + " V";
+        document.getElementById("rngVcc").value = state.Vcc;
+
+        // Switches
+        const vInH = Math.max(0, state.Vcc - 0.15).toFixed(2) + "V";
+        document.getElementById("swA").classList.toggle("high", state.A === 1);
+        document.getElementById("swABit").textContent = state.A;
+        document.getElementById("swAVolt").textContent = state.A ? vInH : "0.15V";
+
+        document.getElementById("swB").classList.toggle("high", state.B === 1);
+        document.getElementById("swBBit").textContent = state.B;
+        document.getElementById("swBVolt").textContent = state.B ? vInH : "0.15V";
+
+        const swC = document.getElementById("swC");
+        swC.classList.toggle("disabled", !full);
+        swC.classList.toggle("high", full && state.C === 1);
+        document.getElementById("swCLbl").textContent = sub ? "INPUT Bin" : "INPUT Cin";
+        document.getElementById("swCBit").textContent = full ? state.C : "—";
+        document.getElementById("swCVolt").textContent = full ? (state.C ? vInH : "0.15V") : "N/A";
+
+        // Live Binary Arithmetic Banner
+        let eqStr = "", outStr = "", binStr = "";
+        if (m === "ha") {
+          const sum = state.A + state.B;
+          eqStr = `${state.A} + ${state.B} = (${ev.out2}${ev.out1})₂ = ${sum}₁₀`;
+          outStr = `Sum = ${ev.out1}, Carry = ${ev.out2}`;
+          binStr = `(${ev.out2}${ev.out1})₂ = ${sum}`;
+        } else if (m === "fa") {
+          const sum = state.A + state.B + state.C;
+          eqStr = `${state.A} + ${state.B} + ${state.C} = (${ev.out2}${ev.out1})₂ = ${sum}₁₀`;
+          outStr = `Sum = ${ev.out1}, Carry Out = ${ev.out2}`;
+          binStr = `(${ev.out2}${ev.out1})₂ = ${sum}`;
+        } else if (m === "hs") {
+          const diff = state.A - state.B;
+          eqStr = `${state.A} − ${state.B} = ${diff}₁₀`;
+          outStr = `Diff = ${ev.out1}, Borrow Out = ${ev.out2}`;
+          binStr = `D=${ev.out1}, Bo=${ev.out2}`;
+        } else {
+          const diff = state.A - state.B - state.C;
+          eqStr = `${state.A} − ${state.B} − ${state.C} = ${diff}₁₀`;
+          outStr = `Diff = ${ev.out1}, Borrow Out = ${ev.out2}`;
+          binStr = `D=${ev.out1}, Bo=${ev.out2}`;
+        }
+        document.getElementById("arithEq").textContent = eqStr;
+        document.getElementById("arithOut").textContent = outStr;
+
+        // 6 Telemetry Cards
+        document.getElementById("lblOut1").textContent = sub ? "Output Diff (D)" : "Output Sum (S)";
+        document.getElementById("lblOut2").textContent = m === "ha" ? "Output Carry (C)" : (m === "fa" ? "Carry Out (Cout)" : "Borrow Out (Bout)");
+        document.getElementById("mOut1").textContent   = `${ev.out1} (${ev.vOut1.toFixed(2)} V)`;
+        document.getElementById("mOut2").textContent   = `${ev.out2} (${ev.vOut2.toFixed(2)} V)`;
+        document.getElementById("mGates").textContent  = `${ev.gates} Gates (${ev.ics} ICs)`;
+        document.getElementById("mTpd").textContent    = `${ev.tpd1}ns / ${ev.tpd2}ns`;
+        document.getElementById("mVccStat").textContent = `${state.Vcc.toFixed(2)}V (${ev.brownout ? 'LOW!' : 'OK'})`;
+        document.getElementById("mBinRes").textContent  = binStr;
+
+        document.getElementById("timingBadge").textContent = `All ${full ? 8 : 4} States | t_pd = ${ev.tpd1}/${ev.tpd2} ns`;
+        document.getElementById("kmapBadge").textContent   = full ? "Gray-Coded 2×4 K-Maps" : "2×2 K-Maps";
+
+        renderLiveSVG(ev);
+        renderObs();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+        state.mode = b.dataset.m;
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.obs = [];
+        updateAll();
+      }));
+
+      document.querySelectorAll(".topo-btn").forEach(b => b.addEventListener("click", () => {
+        state.topo = b.dataset.t;
+        document.querySelectorAll(".topo-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      document.getElementById("swA").addEventListener("click", () => { state.A = state.A ? 0 : 1; updateAll(); });
+      document.getElementById("swB").addEventListener("click", () => { state.B = state.B ? 0 : 1; updateAll(); });
+      document.getElementById("swC").addEventListener("click", () => { state.C = state.C ? 0 : 1; updateAll(); });
+      document.getElementById("rngVcc").addEventListener("input", e => { state.Vcc = parseFloat(e.target.value); updateAll(); });
+
+      function stopCycle() {
+        if (state.cycleTimer) { clearInterval(state.cycleTimer); state.cycleTimer = null; }
+        state.cycling = false;
+        document.getElementById("btnAutoCycle").textContent = "▶ Auto-Cycle States (1.2s)";
+      }
+      document.getElementById("btnAutoCycle").addEventListener("click", () => {
+        if (state.cycling) { stopCycle(); return; }
+        state.cycling = true;
+        document.getElementById("btnAutoCycle").textContent = "⏸ Pause Auto-Cycle";
+        let idx = isFull(state.mode) ? (state.A * 4 + state.B * 2 + state.C) : (state.A * 2 + state.B);
+        state.cycleTimer = setInterval(() => {
+          const max = isFull(state.mode) ? 8 : 4;
+          idx = (idx + 1) % max;
+          if (isFull(state.mode)) { state.A = (idx >> 2) & 1; state.B = (idx >> 1) & 1; state.C = idx & 1; }
+          else { state.A = (idx >> 1) & 1; state.B = idx & 1; }
+          updateAll();
+        }, 1200);
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        stopCycle();
+        state.mode = "fa"; state.topo = "basic"; state.A = 1; state.B = 1; state.C = 1; state.Vcc = 5.0; state.obs = [];
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("active", x.dataset.m === "fa"));
+        document.querySelectorAll(".topo-btn").forEach(x => x.classList.toggle("active", x.dataset.t === "basic"));
+        updateAll(); showToast("Reset to Full Adder default (1+1+1, 5.0 V).");
+      });
+
+      // Observation Truth Table & CSV Export
+      function renderObs() {
+        const full = isFull(state.mode), sub = isSub(state.mode);
+        const o1 = sub ? "Diff (D)" : "Sum (S)", o2 = state.mode === "ha" ? "Carry (C)" : (state.mode === "fa" ? "Cout" : "Bout");
+        document.getElementById("obsHead").innerHTML = `<tr><th>A</th><th>B</th>${full ? `<th>${sub ? 'Bin' : 'Cin'}</th>` : ''}<th>${o1}</th><th>${o2}</th><th>Match</th></tr>`;
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? `<tr><td colspan="${full ? 6 : 5}" style="text-align:center; color:var(--text-light);">Click "+ Record Current State" or "Auto-Record All States".</td></tr>`
+          : state.obs.map(r => {
+              const isAct = r.A === state.A && r.B === state.B && (!full || r.C === state.C);
+              return `
+                <tr class="${isAct ? 'active-row' : ''}">
+                  <td class="mono">${r.A}</td><td class="mono">${r.B}</td>${full ? `<td class="mono">${r.C}</td>` : ''}
+                  <td class="mono" style="font-weight:700;">${r.o1} (${r.v1.toFixed(2)}V)</td>
+                  <td class="mono" style="font-weight:700;">${r.o2} (${r.v2.toFixed(2)}V)</td>
+                  <td><span class="badge ${r.ok ? 'badge-ok' : 'badge-danger'}">${r.ok ? 'PASS' : 'FAIL'}</span></td>
+                </tr>
+              `;
+            }).join("");
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        const ev = evalCircuit(state.mode, state.topo, state.A, state.B, state.C, state.Vcc);
+        state.obs.push({ A: state.A, B: state.B, C: state.C, o1: ev.out1, o2: ev.out2, v1: ev.vOut1, v2: ev.vOut2, ok: !ev.brownout });
+        renderObs(); showToast("Recorded current state.");
+      });
+
+      document.getElementById("btnRecordAll").addEventListener("click", () => {
+        state.obs = [];
+        const max = isFull(state.mode) ? 8 : 4;
+        for (let i = 0; i < max; i++) {
+          const a = isFull(state.mode) ? (i >> 2) & 1 : (i >> 1) & 1;
+          const b = isFull(state.mode) ? (i >> 1) & 1 : i & 1;
+          const c = isFull(state.mode) ? i & 1 : 0;
+          const ev = evalCircuit(state.mode, state.topo, a, b, c, state.Vcc);
+          state.obs.push({ A: a, B: b, C: c, o1: ev.out1, o2: ev.out2, v1: ev.vOut1, v2: ev.vOut2, ok: !ev.brownout });
+        }
+        renderObs(); showToast(`Auto-recorded all ${max} binary states.`);
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const full = isFull(state.mode), sub = isSub(state.mode);
+        let csv = `A,B,${full ? (sub ? 'Bin,' : 'Cin,') : ''}${sub ? 'Diff' : 'Sum'},V1 (V),${sub ? 'Bout' : 'Cout'},V2 (V),Status\n`;
+        state.obs.forEach(r => csv += `${r.A},${r.B},${full ? r.C + ',' : ''}${r.o1},${r.v1.toFixed(2)},${r.o2},${r.v2.toFixed(2)},${r.ok ? 'PASS' : 'FAIL'}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `BE_Exp13_${state.mode.toUpperCase()}_${state.topo}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported CSV observation table.");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: TIMING DIAGRAM & DUAL INTERACTIVE K-MAPS
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(250, rect.height || 380);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawTimingPlot() {
+        const canvas = document.getElementById("timingCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#cbd5e1" : "#334155", gridCol = isDark ? "#1e293b" : "#e2e8f0";
+        const full = isFull(state.mode), sub = isSub(state.mode);
+        const nStates = full ? 8 : 4;
+        const padL = 58, padR = 16, padT = 28, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const slotW = pw / nStates;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Highlight Active State Column
+        const actIdx = full ? (state.A * 4 + state.B * 2 + state.C) : (state.A * 2 + state.B);
+        ctx.fillStyle = isDark ? "rgba(99, 102, 241, 0.16)" : "rgba(79, 70, 229, 0.11)";
+        ctx.fillRect(padL + actIdx * slotW, padT, slotW, ph);
+
+        // Vertical State Dividers
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "bold 10px monospace"; ctx.fillStyle = textCol;
+        for (let i = 0; i <= nStates; i++) {
+          const x = padL + i * slotW;
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+          if (i < nStates) {
+            const lbl = i.toString(2).padStart(full ? 3 : 2, "0");
+            ctx.textAlign = "center"; ctx.fillText(lbl, x + slotW / 2, 18);
+          }
+        }
+
+        const ev0 = evalCircuit(state.mode, state.topo, 0, 0, 0, state.Vcc);
+        const valsA = [], valsB = [], valsC = [], vals1 = [], vals2 = [];
+        for (let i = 0; i < nStates; i++) {
+          const a = full ? (i >> 2) & 1 : (i >> 1) & 1;
+          const b = full ? (i >> 1) & 1 : i & 1;
+          const c = full ? i & 1 : 0;
+          const ev = evalCircuit(state.mode, state.topo, a, b, c, state.Vcc);
+          valsA.push(a); valsB.push(b); valsC.push(c); vals1.push(ev.out1); vals2.push(ev.out2);
+        }
+
+        const channels = [
+          { name: "A", col: "#38bdf8", vals: valsA, delay: 0 },
+          { name: "B", col: "#818cf8", vals: valsB, delay: 0 }
+        ];
+        if (full) channels.push({ name: sub ? "Bin" : "Cin", col: "#f59e0b", vals: valsC, delay: 0 });
+        channels.push({ name: sub ? "Diff" : "Sum", col: "#10b981", vals: vals1, delay: Math.min(12, ev0.tpd1 * 0.25) });
+        channels.push({ name: sub ? "Bout" : "Cout", col: "#f43f5e", vals: vals2, delay: Math.min(14, ev0.tpd2 * 0.25) });
+
+        const laneH = ph / channels.length;
+        channels.forEach((ch, idx) => {
+          const yLow = padT + (idx + 1) * laneH - 12;
+          const yHigh = padT + idx * laneH + 14;
+          ctx.fillStyle = ch.col; ctx.font = "bold 10.5px monospace"; ctx.textAlign = "right";
+          ctx.fillText(ch.name, padL - 8, (yLow + yHigh) / 2 + 4);
+
+          ctx.strokeStyle = ch.col; ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          for (let s = 0; s < nStates; s++) {
+            const x0 = padL + s * slotW + (s === 0 ? 0 : ch.delay);
+            const x1 = padL + (s + 1) * slotW + (s === nStates - 1 ? 0 : ch.delay);
+            const y = ch.vals[s] ? yHigh : yLow;
+            if (s === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+            ctx.lineTo(Math.min(w - padR, x1), y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      function drawKMapPlot() {
+        const canvas = document.getElementById("kmapCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#f8fafc" : "#0f172a", mutedCol = isDark ? "#94a3b8" : "#64748b";
+        const cellBg = isDark ? "#1e293b" : "#f8fafc", cellStroke = isDark ? "#475569" : "#cbd5e1";
+
+        ctx.clearRect(0, 0, w, h);
+
+        const full = isFull(state.mode), sub = isSub(state.mode);
+        const cols = full ? 4 : 2;
+        const colGray = full ? [[0,0],[0,1],[1,1],[1,0]] : [[0],[1]];
+        const colLbls = full ? ["00","01","11","10"] : ["0","1"];
+
+        const drawSingleKMap = (ox, oy, cw, ch, title, isOut2) => {
+          ctx.fillStyle = textCol; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(title, ox + (cols * cw) / 2, oy - 24);
+
+          // Axis labels
+          ctx.fillStyle = mutedCol; ctx.font = "bold 10px monospace";
+          ctx.textAlign = "right";
+          ctx.fillText("A=0", ox - 6, oy + ch * 0.5 + 4);
+          ctx.fillText("A=1", ox - 6, oy + ch * 1.5 + 4);
+          ctx.textAlign = "center";
+          colLbls.forEach((lbl, c) => ctx.fillText(lbl, ox + (c + 0.5) * cw, oy - 7));
+
+          // Cells
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < cols; c++) {
+              const a = r;
+              const b = full ? colGray[c][0] : colGray[c][0];
+              const cin = full ? colGray[c][1] : 0;
+              const ev = evalCircuit(state.mode, state.topo, a, b, cin, 5.0);
+              const val = isOut2 ? ev.out2 : ev.out1;
+              const isAct = (a === state.A) && (b === state.B) && (!full || cin === state.C);
+
+              const x = ox + c * cw, y = oy + r * ch;
+              ctx.fillStyle = isAct ? (isDark ? "rgba(99,102,241,0.32)" : "rgba(79,70,229,0.18)") : cellBg;
+              ctx.fillRect(x, y, cw, ch);
+              ctx.strokeStyle = isAct ? "#6366f1" : cellStroke;
+              ctx.lineWidth = isAct ? 2.8 : 1.2;
+              ctx.strokeRect(x, y, cw, ch);
+
+              ctx.fillStyle = val ? "#10b981" : mutedCol;
+              ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
+              ctx.fillText(String(val), x + cw / 2, y + ch / 2 + 5);
+            }
+          }
+
+          // Colored SOP Grouping Loops for Carry / Borrow
+          if (isOut2) {
+            ctx.lineWidth = 2.2;
+            if (state.mode === "ha") {
+              ctx.strokeStyle = "#10b981"; ctx.strokeRect(ox + cw + 4, oy + ch + 4, cw - 8, ch - 8);
+            } else if (state.mode === "hs") {
+              ctx.strokeStyle = "#f59e0b"; ctx.strokeRect(ox + cw + 4, oy + 4, cw - 8, ch - 8);
+            } else if (state.mode === "fa") {
+              ctx.strokeStyle = "#10b981"; ctx.strokeRect(ox + 2 * cw + 4, oy + 4, cw - 8, 2 * ch - 8); // B·Cin
+              ctx.strokeStyle = "#38bdf8"; ctx.strokeRect(ox + cw + 4, oy + ch + 4, 2 * cw - 8, ch - 8); // A·Cin
+              ctx.strokeStyle = "#f59e0b"; ctx.strokeRect(ox + 2 * cw + 6, oy + ch + 6, 2 * cw - 12, ch - 12); // A·B
+            } else if (state.mode === "fs") {
+              ctx.strokeStyle = "#10b981"; ctx.strokeRect(ox + 2 * cw + 4, oy + 4, cw - 8, 2 * ch - 8); // B·Bin
+              ctx.strokeStyle = "#38bdf8"; ctx.strokeRect(ox + cw + 4, oy + 4, 2 * cw - 8, ch - 8); // A'·Bin
+              ctx.strokeStyle = "#f59e0b"; ctx.strokeRect(ox + 2 * cw + 6, oy + 6, 2 * cw - 12, ch - 12); // A'·B
+            }
+          }
+        };
+
+        const cw = full ? Math.min(44, (w - 110) / 8) : Math.min(62, (w - 130) / 4);
+        const ch = 48;
+        const oy = 70;
+        const mapW = cols * cw;
+        const gap = Math.max(46, w - 2 * mapW - 80);
+        const ox1 = Math.max(40, (w - (2 * mapW + gap)) / 2 + 12);
+        const ox2 = ox1 + mapW + gap;
+
+        drawSingleKMap(ox1, oy, cw, ch, sub ? "Diff (D) K-Map" : "Sum (S) K-Map", false);
+        drawSingleKMap(ox2, oy, cw, ch, state.mode === "ha" ? "Carry (C) K-Map" : (state.mode === "fa" ? "Cout K-Map" : "Bout K-Map"), true);
+
+        // Minimized Boolean Equations at bottom
+        const eq1 = full ? (sub ? "D = A ⊕ B ⊕ Bin" : "S = A ⊕ B ⊕ Cin") : (sub ? "D = A ⊕ B" : "S = A ⊕ B");
+        const eq2 = state.mode === "ha" ? "C = A · B"
+          : (state.mode === "fa" ? "Cout = A·B + B·Cin + A·Cin"
+          : (state.mode === "hs" ? "Bout = A̅ · B" : "Bout = A̅·B + B·Bin + A̅·Bin"));
+        ctx.fillStyle = "#10b981"; ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+        ctx.fillText(eq1, ox1 + mapW / 2, oy + 2 * ch + 34);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillText(eq2, ox2 + mapW / 2, oy + 2 * ch + 34);
+      }
+
+      function drawTab3Plots() { drawTimingPlot(); drawKMapPlot(); }
+      window.addEventListener("resize", () => { if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots(); });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const m = state.mode, full = isFull(m), sub = isSub(m);
+        const ev = evalCircuit(m, state.topo, state.A, state.B, state.C, state.Vcc);
+        const names = { ha: "Half Adder", fa: "Full Adder", hs: "Half Subtractor", fs: "Full Subtractor" };
+
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 13: ${names[m]} — Ruled Notebook</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Live Step-by-Step Substitution (A = ${state.A}, B = ${state.B}${full ? `, ${sub ? 'Bin' : 'Cin'} = ${state.C}` : ''}, V<sub>CC</sub> = ${state.Vcc.toFixed(1)}V):</div>
+            <div class="nb-eq">
+              Intermediate: A ⊕ B = <strong>${ev.nodes.xor1}</strong>${sub ? `,  A̅ = <strong>${ev.nodes.notA}</strong>` : ''}<br/>
+              ${sub ? 'Diff D' : 'Sum S'} = <span class="nb-box">${ev.out1} (${ev.vOut1.toFixed(2)} V)</span>  |  
+              ${m === 'ha' ? 'Carry C' : (m === 'fa' ? 'Carry Out' : 'Borrow Out')} = <span class="nb-box">${ev.out2} (${ev.vOut2.toFixed(2)} V)</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Half Adder &amp; Full Adder Proof (FA = 2× Half Adders + 1× OR):</div>
+            <div class="nb-eq">
+              HA: S = A ⊕ B,   C = A · B<br/>
+              FA: S = (A ⊕ B) ⊕ Cin,   Cout = A·B + B·Cin + A·Cin = A·B + Cin·(A ⊕ B)  ✓ (2 HA + OR)
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Half Subtractor &amp; Full Subtractor Proof (FS = 2× Half Subtractors + 1× OR):</div>
+            <div class="nb-eq">
+              HS: D = A ⊕ B,   Bout = A̅ · B<br/>
+              FS: D = (A ⊕ B) ⊕ Bin,   Bout = A̅·B + Bin·(A ⊕ B)̅  ✓ (2 HS + OR)
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. Universal NAND-Only Realization Gate-Count Proof (IC 7400):</div>
+            <div class="nb-eq">
+              Half Adder / Half Subtractor: 4 NANDs for (A⊕B) + 1 NAND inverter for Carry/Borrow = <span class="nb-box">5 NAND Gates</span><br/>
+              Full Adder / Full Subtractor: Two 4-NAND Half stages + 1 final NAND (De Morgan OR) = <span class="nb-box">9 NAND Gates</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-SCENARIO HARDWARE FAULT DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. Half Subtractor — Borrow Fault",
+          mode: "hs", full: false,
+          symptom: "Half Subtractor wired on breadboard. Diff (D) is completely correct, but Borrow Out (Bout) lights up at AB=11 instead of AB=01.",
+          evalFault: (a, b) => [a ^ b, a & b],
+          options: ["Missing NOT gate on input A (A fed directly to AND gate instead of A̅)", "Inputs A and B swapped", "AND gate replaced with NAND gate", "XOR gate output stuck at 0"],
+          ans: 0,
+          explain: "Correct! Without the 7404 NOT gate on A, the AND gate computes A·B (like a Half Adder Carry) instead of A̅·B."
+        },
+        {
+          title: "2. Full Adder — Dead Sum Output",
+          mode: "fa", full: true,
+          symptom: "Full Adder circuit. Carry Out (Cout) behaves normally for all 8 input states, but Sum (S) stays permanently at 0 (0.20 V).",
+          evalFault: (a, b, c) => [0, (a & b) | (c & (a ^ b))],
+          options: ["Final OR gate disconnected/open", "Second XOR gate output stuck-at-0", "Missing NOT gate on input A", "IC 7408 replaced with IC 7400"],
+          ans: 1,
+          explain: "Correct! Since Cout is unaffected, XOR1 and the carry gates are healthy — the fault is isolated to the second XOR gate output stuck at 0."
+        },
+        {
+          title: "3. Full Adder — Missing Carry Out",
+          mode: "fa", full: true,
+          symptom: "Full Adder circuit. Sum (S) is accurate for all 8 states, but Carry Out (Cout) remains stuck at 0 even when A=1, B=1, Cin=0.",
+          evalFault: (a, b, c) => [a ^ b ^ c, 0],
+          options: ["Second XOR gate output stuck-at-0", "Inputs A and B swapped", "Final OR gate disconnected / open-circuited", "Missing inverter before second AND gate"],
+          ans: 2,
+          explain: "Correct! An open/disconnected final OR gate (IC 7432) prevents either intermediate carry from reaching Cout while Sum stays normal."
+        },
+        {
+          title: "4. Half Subtractor — Reversed Borrow",
+          mode: "hs", full: false,
+          symptom: "Half Subtractor circuit. Diff (D) is normal, but Borrow Out (Bout) triggers at A=1, B=0 instead of A=0, B=1.",
+          evalFault: (a, b) => [a ^ b, a & (b ? 0 : 1)],
+          options: ["Missing NOT gate on input A", "Inputs A and B accidentally swapped on the breadboard", "IC 7408 replaced with IC 7400", "Final OR gate disconnected"],
+          ans: 1,
+          explain: "Correct! Swapping A and B does not affect XOR (A⊕B = B⊕A), but changes Borrow from A̅·B to B̅·A (triggers at 10 instead of 01)."
+        },
+        {
+          title: "5. Full Subtractor — Corrupted Borrow when Bin=1",
+          mode: "fs", full: true,
+          symptom: "Full Subtractor circuit. Diff (D) is normal, and Bout is fine when Bin=0, but when Bin=1 Bout triggers at A=1, B=0 instead of A=0, B=0.",
+          evalFault: (a, b, c) => [a ^ b ^ c, ((a ? 0 : 1) & b) | (c & (a ^ b))],
+          options: ["Missing inverter before the second AND gate (Bin·(A⊕B) instead of Bin·(A⊕B)̅)", "Final OR gate disconnected", "Inputs A and B swapped", "Second XOR gate stuck-at-0"],
+          ans: 0,
+          explain: "Correct! Omitting the NOT gate on (A⊕B) before AND1 makes it compute Bin·(A⊕B) instead of Bin·(A⊕B)̅, corrupting Bout whenever Bin=1."
+        },
+        {
+          title: "6. Half Adder — Inverted Carry LED",
+          mode: "ha", full: false,
+          symptom: "Half Adder circuit. Sum (S) is normal, but the Carry LED is ON for 00, 01, 10 and turns OFF only for 11.",
+          evalFault: (a, b) => [a ^ b, (a & b) ? 0 : 1],
+          options: ["Missing NOT gate on input A", "Second XOR gate stuck-at-0", "IC 7408 (AND) accidentally replaced with IC 7400 (NAND) in Carry stage", "Final OR gate disconnected"],
+          ans: 2,
+          explain: "Correct! An output of (1, 1, 1, 0) is the exact NAND truth table — IC 7400 was inserted in place of IC 7408."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      document.getElementById("fSwA").addEventListener("click", () => { state.fA = state.fA ? 0 : 1; renderFaultScenario(); });
+      document.getElementById("fSwB").addEventListener("click", () => { state.fB = state.fB ? 0 : 1; renderFaultScenario(); });
+      document.getElementById("fSwC").addEventListener("click", () => { state.fC = state.fC ? 0 : 1; renderFaultScenario(); });
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+
+        // Probe switches
+        document.getElementById("fSwA").classList.toggle("high", state.fA === 1);
+        document.getElementById("fSwABit").textContent = state.fA;
+        document.getElementById("fSwB").classList.toggle("high", state.fB === 1);
+        document.getElementById("fSwBBit").textContent = state.fB;
+        const fSwC = document.getElementById("fSwC");
+        fSwC.classList.toggle("disabled", !q.full);
+        fSwC.classList.toggle("high", q.full && state.fC === 1);
+        document.getElementById("fSwCLbl").textContent = isSub(q.mode) ? "PROBE Bin" : "PROBE Cin";
+        document.getElementById("fSwCBit").textContent = q.full ? state.fC : "—";
+
+        // Expected vs Observed
+        const exp = evalCircuit(q.mode, "basic", state.fA, state.fB, state.fC, 5.0);
+        const [f1, f2] = q.evalFault(state.fA, state.fB, state.fC);
+        const sub = isSub(q.mode);
+        const o1Name = sub ? "Diff (D)" : "Sum (S)";
+        const o2Name = q.mode === "ha" ? "Carry (C)" : (q.mode === "fa" ? "Cout" : "Bout");
+
+        const mkRow = (name, eBit, fBit) => {
+          const ok = eBit === fBit;
+          const eV = eBit ? "3.60V" : "0.20V", fV = fBit ? "3.60V" : "0.20V";
+          return `
+            <tr>
+              <td style="font-weight:700;">${name}</td>
+              <td class="mono"><span class="led-dot ${eBit ? 'on' : ''}"></span>${eBit} (${eV})</td>
+              <td class="mono"><span class="led-dot ${fBit ? (ok ? 'on' : 'err') : ''}"></span>${fBit} (${fV})</td>
+              <td><span class="badge ${ok ? 'badge-ok' : 'badge-danger'}">${ok ? 'MATCH' : 'MISMATCH!'}</span></td>
+            </tr>
+          `;
+        };
+        document.getElementById("faultProbeBody").innerHTML = mkRow(o1Name, exp.out1, f1) + mkRow(o2Name, exp.out2, f2);
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Toggle the probe switches above to compare Expected vs. Observed outputs."; }
+      }
+
+      document.getElementById("btnPrevFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx - 1 + QUIZ.length) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderNotebook();
+      renderFaultScenario();
+    });
+  </script>
+</body>
+</html>

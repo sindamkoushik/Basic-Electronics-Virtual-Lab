@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Electronics Virtual Laboratory | NIT Warangal</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad-1: rgba(139, 92, 246, 0.17);
+      --bg-grad-2: rgba(245, 158, 11, 0.13);
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #0f172a;
+      --surface-2: rgba(30, 41, 59, 0.72);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(167, 139, 250, 0.58);
+      --accent: #a78bfa;
+      --accent-2: #f59e0b;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --glow: rgba(139, 92, 246, 0.20);
+      --wave-1: rgba(167, 139, 250, 0.48);
+      --wave-2: rgba(245, 158, 11, 0.38);
+      --grid-line: rgba(148, 163, 184, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-grad-1: rgba(124, 58, 237, 0.10);
+      --bg-grad-2: rgba(217, 119, 6, 0.09);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(241, 245, 249, 0.9);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-hover: rgba(124, 58, 237, 0.48);
+      --accent: #7c3aed;
+      --accent-2: #d97706;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --glow: rgba(124, 58, 237, 0.10);
+      --wave-1: rgba(124, 58, 237, 0.32);
+      --wave-2: rgba(217, 119, 6, 0.28);
+      --grid-line: rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -5%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(800px 500px at 90% 5%, var(--bg-grad-2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      padding: 26px 28px;
+      margin-bottom: 22px;
+    }
+
+    #scopeBg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge-sk {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.3rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.35);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .brand h1 {
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ring-widget {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 48px;
+      height: 48px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 5;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--ok);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-pct {
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ring-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ring-meta strong { font-size: 0.9rem; }
+    .ring-meta span { font-size: 0.75rem; color: var(--muted); }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-box span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-box strong { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.28);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      animation: cardIn 0.4s ease both;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .card.done { border-color: var(--ok); }
+
+    .card.done::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--ok), var(--accent));
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exp-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .cat-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-body { position: relative; z-index: 1; }
+
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .done-toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .card.done .done-toggle { color: var(--ok); }
+
+    .launch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .launch:hover {
+      transform: translateX(2px);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.32);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 20px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <canvas id="scopeBg"></canvas>
+      <div class="hero-inner">
+        <div class="brand">
+          <div class="badge-sk">Sk</div>
+          <div>
+            <div class="brand-tag"><span class="pulse-dot"></span> Analog &amp; Digital Suite &middot; 100% Offline</div>
+            <h1>Basic Electronics Virtual Laboratory</h1>
+            <p>Department of Electronics &amp; Communication Engineering &middot; NIT Warangal</p>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="ring-widget">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 48 48">
+                <circle class="ring-bg" cx="24" cy="24" r="19"></circle>
+                <circle class="ring-fg" id="ringFg" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+              </svg>
+              <span class="ring-pct" id="ringPct">0%</span>
+            </div>
+            <div class="ring-meta">
+              <strong id="progressCount">0 / 14 Done</strong>
+              <span>Lab Progress</span>
+            </div>
+          </div>
+
+          <div class="action-btns">
+            <button id="themeBtn" type="button">Light Mode</button>
+            <button id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-strip">
+      <div class="stat-box"><span>Total Experiments</span><strong>14</strong></div>
+      <div class="stat-box"><span>Integrated Tabs / Lab</span><strong>5</strong></div>
+      <div class="stat-box"><span>Fault Modes / Lab</span><strong>6</strong></div>
+      <div class="stat-box"><span>Visible Now</span><strong id="visibleCount">14</strong></div>
+    </section>
+
+    <section class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input id="searchInput" class="search-box" type="search" placeholder="Search BE labs (Diode, Zener, BFW11, 741, 7400, Adder, Flip-Flop)..." />
+      </div>
+      <div class="pills" id="filterPills"></div>
+    </section>
+
+    <main class="grid" id="cardGrid"></main>
+
+    <footer>
+      Basic Electronics Virtual Laboratory &middot; All 14 Standalone Interactive HTML Simulators &middot; Ready for Local &amp; GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    const EXPERIMENTS = [
+      {
+        num: 1,
+        title: "PN Junction Diode Characteristics",
+        file: "experiment_1_p_n_junction_diode_characteristics.html",
+        category: "Diodes & Wave Shaping",
+        desc: "Forward and reverse bias V-I characteristics of Si (1N4007, 1N4148) and Ge (OA85) diodes, cut-in voltage, static and dynamic resistance.",
+        tags: ["1N4007 / OA85", "Shockley Eq", "V-I Curve"]
+      },
+      {
+        num: 2,
+        title: "Rectifiers with and without Filters",
+        file: "basic_electronics_lab_experiment_2_rectifiers_with_and_without_filters.html",
+        category: "Diodes & Wave Shaping",
+        desc: "Center-tapped Full Wave Rectifier without filter, with Capacitor filter, and with L-Section filter; ripple factor and load regulation.",
+        tags: ["FWR", "C-Filter", "L-Section Filter"]
+      },
+      {
+        num: 3,
+        title: "Zener Diode Voltage Regulator",
+        file: "basic_electronics_lab_experiment_3_zener_diode_voltage_regulator.html",
+        category: "Diodes & Wave Shaping",
+        desc: "Reverse breakdown characteristics, knee voltage Vz, load regulation curve (% Regulation vs. IL), and safe power dissipation.",
+        tags: ["Zener 5V/12V", "Load Reg", "Breakdown"]
+      },
+      {
+        num: 4,
+        title: "Clipper and Clamper Circuits",
+        file: "be_lab_exp_4_clipper_clamper_circuits.html",
+        category: "Diodes & Wave Shaping",
+        desc: "Positive, negative, biased, and combination clippers alongside positive/negative DC clampers with RC time-constant droop simulation.",
+        tags: ["1N4007", "VTC Plot", "DC Restorer"]
+      },
+      {
+        num: 5,
+        title: "Transistor CE Characteristics",
+        file: "be_lab_exp_5_transistor_ce_characteristics_bc107_cl100s.html",
+        category: "BJT & JFET Circuits",
+        desc: "Common Emitter input and output characteristics of BC107 / CL100S, Early effect, DC load line, and hybrid parameters (hie, hre, hfe, hoe).",
+        tags: ["BC107 / CL100S", "h-Parameters", "Curve Tracer"]
+      },
+      {
+        num: 6,
+        title: "JFET Characteristics",
+        file: "be_lab_exp_6_jfet_characteristics_bfw11.html",
+        category: "BJT & JFET Circuits",
+        desc: "Drain and transfer curves of BFW11 N-channel JFET, live pinching channel cross-section, pinch-off voltage Vp, rd, gm, and amplification factor.",
+        tags: ["BFW11", "Drain / Transfer", "gm & rd"]
+      },
+      {
+        num: 7,
+        title: "Single Stage RC Coupled Amplifier",
+        file: "basic_electronics_lab_experiment_7_single_stage_rc_coupled_amplifier_bc107.html",
+        category: "BJT & JFET Circuits",
+        desc: "BC107 CE amplifier Q-point tuning (Vce = 6 V), emitter bypass capacitor effect, semi-log Bode frequency response, and gain-bandwidth product.",
+        tags: ["BC107", "Bode Plot", "GBWP"]
+      },
+      {
+        num: 8,
+        title: "FET Common Source Amplifier",
+        file: "basic_electronics_lab_experiment_8_jfet_common_source_amplifier_bfw11.html",
+        category: "BJT & JFET Circuits",
+        desc: "BFW11 self-biased Common Source amplifier, semi-log frequency response (100 Hz–5 MHz), input/output impedance test, and bandwidth.",
+        tags: ["BFW11", "CS Amplifier", "Half-V Ro Test"]
+      },
+      {
+        num: 9,
+        title: "RC Phase Shift Oscillator",
+        file: "be_lab_exp_9_rc_phase_shift_oscillator_bc107.html",
+        category: "BJT & JFET Circuits",
+        desc: "3-section RC high-pass ladder (60° per stage) with BC107 CE stage, Barkhausen criterion verification, phase cursors, and tuning curves.",
+        tags: ["BC107", "Barkhausen", "Phase Shift"]
+      },
+      {
+        num: 10,
+        title: "Inverting and Non-Inverting Amplifier (μA741)",
+        file: "be_lab_exp_10_inverting_non_inverting_amplifier_a741.html",
+        category: "Op-Amp (μA741)",
+        desc: "Closed-loop voltage gain, 180° vs. 0° phase shift, slew-rate distortion, rail saturation, and frequency response of IC μA741.",
+        tags: ["IC μA741", "Slew Rate", "Bode & VTC"]
+      },
+      {
+        num: 11,
+        title: "Integrator and Differentiator using OPAMP 741",
+        file: "be_lab_exp_11_integrator_differentiator_a741.html",
+        category: "Op-Amp (μA741)",
+        desc: "Real-time Square-to-Triangle integration, Triangle-to-Square differentiation, practical Rf stabilization, and semi-log Bode response.",
+        tags: ["IC μA741", "Square / Tri", "Active RC"]
+      },
+      {
+        num: 12,
+        title: "Basic Logic Gates using Universal Logic Gates (7400 & 7402)",
+        file: "basic_electronics_lab_experiment_12_universal_logic_gates_ic_7400_7402.html",
+        category: "Digital Electronics",
+        desc: "Realizing NOT, AND, OR, XOR, and complementary universal gates using IC 7400 (Quad NAND) and IC 7402 (Quad NOR) with 5V TTL levels.",
+        tags: ["IC 7400 / 7402", "TTL 5V", "Timing Diagram"]
+      },
+      {
+        num: 13,
+        title: "Half/Full Adder & Half/Full Subtractor",
+        file: "be_lab_experiment_13_half_full_adder_half_full_subtractor.html",
+        category: "Digital Electronics",
+        desc: "Combinational binary arithmetic using Basic Gates and Universal NAND-only realizations, interactive K-Maps, and multi-channel timing.",
+        tags: ["HA / FA", "HS / FS", "K-Map Solver"]
+      },
+      {
+        num: 14,
+        title: "Verification of Flip-Flops",
+        file: "be_lab_exp_14_verification_of_flip_flops_nit_warangal.html",
+        category: "Digital Electronics",
+        desc: "Active-low SR Latch (7400), rising-edge D Flip-Flop (7474), T Flip-Flop, and falling-edge JK Flip-Flop (7476) with FSM state diagram.",
+        tags: ["7400 / 7474 / 7476", "Clocked Logic", "FSM Diagram"]
+      }
+    ];
+
+    const STORAGE_KEY = "nitw_be_portal_done_v1";
+    const THEME_KEY = "nitw_be_portal_theme_v1";
+
+    let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeCat = "All";
+
+    const categories = [
+      "All",
+      "Diodes & Wave Shaping",
+      "BJT & JFET Circuits",
+      "Op-Amp (μA741)",
+      "Digital Electronics"
+    ];
+
+    const grid = document.getElementById("cardGrid");
+    const pillsEl = document.getElementById("filterPills");
+    const searchInput = document.getElementById("searchInput");
+    const themeBtn = document.getElementById("themeBtn");
+    const ringFg = document.getElementById("ringFg");
+    const ringPct = document.getElementById("ringPct");
+    const progressCount = document.getElementById("progressCount");
+    const visibleCount = document.getElementById("visibleCount");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!completed.size) return;
+      completed.clear();
+      localStorage.setItem(STORAGE_KEY, "[]");
+      render();
+    });
+
+    function renderPills() {
+      pillsEl.innerHTML = "";
+      categories.forEach(cat => {
+        const count = cat === "All"
+          ? EXPERIMENTS.length
+          : EXPERIMENTS.filter(e => e.category === cat).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (activeCat === cat ? " active" : "");
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener("click", () => {
+          activeCat = cat;
+          renderPills();
+          render();
+        });
+        pillsEl.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const total = EXPERIMENTS.length;
+      const done = EXPERIMENTS.filter(e => completed.has(e.file)).length;
+      const pct = Math.round((done / total) * 100);
+      const circumference = 2 * Math.PI * 19;
+      ringFg.style.strokeDasharray = circumference.toFixed(2);
+      ringFg.style.strokeDashoffset = (circumference * (1 - done / total)).toFixed(2);
+      ringPct.textContent = `${pct}%`;
+      progressCount.textContent = `${done} / ${total} Done`;
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = EXPERIMENTS.filter(e => {
+        const matchCat = activeCat === "All" || e.category === activeCat;
+        const hay = `exp ${e.num} ${e.title} ${e.category} ${e.desc} ${e.file} ${e.tags.join(" ")}`.toLowerCase();
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      visibleCount.textContent = filtered.length;
+      grid.innerHTML = "";
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No experiments match "<strong>${q}</strong>". Try clearing the search or switching categories.</div>`;
+      } else {
+        filtered.forEach((exp, idx) => {
+          const isDone = completed.has(exp.file);
+          const card = document.createElement("article");
+          card.className = "card" + (isDone ? " done" : "");
+          card.style.animationDelay = `${idx * 35}ms`;
+
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <span class="exp-num">EXP ${String(exp.num).padStart(2, "0")}</span>
+                <span class="cat-badge">${exp.category}</span>
+              </div>
+              <div class="card-body" style="margin-top:12px;">
+                <h2>${exp.title}</h2>
+                <p class="card-desc">${exp.desc}</p>
+              </div>
+            </div>
+            <div>
+              <div class="tags" style="margin-bottom:14px;">
+                ${exp.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+              </div>
+              <div class="card-footer">
+                <label class="done-toggle">
+                  <input type="checkbox" ${isDone ? "checked" : ""} />
+                  <span>${isDone ? "Completed" : "Mark Done"}</span>
+                </label>
+                <a class="launch" href="${exp.file}">Launch Lab &rarr;</a>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener("mousemove", (ev) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${ev.clientX - rect.left}px`);
+            card.style.setProperty("--my", `${ev.clientY - rect.top}px`);
+          });
+
+          const cb = card.querySelector("input");
+          const labelSpan = card.querySelector(".done-toggle span");
+          cb.addEventListener("change", (ev) => {
+            if (ev.target.checked) completed.add(exp.file);
+            else completed.delete(exp.file);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+            card.classList.toggle("done", ev.target.checked);
+            labelSpan.textContent = ev.target.checked ? "Completed" : "Mark Done";
+            updateProgress();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+      updateProgress();
+    }
+
+    /* Live Analog Sine + Digital Square Wave Background in Hero */
+    function initScopeCanvas() {
+      const canvas = document.getElementById("scopeBg");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, phase = 0;
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = rect.width;
+        h = rect.height;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw() {
+        const cs = getComputedStyle(document.documentElement);
+        const gridColor = cs.getPropertyValue("--grid-line").trim();
+        const wave1 = cs.getPropertyValue("--wave-1").trim();
+        const wave2 = cs.getPropertyValue("--wave-2").trim();
+
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        const step = 32;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+        for (let y = 0; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+        ctx.stroke();
+
+        const midY = h * 0.56;
+        const amp1 = Math.min(25, h * 0.17);
+        const amp2 = Math.min(16, h * 0.11);
+
+        // Analog sine wave (Violet)
+        ctx.beginPath();
+        ctx.strokeStyle = wave1;
+        ctx.lineWidth = 1.8;
+        for (let x = 0; x <= w; x += 4) {
+          const y = midY + Math.sin(x * 0.017 + phase) * amp1;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Digital TTL clock pulse train (Amber)
+        ctx.beginPath();
+        ctx.strokeStyle = wave2;
+        ctx.lineWidth = 1.5;
+        let prevY = null;
+        for (let x = 0; x <= w; x += 3) {
+          const sq = Math.sin(x * 0.024 + phase * 1.2) >= 0 ? -amp2 : amp2;
+          const y = midY + sq;
+          if (x === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            if (prevY !== null && prevY !== y) ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+          }
+          prevY = y;
+        }
+        ctx.stroke();
+
+        phase += 0.022;
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(draw);
+    }
+
+    searchInput.addEventListener("input", render);
+    renderPills();
+    render();
+    initScopeCanvas();
+  </script>
+</body>
+</html>

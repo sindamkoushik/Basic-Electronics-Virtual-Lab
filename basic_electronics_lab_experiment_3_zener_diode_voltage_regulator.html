@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 3: Zener Diode Voltage Regulator — Basic Electronics Virtual Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 395px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.73rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+    }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & SAFETY BARS
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 1.06rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .soa-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .soa-bar-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.2s ease, background 0.2s ease; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.45);
+    }
+    .nb-heading { font-size: 1.3rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.7); color: #065f46; font-weight: 700;
+    }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.7); color: #991b1b; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.active.fault-danger { border-color: var(--red); background: var(--red-soft); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+    .fault-pill.active.fault-danger .fault-radio { border-color: var(--red); }
+    .fault-pill.active.fault-danger .fault-radio::after { background: var(--red); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.selected { border-color: var(--indigo); background: var(--indigo-soft); font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>Experiment 3: Zener Diode Voltage Regulator</h1>
+          <p>Basic Electronics Lab · Department of ECE, NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          V_z = 5V / 6.2V / 9.1V / 12V | R_s = 100Ω (1W)
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual &amp; SVGs</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> V-I &amp; Regulation Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> Fault &amp; Diagnostic Quiz</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL & SVGs
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Reverse Breakdown &amp; Shunt Voltage Regulation</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          (i) To draw the <strong>Reverse Bias V-I Characteristics</strong> of a Zener diode and determine its breakdown voltage ($V_z$).<br/>
+          (ii) To study the <strong>Load Regulation Characteristics</strong> of a Zener diode voltage regulator and plot <strong>% Load Regulation vs. Load Current ($I_L$)</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Components, Equipment &amp; Specifications</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Zener Diode (Manual Default)</td><td class="mono">V_z = 5.0 V, I_z(max) = 50 mA, P_z = 250 mW (1/4 W), r_z ≈ 12 Ω</td><td>1</td></tr>
+              <tr><td>2</td><td>Alternate Zener Diodes</td><td class="mono">6.2 V (40 mA), 9.1 V (27 mA), 12.0 V (40 mA, 500 mW)</td><td>1 Set</td></tr>
+              <tr><td>3</td><td>Series Current-Limiting Resistor (R_s)</td><td class="mono">100 Ω, 1 W (also 150 Ω, 220 Ω, 330 Ω)</td><td>1</td></tr>
+              <tr><td>4</td><td>Variable Load Rheostat (R_L)</td><td class="mono">1 kΩ / 7.2 kΩ cut-in (50 Ω – 7.2 kΩ variable)</td><td>1</td></tr>
+              <tr><td>5</td><td>Variable DC Power Supply</td><td class="mono">0 – 20 V DC Regulated</td><td>1</td></tr>
+              <tr><td>6</td><td>Digital Voltmeter &amp; Milliammeter</td><td class="mono">Voltmeter (0–15 V), Ammeter (0–50 mA) + Patch Cords</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE INLINE SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Circuit Diagram 1: Reverse Bias V-I Characteristics</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 430 195" width="100%" height="188" aria-label="Zener Reverse Bias V-I Circuit">
+              <!-- Ground rail -->
+              <line x1="45" y1="162" x2="375" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <line x1="230" y1="162" x2="230" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="218" y1="174" x2="242" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="223" y1="180" x2="237" y2="180" stroke="#0f172a" stroke-width="2"/>
+              <!-- Variable DC Supply 0-20V -->
+              <line x1="45" y1="162" x2="45" y2="118" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="45" cy="100" r="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="45" y="95" text-anchor="middle" fill="#3730a3" font-size="11" font-weight="bold">+</text>
+              <text x="45" y="111" text-anchor="middle" fill="#3730a3" font-size="11" font-weight="bold">−</text>
+              <text x="45" y="72" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">0–20V DC</text>
+              <line x1="45" y1="82" x2="45" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Series Resistor Rs = 100 Ohm, 1W -->
+              <line x1="45" y1="44" x2="86" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <rect x="86" y="36" width="48" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="110" y="28" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">100Ω, 1W</text>
+              <line x1="134" y1="44" x2="172" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Ammeter (0-50mA) -->
+              <circle cx="190" cy="44" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="190" y="48" text-anchor="middle" fill="#065f46" font-size="11" font-weight="bold">mA</text>
+              <text x="190" y="20" text-anchor="middle" fill="#065f46" font-size="8.5" font-weight="bold">(0–50mA)</text>
+              <line x1="207" y1="44" x2="355" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Reverse-Biased Zener Diode (Cathode UP) -->
+              <circle cx="262" cy="44" r="3" fill="#0f172a"/>
+              <line x1="262" y1="44" x2="262" y2="88" stroke="#0f172a" stroke-width="2"/>
+              <!-- Zener Cathode Bar with Wings -->
+              <polyline points="246,84 250,88 274,88 278,92" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+              <polygon points="248,116 276,116 262,88" fill="#4f46e5" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="262" y1="116" x2="262" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="262" cy="162" r="3" fill="#0f172a"/>
+              <text x="242" y="106" text-anchor="end" fill="#3730a3" font-size="9.5" font-weight="bold">V_z = 5V</text>
+              <!-- Voltmeter (0-15V) in Parallel -->
+              <line x1="355" y1="44" x2="355" y2="86" stroke="#0284c7" stroke-width="1.8"/>
+              <circle cx="355" cy="103" r="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="355" y="107" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="bold">V</text>
+              <text x="384" y="107" fill="#0284c7" font-size="9" font-weight="bold">0–15V</text>
+              <line x1="355" y1="120" x2="355" y2="162" stroke="#0284c7" stroke-width="1.8"/>
+            </svg>
+            <div class="svg-caption">Circuit 1: Reverse-biased Zener diode for plotting I<sub>z</sub> vs V<sub>r</sub> and finding V<sub>z</sub>.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Circuit Diagram 2: Zener Voltage Regulator (Load Reg)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 430 195" width="100%" height="188" aria-label="Zener Voltage Regulator Load Regulation Circuit">
+              <!-- Ground rail -->
+              <line x1="38" y1="162" x2="390" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <line x1="170" y1="162" x2="170" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="158" y1="174" x2="182" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="163" y1="180" x2="177" y2="180" stroke="#0f172a" stroke-width="2"/>
+              <!-- DC Supply Vin = Vz + 3V -->
+              <line x1="38" y1="162" x2="38" y2="118" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="38" cy="100" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="38" y="95" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">+</text>
+              <text x="38" y="111" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">−</text>
+              <text x="38" y="72" text-anchor="middle" fill="#92400e" font-size="9" font-weight="bold">V_in</text>
+              <line x1="38" y1="82" x2="38" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Series Resistor Rs = 100 Ohm -->
+              <line x1="38" y1="44" x2="72" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <rect x="72" y="36" width="44" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="94" y="28" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">100Ω, 1W</text>
+              <line x1="116" y1="44" x2="294" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Zener Diode -->
+              <circle cx="164" cy="44" r="3" fill="#0f172a"/>
+              <line x1="164" y1="44" x2="164" y2="88" stroke="#0f172a" stroke-width="2"/>
+              <polyline points="150,84 154,88 174,88 178,92" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+              <polygon points="152,114 176,114 164,88" fill="#4f46e5" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="164" y1="114" x2="164" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="164" cy="162" r="3" fill="#0f172a"/>
+              <!-- Voltmeter (0-15V) -->
+              <circle cx="228" cy="44" r="3" fill="#0f172a"/>
+              <line x1="228" y1="44" x2="228" y2="86" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="228" cy="102" r="15" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="228" y="106" text-anchor="middle" fill="#0284c7" font-size="10.5" font-weight="bold">V</text>
+              <line x1="228" y1="117" x2="228" y2="162" stroke="#0284c7" stroke-width="1.6"/>
+              <!-- Load Ammeter (0-50mA) -->
+              <circle cx="310" cy="44" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="310" y="48" text-anchor="middle" fill="#065f46" font-size="10" font-weight="bold">mA</text>
+              <text x="310" y="21" text-anchor="middle" fill="#065f46" font-size="8.5" font-weight="bold">I_L (0–50mA)</text>
+              <!-- Variable Load Rheostat RL -->
+              <polyline points="326,44 374,44 374,74" fill="none" stroke="#0f172a" stroke-width="2"/>
+              <rect x="366" y="74" width="16" height="46" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="358" y1="114" x2="390" y2="80" stroke="#dc2626" stroke-width="1.6"/>
+              <line x1="374" y1="120" x2="374" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <text x="394" y="100" fill="#0f172a" font-size="9" font-weight="bold">R_L</text>
+              <text x="394" y="112" fill="#475569" font-size="8">1k–7.2k</text>
+            </svg>
+            <div class="svg-caption">Circuit 2: Shunt Zener Regulator with variable load rheostat R<sub>L</sub> and load ammeter.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theory -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Theory — Zener Breakdown &amp; Shunt Voltage Regulation</div></div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+          A <strong>Zener Diode</strong> is heavily doped to operate reliably in the <strong>reverse breakdown region</strong>, maintaining a nearly constant voltage $V_z$ across its terminals even as current varies.
+          Below $\sim 5\text{ V}$, breakdown is dominated by quantum-mechanical <strong>Zener Breakdown</strong> (negative temperature coefficient); above $\sim 6\text{ V}$, it is dominated by <strong>Avalanche Breakdown</strong> (positive temperature coefficient).
+          In a shunt regulator, when the Thevenin open-circuit voltage $V_{th} = V_{in} \frac{R_L}{R_s + R_L}$ exceeds $V_z$, the Zener conducts $I_z = I_s - I_L$ and holds $V_L \approx V_z + I_z r_z$.
+          If $R_L$ becomes too small ($V_{th} \le V_z$), the Zener turns OFF and the circuit <strong>drops out of regulation</strong>.
+        </p>
+        <div class="formula-box">
+          <strong>Thevenin Check:</strong> V<sub>th</sub> = V<sub>in</sub> · R<sub>L</sub> / (R<sub>s</sub> + R<sub>L</sub>) &gt; V<sub>z</sub> (Regulating) &nbsp;|&nbsp; R<sub>th</sub> = R<sub>s</sub> ∥ R<sub>L</sub><br/>
+          <strong>Regulating Equations:</strong> I<sub>z</sub> ≈ (V<sub>th</sub> − V<sub>z</sub>) / (R<sub>th</sub> + r<sub>z</sub>), &nbsp; V<sub>L</sub> = V<sub>z</sub> + I<sub>z</sub>·r<sub>z</sub>, &nbsp; I<sub>s</sub> = I<sub>z</sub> + I<sub>L</sub><br/>
+          <strong>% Load Regulation:</strong> %Reg = [ (V<sub>NL</sub> − V<sub>FL</sub>) / V<sub>FL</sub> ] × 100% &nbsp;|&nbsp; <strong>Power:</strong> P<sub>z</sub> = V<sub>L</sub> · I<sub>z</sub> ≤ P<sub>z,max</sub>
+        </div>
+      </div>
+
+      <!-- Procedure & Precautions -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li>Ensure the DC power supply is OFF with voltage at 0 V. Connect <strong>Circuit Diagram 1</strong> (Reverse Bias V-I).</li>
+            <li>Gradually increase $V_{in}$ from 0 V to 15 V, recording $V_r$ and $I_r$ (mA) to identify the Zener breakdown voltage $V_z$.</li>
+            <li>Connect <strong>Circuit Diagram 2</strong> (Load Regulation) and set $V_{in} = V_z + 3\text{ V}$ (e.g., 8 V for a 5 V Zener).</li>
+            <li>Record the No-Load voltage $V_{NL}$ (with $R_L$ open), then gradually decrease $R_L$ (increasing $I_L$ from 0 to 35 mA) and record $V_{FL}$.</li>
+            <li>Compute % Load Regulation at each step and plot both V-I and % Regulation vs. $I_L$ curves.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">6. Precautions</div></div>
+          <ul class="clean-list">
+            <li>Always keep the series resistor $R_s$ ($100\ \Omega, 1\text{ W}$) in the circuit to limit Zener current below $I_{z,\max}$.</li>
+            <li>Never exceed the Zener power dissipation rating $P_{z,\max}$ (250 mW for 1/4 W diodes) under No-Load conditions, where $I_z$ is maximum!</li>
+            <li>Start Load Regulation measurements from maximum resistance (cut-in) and reduce $R_L$ gradually.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 8 Expandable Viva Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">7. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-workbench">
+        <!-- Left Controls -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Zener Regulator Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Circuit Mode</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn mode-btn" data-m="vi">Mode 1: Reverse V-I</button>
+              <button type="button" class="seg-btn active mode-btn" data-m="reg">Mode 2: Load Regulation</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Zener Diode Selection</span><span class="mono" id="lblZenerSpec">5.0V / 250mW</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm z-btn" data-z="5.0">5.0 V</button>
+              <button type="button" class="btn btn-outline btn-sm z-btn" data-z="6.2">6.2 V</button>
+              <button type="button" class="btn btn-outline btn-sm z-btn" data-z="9.1">9.1 V</button>
+              <button type="button" class="btn btn-outline btn-sm z-btn" data-z="12.0">12.0 V</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Supply Voltage (V<sub>in</sub>)</span>
+              <span class="mono" style="color:var(--indigo);" id="lblVin">8.0 V</span>
+            </div>
+            <div class="control-input-row" style="margin-bottom:7px;">
+              <input type="range" id="rngVin" min="0" max="20" step="0.1" value="8.0" />
+              <input type="number" id="numVin" min="0" max="20" step="0.1" value="8.0" />
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnSetVz3" style="width:100%;">⚡ Set V_in = V_z + 3 V</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Series Resistor (R<sub>s</sub>)</span><span class="mono" id="lblRs">100 Ω</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm rs-btn" data-rs="100">100 Ω</button>
+              <button type="button" class="btn btn-outline btn-sm rs-btn" data-rs="150">150 Ω</button>
+              <button type="button" class="btn btn-outline btn-sm rs-btn" data-rs="220">220 Ω</button>
+              <button type="button" class="btn btn-outline btn-sm rs-btn" data-rs="330">330 Ω</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="grpRl">
+            <div class="control-label"><span>Load Resistance (R<sub>L</sub>)</span><span class="mono" style="color:var(--emerald);" id="lblRl">500 Ω</span></div>
+            <div style="margin-bottom:6px;">
+              <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.79rem; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="chkNoLoad" /> No-Load (Open Circuit, R<sub>L</sub> = ∞)
+              </label>
+            </div>
+            <div class="control-input-row">
+              <input type="range" id="rngRl" min="50" max="7200" step="50" value="500" />
+              <input type="number" id="numRl" min="50" max="7200" step="50" value="500" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Dynamic Zener Resistance (r<sub>z</sub>)</span><span class="mono" id="lblRz">12 Ω</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngRz" min="5" max="30" step="1" value="12" />
+              <input type="number" id="numRz" min="5" max="30" step="1" value="12" />
+            </div>
+          </div>
+
+          <!-- Thermal & Current Safety Bars -->
+          <div style="padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600;">
+              <span id="pzLbl">Zener Power P<sub>z</sub> (Max 250 mW)</span>
+              <span class="mono" id="pzPct">36.0%</span>
+            </div>
+            <div class="soa-bar-bg"><div class="soa-bar-fill" id="pzFill"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600; margin-top:8px;">
+              <span id="izLbl">Zener Current I<sub>z</sub> (Max 50 mA)</span>
+              <span class="mono" id="izPct">35.0%</span>
+            </div>
+            <div class="soa-bar-bg"><div class="soa-bar-fill" id="izFill"></div></div>
+          </div>
+        </div>
+
+        <!-- Right DMMs, Live Interactive SVG & Dual Observation Tables -->
+        <div>
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Load / Zener (V<sub>L</sub>)</div><div class="dmm-val emerald" id="mVl">5.21 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Zener Current (I<sub>z</sub>)</div><div class="dmm-val" id="mIz">17.5 mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">Load Current (I<sub>L</sub>)</div><div class="dmm-val amber" id="mIl">10.4 mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">Source Current (I<sub>s</sub>)</div><div class="dmm-val" id="mIs">27.9 mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">Zener Power (P<sub>z</sub>)</div><div class="dmm-val emerald" id="mPz">91.2 mW</div></div>
+            <div class="dmm-card"><div class="dmm-label">% Load Regulation</div><div class="dmm-val amber" id="mReg">2.11%</div></div>
+          </div>
+
+          <!-- Live Interactive Schematic -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Zener Regulator Schematic (Mode 2: Load Regulation)</div>
+              <span class="badge badge-ok" id="statusBadge">SAFE / REGULATING</span>
+            </div>
+            <div class="svg-frame" id="liveSvgBox" style="min-height:205px;"></div>
+          </div>
+
+          <!-- Dual Observation Tables -->
+          <div class="grid-2">
+            <!-- Table 1: Reverse V-I -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.88rem;">Table 1: Reverse V-I (V<sub>r</sub>, I<sub>r</sub>)</div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnRecVi">+ Rec</button>
+                  <button type="button" class="btn btn-emerald btn-sm" id="btnSweepVi">Sweep 0→15V</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCsvVi">CSV</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btnClrVi">Clr</button>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:200px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>#</th><th>V<sub>in</sub>(V)</th><th>V<sub>r</sub>(V)</th><th>I<sub>r</sub>(mA)</th></tr></thead>
+                  <tbody id="tbVi"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Sweep 0→15V"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Table 2: Load Regulation -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.88rem;">Table 2: Load Regulation</div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnRecReg">+ Rec</button>
+                  <button type="button" class="btn btn-emerald btn-sm" id="btnSweepReg">Sweep 0→35mA</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCsvReg">CSV</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btnClrReg">Clr</button>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:200px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>I<sub>L</sub>(mA)</th><th>V<sub>FL</sub>(V)</th><th>% Reg</th><th>Status</th></tr></thead>
+                  <tbody id="tbReg"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Sweep 0→35mA"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: V-I & REGULATION PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Zener Reverse V-I Characteristics (I<sub>z</sub> vs V<sub>r</sub>)</div>
+            <span class="badge badge-info" id="p1Badge">V_z = 5.0 V | I_z,max = 50 mA</span>
+          </div>
+          <div class="plot-wrap"><canvas id="viCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Reverse breakdown curve showing leakage below V<sub>z</sub>, sharp knee at V<sub>z</sub>, active regulation region, dashed I<sub>z,max</sub> safety limit, and live operating point.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="p2Title">Plot 2: Load Regulation (% Regulation vs I<sub>L</sub>)</div>
+            <div class="seg-group" style="width:210px;">
+              <button type="button" class="seg-btn active" id="btnPlotPct">% Reg vs I_L</button>
+              <button type="button" class="seg-btn" id="btnPlotVl">V_L vs I_L</button>
+            </div>
+          </div>
+          <div class="plot-wrap"><canvas id="regCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;" id="p2Cap">
+            Practical % Regulation rises gradually with I<sub>L</sub> and spikes sharply at dropout, compared against the Ideal 0% horizontal line.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz Bench</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-amber btn-sm" id="btnRandomFault">🎲 Inject Random Fault (Quiz Mode)</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">Meter: V<sub>L</sub></div><div class="dmm-val emerald" id="fVl">5.21 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: I<sub>s</sub></div><div class="dmm-val" id="fIs">27.9 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: I<sub>z</sub></div><div class="dmm-val" id="fIz">17.5 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: I<sub>L</sub></div><div class="dmm-val amber" id="fIl">10.4 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Circuit Status</div><div class="dmm-val" id="fStat" style="font-size:0.9rem;">REGULATING</div></div>
+        </div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:8px;">
+            Inspect the live Fault DMM readings above (Reference: V<sub>z</sub> = 5.0 V, V<sub>in</sub> = 8.0 V, R<sub>s</sub> = 100 Ω, R<sub>L</sub> = 500 Ω) and select the root cause:
+          </div>
+          <div id="quizOptions"></div>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnCheckQuiz">Submit Diagnosis</button>
+            <span id="quizFeedback" style="font-size:0.86rem; font-weight:600;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT ZENER PHYSICS, PLOTS & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. ZENER DIODE MODELS & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp3_zener_theme";
+      const ZENERS = {
+        "5.0":  { Vz: 5.0,  IzMax: 50, PzMax: 250, rzDef: 12 },
+        "6.2":  { Vz: 6.2,  IzMax: 40, PzMax: 250, rzDef: 12 },
+        "9.1":  { Vz: 9.1,  IzMax: 27, PzMax: 250, rzDef: 15 },
+        "12.0": { Vz: 12.0, IzMax: 40, PzMax: 500, rzDef: 18 }
+      };
+
+      const state = {
+        mode: "reg",          // "vi" | "reg"
+        zKey: "5.0",
+        Vin: 8.0,
+        Rs: 100,
+        rz: 12,
+        RL: 500,
+        noLoad: false,
+        plotMode: "pct",      // "pct" | "vl"
+        viRows: [],
+        regRows: [],
+        flowOffset: 0,
+        activeFault: 0,
+        hiddenQuiz: false,
+        selectedDiag: null,
+        solvedSet: new Set(),
+        sim: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      /** Smooth reverse breakdown current I_z(V) in Amperes */
+      function zenerCurrentA(V, Vz, rz) {
+        if (V <= 0) return 0;
+        const leak = 5e-6 * (1 - Math.exp(-V / 0.25));
+        const s = 0.08; // smooth knee width around Vz - 0.35V
+        const x = (V - Vz) / s;
+        // Stable softplus: ln(1 + exp(x))
+        const softplus = x > 30 ? x : Math.log(1 + Math.exp(x));
+        const brk = (s / rz) * softplus;
+        return leak + brk;
+      }
+
+      /** Exact KVL / Thevenin Solver for Both Mode 1 and Mode 2 */
+      function solveCircuit(zKey, mode, Vin, Rs, rz, RL, noLoad) {
+        const z = ZENERS[zKey];
+        const openLoad = (mode === "vi") || noLoad;
+        const Vth = openLoad ? Vin : Vin * (RL / (Rs + RL));
+        const Rth = openLoad ? Rs : (Rs * RL) / (Rs + RL);
+
+        // Solve V + Iz(V) * Rth = Vth via 60-step bisection
+        let lo = 0, hi = Math.max(0, Vth);
+        for (let i = 0; i < 60; i++) {
+          const mid = 0.5 * (lo + hi);
+          const f = mid + zenerCurrentA(mid, z.Vz, rz) * Rth - Vth;
+          if (f < 0) lo = mid; else hi = mid;
+        }
+        const VL = 0.5 * (lo + hi);
+        const Iz_A = zenerCurrentA(VL, z.Vz, rz);
+        const IL_A = openLoad ? 0 : VL / RL;
+        const Is_A = Iz_A + IL_A;
+
+        // Compute No-Load Reference VNL (at current Vin, Rs, Vz, rz with RL = inf)
+        let loNL = 0, hiNL = Math.max(0, Vin);
+        for (let i = 0; i < 55; i++) {
+          const mid = 0.5 * (loNL + hiNL);
+          const f = mid + zenerCurrentA(mid, z.Vz, rz) * Rs - Vin;
+          if (f < 0) loNL = mid; else hiNL = mid;
+        }
+        const VNL = 0.5 * (loNL + hiNL);
+        const dV = Math.max(0, VNL - VL);
+        const regPct = VL > 0.001 ? (dV / VL) * 100 : 0;
+
+        const Iz_mA = Iz_A * 1000;
+        const IL_mA = IL_A * 1000;
+        const Is_mA = Is_A * 1000;
+        const Pz_mW = VL * Iz_mA;
+
+        let status = "SAFE / REGULATING";
+        let statusType = "ok";
+        if (Iz_mA > z.IzMax || Pz_mW > z.PzMax) {
+          status = "OVERLOAD WARNING";
+          statusType = "danger";
+        } else if (Vth <= z.Vz - 0.05 || Iz_mA < 0.25) {
+          status = "DROPPED OUT (UNREGULATED)";
+          statusType = "warn";
+        }
+
+        return {
+          Vz: z.Vz, IzMax: z.IzMax, PzMax: z.PzMax,
+          Vth, Rth, VL, VNL, dV, regPct,
+          Iz_mA, IL_mA, Is_mA, Pz_mW, status, statusType
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") updateFaultBench();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 EXPANDABLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the difference between Zener breakdown and Avalanche breakdown?", a: "Zener breakdown occurs in heavily doped junctions (below ~5 V) via quantum tunneling under a strong electric field. Avalanche breakdown occurs in lightly doped junctions (above ~6 V) via carrier impact ionization." },
+        { q: "2. Why is a Zener diode always operated in reverse bias when used as a voltage regulator?", a: "In reverse breakdown, the Zener maintains a nearly constant voltage V_z over a wide range of currents. In forward bias, it behaves just like an ordinary silicon diode (~0.7 V drop)." },
+        { q: "3. What is the role of the series resistor R_s (100 Ω, 1 W) in a Zener regulator?", a: "R_s drops the excess voltage (V_in − V_L) and limits the Zener current to a safe value below I_z(max), protecting the diode from thermal burnout." },
+        { q: "4. What happens if the load resistance R_L is made too small?", a: "The Thevenin voltage V_th = V_in·R_L/(R_s+R_L) drops below V_z, turning the Zener OFF (I_z ≈ 0). The circuit drops out of regulation and V_L falls rapidly." },
+        { q: "5. Compare Ideal vs. Practical percentage load regulation.", a: "An ideal voltage regulator has 0% load regulation (V_FL = V_NL for all I_L). A practical Zener regulator has a small positive % regulation because of its finite dynamic resistance r_z." },
+        { q: "6. Why is a ~5 V to 5.6 V Zener diode prized for temperature stability?", a: "Around 5.1 V – 5.6 V, the negative temperature coefficient of Zener breakdown and the positive temperature coefficient of Avalanche breakdown nearly cancel each other out (near-zero tempco)." },
+        { q: "7. Why is the Zener power rating P_z(max) most critical under No-Load conditions?", a: "When the load is disconnected (I_L = 0), the entire source current I_s flows through the Zener diode (I_z = I_s), causing maximum power dissipation P_z = V_L × I_s." },
+        { q: "8. What is the difference between Line Regulation and Load Regulation?", a: "Line Regulation measures how well V_L stays constant when input supply V_in varies (at fixed R_L). Load Regulation measures how well V_L stays constant when load current I_L varies (at fixed V_in)." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE ANIMATED SVG & DUAL TABLES
+         ----------------------------------------------------------------------- */
+      function renderLiveSVG() {
+        const s = state.sim;
+        const isReg = state.mode === "reg";
+        const colStatus = s.statusType === "ok" ? "#059669" : (s.statusType === "warn" ? "#d97706" : "#dc2626");
+        document.getElementById("liveSvgTitle").textContent = isReg
+          ? "Live Zener Regulator Schematic (Mode 2: Load Regulation)"
+          : "Live Reverse V-I Schematic (Mode 1: Zener Characteristics)";
+
+        const loadBlock = isReg ? `
+          <line x1="255" y1="44" x2="415" y2="44" stroke="#0f172a" stroke-width="2"/>
+          <line x1="255" y1="168" x2="415" y2="168" stroke="#0f172a" stroke-width="2"/>
+          <path id="flowIl" d="M 258 44 L 415 44 L 415 168 L 258 168" fill="none" stroke="#f59e0b" stroke-width="3.6" stroke-dasharray="6 10" opacity="${state.noLoad ? 0.1 : 0.85}"/>
+          <line x1="415" y1="44" x2="415" y2="76" stroke="#0f172a" stroke-width="2"/>
+          <rect x="407" y="76" width="16" height="52" rx="2" fill="#fff" stroke="${state.noLoad ? '#dc2626' : '#0f172a'}" stroke-dasharray="${state.noLoad ? '3,2' : 'none'}" stroke-width="1.8"/>
+          <line x1="415" y1="128" x2="415" y2="168" stroke="#0f172a" stroke-width="2"/>
+          <text x="434" y="98" fill="#0f172a" font-family="monospace" font-size="9.5" font-weight="bold">R_L=${state.noLoad ? 'OPEN' : state.RL+'Ω'}</text>
+          <text x="434" y="114" fill="#d97706" font-family="monospace" font-size="9.5" font-weight="bold">I_L=${s.IL_mA.toFixed(1)}mA</text>
+        ` : "";
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 510 192" width="100%" height="190">
+            <!-- Animated Source & Zener Current Paths -->
+            <path id="flowIs" d="M 52 168 L 52 44 L 255 44" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 10" opacity="0.85"/>
+            <path id="flowIz" d="M 255 44 L 255 168 L 52 168" fill="none" stroke="${colStatus}" stroke-width="3.6" stroke-dasharray="6 10" opacity="${s.Iz_mA > 0.2 ? 0.85 : 0.15}"/>
+            <!-- Main Wires -->
+            <line x1="52" y1="168" x2="255" y2="168" stroke="#0f172a" stroke-width="2"/>
+            <line x1="52" y1="168" x2="52" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <line x1="52" y1="44" x2="255" y2="44" stroke="#0f172a" stroke-width="2"/>
+            <!-- Vin Source -->
+            <circle cx="52" cy="106" r="22" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="52" y="102" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">V_in</text>
+            <text x="52" y="116" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="10" font-weight="bold">${state.Vin.toFixed(1)}V</text>
+            <!-- Series Resistor Rs -->
+            <rect x="115" y="34" width="56" height="20" rx="3" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="143" y="26" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9.5" font-weight="bold">R_s = ${state.Rs}Ω</text>
+            <text x="143" y="70" text-anchor="middle" fill="#0284c7" font-family="monospace" font-size="9.5" font-weight="bold">I_s = ${s.Is_mA.toFixed(1)}mA →</text>
+            <!-- Reverse-Biased Zener Diode -->
+            <circle cx="255" cy="44" r="3.5" fill="#0f172a"/>
+            <line x1="255" y1="44" x2="255" y2="88" stroke="#0f172a" stroke-width="2"/>
+            <polyline points="239,84 243,88 267,88 271,92" fill="none" stroke="${colStatus}" stroke-width="2.6"/>
+            <polygon points="241,116 269,116 255,88" fill="${colStatus}" stroke="#0f172a" stroke-width="1.6"/>
+            <line x1="255" y1="116" x2="255" y2="168" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="255" cy="168" r="3.5" fill="#0f172a"/>
+            <!-- Live Node Badges -->
+            <rect x="280" y="76" width="102" height="24" rx="5" fill="#ecfdf5" stroke="${colStatus}"/>
+            <text x="331" y="92" text-anchor="middle" fill="${colStatus}" font-family="monospace" font-size="10" font-weight="bold">V_L: ${s.VL.toFixed(2)}V</text>
+            <rect x="280" y="106" width="102" height="24" rx="5" fill="#eef2ff" stroke="#4f46e5"/>
+            <text x="331" y="122" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="10" font-weight="bold">I_z: ${s.Iz_mA.toFixed(1)}mA</text>
+            ${loadBlock}
+          </svg>
+        `;
+      }
+
+      function animateFlow() {
+        state.flowOffset = (state.flowOffset + 0.85) % 16;
+        ["flowIs", "flowIz", "flowIl"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute("stroke-dashoffset", (-state.flowOffset).toFixed(2));
+        });
+        requestAnimationFrame(animateFlow);
+      }
+
+      function updateAll() {
+        const z = ZENERS[state.zKey];
+        document.getElementById("grpRl").style.display = state.mode === "reg" ? "block" : "none";
+        document.getElementById("rngRl").disabled = state.noLoad;
+        document.getElementById("numRl").disabled = state.noLoad;
+
+        document.getElementById("lblZenerSpec").textContent = `${z.Vz.toFixed(1)}V / ${z.PzMax}mW`;
+        document.getElementById("lblVin").textContent = state.Vin.toFixed(1) + " V";
+        document.getElementById("rngVin").value = state.Vin; document.getElementById("numVin").value = state.Vin.toFixed(1);
+        document.getElementById("lblRs").textContent = state.Rs + " Ω";
+        document.getElementById("lblRl").textContent = state.noLoad ? "∞ (No-Load)" : state.RL + " Ω";
+        document.getElementById("rngRl").value = state.RL; document.getElementById("numRl").value = state.RL;
+        document.getElementById("lblRz").textContent = state.rz + " Ω";
+        document.getElementById("rngRz").value = state.rz; document.getElementById("numRz").value = state.rz;
+
+        state.sim = solveCircuit(state.zKey, state.mode, state.Vin, state.Rs, state.rz, state.RL, state.noLoad);
+        const s = state.sim;
+
+        // 6 DMM Cards
+        document.getElementById("mVl").textContent  = s.VL.toFixed(2) + " V";
+        document.getElementById("mIz").textContent  = s.Iz_mA.toFixed(2) + " mA";
+        document.getElementById("mIl").textContent  = s.IL_mA.toFixed(2) + " mA";
+        document.getElementById("mIs").textContent  = s.Is_mA.toFixed(2) + " mA";
+        document.getElementById("mPz").textContent  = s.Pz_mW.toFixed(1) + " mW";
+        document.getElementById("mReg").textContent = state.mode === "reg" ? s.regPct.toFixed(2) + "%" : "—";
+
+        // Status Badge
+        const sb = document.getElementById("statusBadge");
+        sb.textContent = s.status;
+        sb.className = "badge " + (s.statusType === "ok" ? "badge-ok" : (s.statusType === "warn" ? "badge-warn" : "badge-danger"));
+
+        // Safety Progress Bars
+        const pzPct = (s.Pz_mW / z.PzMax) * 100;
+        const izPct = (s.Iz_mA / z.IzMax) * 100;
+        document.getElementById("pzLbl").innerHTML = `Zener Power P<sub>z</sub> (Max ${z.PzMax} mW)`;
+        document.getElementById("pzPct").textContent = `${pzPct.toFixed(1)}%`;
+        const pf = document.getElementById("pzFill");
+        pf.style.width = Math.min(100, pzPct) + "%";
+        pf.style.background = pzPct > 100 ? "var(--red)" : (pzPct > 75 ? "var(--amber)" : "var(--emerald)");
+
+        document.getElementById("izLbl").innerHTML = `Zener Current I<sub>z</sub> (Max ${z.IzMax} mA)`;
+        document.getElementById("izPct").textContent = `${izPct.toFixed(1)}%`;
+        const izf = document.getElementById("izFill");
+        izf.style.width = Math.min(100, izPct) + "%";
+        izf.style.background = izPct > 100 ? "var(--red)" : (izPct > 75 ? "var(--amber)" : "var(--emerald)");
+
+        document.getElementById("p1Badge").textContent = `V_z = ${z.Vz.toFixed(1)} V | I_z,max = ${z.IzMax} mA`;
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+        state.mode = b.dataset.m;
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      document.querySelectorAll(".z-btn").forEach(b => b.addEventListener("click", () => {
+        state.zKey = b.dataset.z;
+        state.rz = ZENERS[state.zKey].rzDef;
+        document.querySelectorAll(".z-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      document.getElementById("btnSetVz3").addEventListener("click", () => {
+        state.Vin = Math.min(20, ZENERS[state.zKey].Vz + 3.0);
+        updateAll();
+        showToast(`Set V_in = V_z + 3 V = ${state.Vin.toFixed(1)} V.`);
+      });
+
+      document.querySelectorAll(".rs-btn").forEach(b => b.addEventListener("click", () => {
+        state.Rs = parseInt(b.dataset.rs, 10);
+        document.querySelectorAll(".rs-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      document.getElementById("chkNoLoad").addEventListener("change", e => { state.noLoad = e.target.checked; updateAll(); });
+
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngVin", "numVin", "Vin", 0, 20);
+      bindPair("rngRl", "numRl", "RL", 50, 7200);
+      bindPair("rngRz", "numRz", "rz", 5, 30);
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.mode = "reg"; state.zKey = "5.0"; state.Vin = 8.0; state.Rs = 100; state.rz = 12; state.RL = 500; state.noLoad = false;
+        document.getElementById("chkNoLoad").checked = false;
+        document.querySelector('.mode-btn[data-m="reg"]').click();
+        document.querySelector('.z-btn[data-z="5.0"]').click();
+        document.querySelector('.rs-btn[data-rs="100"]').click();
+        updateAll(); showToast("Reset to default 5.0 V Zener Regulator (V_in=8V, R_s=100Ω, R_L=500Ω).");
+      });
+
+      // Dual Observation Tables & CSV Exports
+      function renderTables() {
+        document.getElementById("tbVi").innerHTML = state.viRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Sweep 0→15V"</td></tr>'
+          : state.viRows.map((r, i) => `<tr><td>${i+1}</td><td class="mono">${r.vin.toFixed(1)}</td><td class="mono">${r.vr.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.ir.toFixed(2)}</td></tr>`).join("");
+        document.getElementById("tbReg").innerHTML = state.regRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Sweep 0→35mA"</td></tr>'
+          : state.regRows.map(r => `<tr><td class="mono">${r.il.toFixed(1)}</td><td class="mono">${r.vfl.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.reg.toFixed(2)}%</td><td><span class="badge ${r.ok ? 'badge-ok' : 'badge-warn'}">${r.ok ? 'REG' : 'DROP'}</span></td></tr>`).join("");
+      }
+
+      document.getElementById("btnRecVi").addEventListener("click", () => {
+        const s = solveCircuit(state.zKey, "vi", state.Vin, state.Rs, state.rz, state.RL, true);
+        state.viRows.push({ vin: state.Vin, vr: s.VL, ir: s.Iz_mA });
+        renderTables(); showToast("Recorded V-I point.");
+      });
+      document.getElementById("btnSweepVi").addEventListener("click", () => {
+        state.viRows = [];
+        [0, 2, 4, 4.8, 5.2, 6, 7, 8, 10, 12, 15].forEach(v => {
+          const s = solveCircuit(state.zKey, "vi", v, state.Rs, state.rz, state.RL, true);
+          state.viRows.push({ vin: v, vr: s.VL, ir: s.Iz_mA });
+        });
+        renderTables(); showToast("Auto-swept 11 Reverse V-I points (0 → 15 V).");
+      });
+      document.getElementById("btnClrVi").addEventListener("click", () => { state.viRows = []; renderTables(); });
+      document.getElementById("btnCsvVi").addEventListener("click", () => {
+        let csv = "S.No,Vin (V),Vr (V),Ir (mA)\n";
+        state.viRows.forEach((r, i) => csv += `${i+1},${r.vin.toFixed(2)},${r.vr.toFixed(3)},${r.ir.toFixed(3)}\n`);
+        downloadCsv(csv, "BE_Exp3_Zener_VI.csv");
+      });
+
+      document.getElementById("btnRecReg").addEventListener("click", () => {
+        const s = solveCircuit(state.zKey, "reg", state.Vin, state.Rs, state.rz, state.RL, state.noLoad);
+        state.regRows.push({ il: s.IL_mA, vfl: s.VL, reg: s.regPct, ok: s.statusType === "ok" });
+        renderTables(); showToast("Recorded Load Regulation point.");
+      });
+      document.getElementById("btnSweepReg").addEventListener("click", () => {
+        state.regRows = [];
+        const rls = [Infinity, 2000, 1000, 500, 300, 200, 150, 100];
+        rls.forEach(rl => {
+          const s = solveCircuit(state.zKey, "reg", state.Vin, state.Rs, state.rz, isFinite(rl) ? rl : 500, !isFinite(rl));
+          state.regRows.push({ il: s.IL_mA, vfl: s.VL, reg: s.regPct, ok: s.statusType === "ok" });
+        });
+        renderTables(); showToast("Auto-swept Load Regulation (No-Load → Heavy Load).");
+      });
+      document.getElementById("btnClrReg").addEventListener("click", () => { state.regRows = []; renderTables(); });
+      document.getElementById("btnCsvReg").addEventListener("click", () => {
+        let csv = "IL (mA),VFL (V),% Regulation,Status\n";
+        state.regRows.forEach(r => csv += `${r.il.toFixed(2)},${r.vfl.toFixed(3)},${r.reg.toFixed(2)},${r.ok ? 'REG' : 'DROPOUT'}\n`);
+        downloadCsv(csv, "BE_Exp3_Zener_Load_Regulation.csv");
+      });
+
+      function downloadCsv(csv, filename) {
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported " + filename);
+      }
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: HIGH-DPI V-I & LOAD REGULATION PLOTS
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(250, rect.height || 390);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawVIPlot() {
+        const canvas = document.getElementById("viCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 54, padR = 22, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const z = ZENERS[state.zKey];
+        const vMax = Math.ceil(z.Vz + 3);
+        const iMax = z.IzMax + 15;
+        const xToPx = v => padL + (Math.min(vMax, Math.max(0, v)) / vMax) * pw;
+        const yToPx = im => padT + ph - (Math.min(iMax, Math.max(0, im)) / iMax) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Highlight Active Regulation Region
+        const pxVz = xToPx(z.Vz);
+        ctx.fillStyle = isDark ? "rgba(16, 185, 129, 0.09)" : "rgba(5, 150, 105, 0.07)";
+        ctx.fillRect(pxVz, padT, w - padR - pxVz, ph);
+
+        // Grid
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        const vStep = vMax > 10 ? 3 : 2;
+        for (let v = 0; v <= vMax; v += vStep) {
+          const px = xToPx(v);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - padB + 16);
+        }
+        for (let im = 0; im <= iMax; im += 15) {
+          const py = yToPx(im);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", padL - 6, py + 4);
+        }
+
+        // Iz_max dashed safety limit
+        const pyMax = yToPx(z.IzMax);
+        ctx.strokeStyle = "#dc2626"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, pyMax); ctx.lineTo(w - padR, pyMax); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#dc2626"; ctx.textAlign = "left";
+        ctx.fillText(`I_z,max = ${z.IzMax} mA`, padL + 6, pyMax - 5);
+
+        // Vz knee line
+        ctx.strokeStyle = "#059669"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(pxVz, padT); ctx.lineTo(pxVz, h - padB); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#059669"; ctx.textAlign = "left";
+        ctx.fillText(`V_z = ${z.Vz.toFixed(1)}V`, pxVz + 4, padT + 14);
+
+        // Reverse Breakdown Curve
+        ctx.strokeStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let v = 0; v <= vMax; v += 0.04) {
+          const im = zenerCurrentA(v, z.Vz, state.rz) * 1000;
+          if (im > iMax * 1.05) break;
+          const px = xToPx(v), py = yToPx(im);
+          if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live Operating Point Marker
+        const s = state.sim;
+        ctx.beginPath(); ctx.arc(xToPx(s.VL), yToPx(s.Iz_mA), 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = s.statusType === "danger" ? "#dc2626" : "#10b981";
+        ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      function drawRegPlot() {
+        const canvas = document.getElementById("regCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 54, padR = 22, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const z = ZENERS[state.zKey];
+        const iMax = 45;
+        const isPct = state.plotMode === "pct";
+        const yMax = isPct ? 40 : Math.ceil(z.Vz + 3);
+        const xToPx = im => padL + (Math.min(iMax, Math.max(0, im)) / iMax) * pw;
+        const yToPx = y => padT + ph - (Math.min(yMax, Math.max(0, y)) / yMax) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        for (let im = 0; im <= iMax; im += 10) {
+          const px = xToPx(im);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(im + "mA", px, h - padB + 16);
+        }
+        const yStep = isPct ? 10 : (yMax > 10 ? 3 : 2);
+        for (let y = 0; y <= yMax; y += yStep) {
+          const py = yToPx(y);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(isPct ? y + "%" : y + "V", padL - 6, py + 4);
+        }
+
+        // Ideal Reference Line
+        ctx.strokeStyle = "#059669"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+        const yIdeal = isPct ? 0 : z.Vz;
+        ctx.beginPath(); ctx.moveTo(padL, yToPx(yIdeal)); ctx.lineTo(w - padR, yToPx(yIdeal)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Sweep RL from 10000 down to 60 Ohm
+        const rls = [];
+        for (let i = 0; i <= 60; i++) {
+          const rl = 10000 * Math.pow(60 / 10000, i / 60);
+          rls.push(rl);
+        }
+
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        rls.forEach(rl => {
+          const s = solveCircuit(state.zKey, "reg", state.Vin, state.Rs, state.rz, rl, false);
+          if (s.IL_mA <= iMax) {
+            const px = xToPx(s.IL_mA), py = yToPx(isPct ? s.regPct : s.VL);
+            if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+          }
+        });
+        ctx.stroke();
+
+        // Live Operating Point
+        const cur = state.sim;
+        if (state.mode === "reg") {
+          ctx.beginPath(); ctx.arc(xToPx(cur.IL_mA), yToPx(isPct ? cur.regPct : cur.VL), 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#4f46e5"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        ctx.font = "bold 10.5px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = "#d97706"; ctx.fillText("━ Practical Curve", padL + 8, 16);
+        ctx.fillStyle = "#059669"; ctx.fillText(isPct ? "┅ Ideal (0%)" : `┅ Ideal (${z.Vz}V)`, padL + 145, 16);
+      }
+
+      document.getElementById("btnPlotPct").addEventListener("click", () => {
+        state.plotMode = "pct";
+        document.getElementById("btnPlotPct").classList.add("active");
+        document.getElementById("btnPlotVl").classList.remove("active");
+        document.getElementById("p2Title").innerHTML = "Plot 2: Load Regulation (% Regulation vs I<sub>L</sub>)";
+        drawRegPlot();
+      });
+      document.getElementById("btnPlotVl").addEventListener("click", () => {
+        state.plotMode = "vl";
+        document.getElementById("btnPlotVl").classList.add("active");
+        document.getElementById("btnPlotPct").classList.remove("active");
+        document.getElementById("p2Title").innerHTML = "Plot 2: Load Voltage vs Load Current (V<sub>L</sub> vs I<sub>L</sub>)";
+        drawRegPlot();
+      });
+
+      function drawTab3Plots() { drawVIPlot(); drawRegPlot(); }
+      window.addEventListener("resize", () => { if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots(); });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const s = state.sim;
+        const rlStr = (state.mode === "vi" || state.noLoad) ? "∞ (Open)" : `${state.RL} Ω`;
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 3: Zener Diode Voltage Regulator — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">Given Parameters:</div>
+            <div class="nb-eq">
+              V<sub>z</sub> = <strong>${s.Vz.toFixed(1)} V</strong>, &nbsp; V<sub>in</sub> = <strong>${state.Vin.toFixed(1)} V</strong>, &nbsp;
+              R<sub>s</sub> = <strong>${state.Rs} Ω</strong>, &nbsp; R<sub>L</sub> = <strong>${rlStr}</strong>, &nbsp; r<sub>z</sub> = <strong>${state.rz} Ω</strong>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">Step 1: Thevenin Open-Circuit Check (V<sub>th</sub> vs V<sub>z</sub>):</div>
+            <div class="nb-eq">
+              V<sub>th</sub> = V<sub>in</sub> · R<sub>L</sub> / (R<sub>s</sub> + R<sub>L</sub>) = <strong>${s.Vth.toFixed(2)} V</strong> &nbsp;|&nbsp;
+              R<sub>th</sub> = R<sub>s</sub> ∥ R<sub>L</sub> = <strong>${s.Rth.toFixed(1)} Ω</strong><br/>
+              Since V<sub>th</sub> ${s.Vth > s.Vz ? '>' : '≤'} V<sub>z</sub> (${s.Vz.toFixed(1)} V) ⇒
+              <span class="nb-box ${s.statusType === 'ok' ? '' : 'warn'}">${s.status}</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">Step 2: KVL &amp; KCL Node Currents:</div>
+            <div class="nb-eq">
+              Source Current I<sub>s</sub> = (V<sub>in</sub> − V<sub>L</sub>) / R<sub>s</sub> = <strong>${s.Is_mA.toFixed(2)} mA</strong><br/>
+              Load Current I<sub>L</sub> = V<sub>L</sub> / R<sub>L</sub> = <strong>${s.IL_mA.toFixed(2)} mA</strong> &nbsp;|&nbsp;
+              Zener Current I<sub>z</sub> = I<sub>s</sub> − I<sub>L</sub> = <span class="nb-box">${s.Iz_mA.toFixed(2)} mA</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">Step 3: Practical Load Voltage (V<sub>FL</sub>) &amp; No-Load Voltage (V<sub>NL</sub>):</div>
+            <div class="nb-eq">
+              V<sub>FL</sub> = V<sub>z</sub> + I<sub>z</sub>·r<sub>z</sub> = <span class="nb-box">${s.VL.toFixed(3)} V</span> &nbsp;|&nbsp;
+              V<sub>NL</sub> (R<sub>L</sub> = ∞) = <strong>${s.VNL.toFixed(3)} V</strong> &nbsp;|&nbsp;
+              ΔV = ${s.dV.toFixed(3)} V
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">Step 4: % Load Regulation &amp; Zener Power Safety Check:</div>
+            <div class="nb-eq">
+              % Load Regulation = [ (V<sub>NL</sub> − V<sub>FL</sub>) / V<sub>FL</sub> ] × 100% = <span class="nb-box">${s.regPct.toFixed(2)}%</span><br/>
+              Power Dissipation: P<sub>z</sub> = V<sub>L</sub> × I<sub>z</sub> = <span class="nb-box ${s.Pz_mW > s.PzMax ? 'warn' : ''}">${s.Pz_mW.toFixed(1)} mW (Limit: ${s.PzMax} mW)</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const FAULTS = [
+        { id: 0, name: "1. Normal Operation", sub: "Regulating cleanly at V_z", danger: false, vl: "5.21 V", isVal: "27.9 mA", iz: "17.5 mA", il: "10.4 mA", stat: "REGULATING", explain: "Correct! V_L ≈ 5.21 V with I_s = I_z + I_L confirms healthy Zener regulation." },
+        { id: 1, name: "2. Open Zener Diode", sub: "I_z = 0, V_L jumps to divider voltage", danger: true, vl: "6.67 V", isVal: "13.3 mA", iz: "0.00 mA", il: "13.3 mA", stat: "UNREGULATED", explain: "Correct! With the Zener open (I_z = 0), V_L jumps up to the resistive divider voltage 8V × 500/(100+500) = 6.67 V." },
+        { id: 2, name: "3. Shorted Zener Diode", sub: "V_L = 0 V, I_L = 0, I_s = V_in/R_s", danger: true, vl: "0.00 V", isVal: "80.0 mA", iz: "80.0 mA", il: "0.00 mA", stat: "SHORT FAULT!", explain: "Correct! A shorted Zener clamps V_L to 0.00 V (I_L = 0) and draws full short-circuit current 8V/100Ω = 80 mA." },
+        { id: 3, name: "4. Reversed Zener (Forward Biased)", sub: "V_L clamped to ~0.7 V instead of 5 V", danger: true, vl: "0.70 V", isVal: "73.0 mA", iz: "71.6 mA", il: "1.40 mA", stat: "FWD CLAMPED", explain: "Correct! Reversing the Zener forward-biases it, clamping V_L to ~0.70 V and drawing heavy current through R_s." },
+        { id: 4, name: "5. Open Series Resistor (R_s)", sub: "Zero current everywhere, V_L = 0 V", danger: true, vl: "0.00 V", isVal: "0.00 mA", iz: "0.00 mA", il: "0.00 mA", stat: "OPEN INPUT", explain: "Correct! An open R_s disconnects V_in from the circuit, dropping V_L, I_s, I_z, and I_L to zero." },
+        { id: 5, name: "6. Shorted Load (R_L = 0 Ω)", sub: "V_L = 0 V, I_z = 0, I_L = I_s = 80 mA", danger: true, vl: "0.00 V", isVal: "80.0 mA", iz: "0.00 mA", il: "80.0 mA", stat: "LOAD SHORT!", explain: "Correct! A shorted load clamps V_L to 0 V so the Zener turns OFF (I_z = 0) and all 80 mA flows into the load." }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      FAULTS.forEach(f => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fault-pill" + (f.id === 0 ? " active" : "") + (f.danger ? " fault-danger" : "");
+        btn.dataset.fid = f.id;
+        btn.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.83rem;">${f.name}</div><div style="font-size:0.74rem; color:var(--text-light);">${f.sub}</div></div>`;
+        btn.addEventListener("click", () => { state.hiddenQuiz = false; state.activeFault = f.id; state.selectedDiag = null; updateFaultBench(); });
+        faultSel.appendChild(btn);
+      });
+
+      document.getElementById("btnRandomFault").addEventListener("click", () => {
+        state.activeFault = Math.floor(Math.random() * FAULTS.length);
+        state.hiddenQuiz = true; state.selectedDiag = null;
+        updateFaultBench();
+        showToast("Random hidden fault injected! Inspect DMM readings.");
+      });
+
+      function updateFaultBench() {
+        const f = FAULTS[state.activeFault] || FAULTS[0];
+        document.querySelectorAll(".fault-pill").forEach(p => p.classList.toggle("active", !state.hiddenQuiz && parseInt(p.dataset.fid, 10) === state.activeFault));
+        document.getElementById("fVl").textContent   = f.vl;
+        document.getElementById("fIs").textContent   = f.isVal;
+        document.getElementById("fIz").textContent   = f.iz;
+        document.getElementById("fIl").textContent   = f.il;
+        document.getElementById("fStat").textContent = state.hiddenQuiz ? "HIDDEN FAULT" : f.stat;
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        FAULTS.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt" + (state.selectedDiag === opt.id ? " selected" : "");
+          b.textContent = opt.name + " — " + opt.sub;
+          b.addEventListener("click", () => {
+            state.selectedDiag = opt.id;
+            optWrap.querySelectorAll(".quiz-opt").forEach(o => o.classList.remove("selected"));
+            b.classList.add("selected");
+          });
+          optWrap.appendChild(b);
+        });
+        document.getElementById("quizFeedback").textContent = "";
+      }
+
+      document.getElementById("btnCheckQuiz").addEventListener("click", () => {
+        const f = FAULTS[state.activeFault] || FAULTS[0];
+        const fb = document.getElementById("quizFeedback");
+        if (state.selectedDiag === null) { fb.style.color = "var(--amber)"; fb.textContent = "Please select a diagnosis first."; return; }
+        if (state.selectedDiag === f.id) {
+          fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + f.explain;
+          state.solvedSet.add(f.id);
+          document.getElementById("quizScoreBadge").textContent = `Score: ${state.solvedSet.size} / 6`;
+        } else {
+          fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check V_L, I_s, I_z, and I_L readings above.";
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderTables();
+      renderNotebook();
+      updateFaultBench();
+      animateFlow();
+    });
+  </script>
+</body>
+</html>

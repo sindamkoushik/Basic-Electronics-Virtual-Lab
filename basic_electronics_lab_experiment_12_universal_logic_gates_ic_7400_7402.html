@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Electronics Lab — Experiment 12: Universal Logic Gates (IC 7400 &amp; 7402)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .grid-2, .grid-workbench { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .gate-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .gate-pill {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .gate-pill:hover { border-color: var(--indigo); }
+    .gate-pill.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber);
+      color: var(--text-main);
+      font-size: 0.87rem;
+      margin-bottom: 16px;
+    }
+    .alert-box strong { color: var(--amber); }
+
+    .brownout-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--red-soft);
+      border: 1.5px solid var(--red);
+      color: var(--red);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .brownout-banner.show { display: block; }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-frame.dark-board {
+      background: #0b1220;
+      border-color: #334155;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, TACTILE LOGIC SWITCHES & DMM CARDS
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+
+    .switch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .logic-switch {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 12px 10px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-main); cursor: pointer; transition: all 0.16s ease;
+      user-select: none;
+    }
+    .logic-switch.high {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+    }
+    .logic-switch.disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .sw-bit { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+    .logic-switch.high .sw-bit { color: var(--emerald); }
+    .sw-volt { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-light); }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 390px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 0.96rem; padding-left: 12px; font-family: var(--font-mono); }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>Basic Electronics Lab — Experiment 12: Universal Logic Gates (IC 7400 &amp; 7402)</h1>
+          <p>Department of Electronics &amp; Communication Engineering • NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          74LS00 (NAND) &amp; 74LS02 (NOR) | 5V TTL Logic
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">☀️ Light Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Timing &amp; Gate Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Universal Gate Realization (De Morgan's Synthesis)</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          To study and verify the truth tables of basic logic gates — <strong>NOT, AND, OR, XOR</strong>, and dual universal gates —
+          realized exclusively using <strong>IC 7400 (Quad 2-Input NAND)</strong> and <strong>IC 7402 (Quad 2-Input NOR)</strong> on a 5 V TTL trainer kit.
+        </p>
+      </div>
+
+      <div class="alert-box">
+        <strong>⚠ Important Pinout Alert (IC 7400 vs. IC 7402):</strong>
+        Do <em>not</em> wire IC 7402 using the IC 7400 pinout! On <strong>IC 7400 (NAND)</strong>, Pins <strong>1 &amp; 2 are Inputs</strong> and Pin <strong>3 is Output</strong>.
+        On <strong>IC 7402 (NOR)</strong>, the pinout is reversed: Pin <strong>1 is Output</strong> and Pins <strong>2 &amp; 3 are Inputs</strong>! Driving Pin 1 of a 7402 causes output contention.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">2A. Components &amp; Equipment Required</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>IC 74LS00</td><td class="mono">Quad 2-Input NAND Gate (14-Pin DIP)</td><td>1</td></tr>
+                <tr><td>2</td><td>IC 74LS02</td><td class="mono">Quad 2-Input NOR Gate (14-Pin DIP)</td><td>2*</td></tr>
+                <tr><td>3</td><td>Digital IC Trainer Kit</td><td class="mono">+5 V Fixed Supply, Logic Switches &amp; LEDs</td><td>1</td></tr>
+                <tr><td>4</td><td>Digital Multimeter (DVM)</td><td class="mono">0 – 20 V DC (TTL Voltage Verification)</td><td>1</td></tr>
+                <tr><td>5</td><td>Patch Cords</td><td class="mono">Single-strand breadboard jumpers</td><td>1 Set</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.76rem; color:var(--text-light); margin-top:6px;">*Note: XOR from NOR requires 5 NOR gates (1 IC 7402 + 1 gate from a 2nd IC 7402).</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">2B. Standard 5V TTL Electrical Specifications</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Parameter</th><th>Symbol</th><th>74LS00 / 74LS02 Rating</th></tr></thead>
+              <tbody>
+                <tr><td>Supply Voltage</td><td class="mono">V_CC</td><td class="mono">5.0 V ± 5% (4.75 V – 5.25 V)</td></tr>
+                <tr><td>High-Level Output</td><td class="mono">V_OH (min / typ)</td><td class="mono">2.4 V min / ~3.6 V typical</td></tr>
+                <tr><td>Low-Level Output</td><td class="mono">V_OL (max / typ)</td><td class="mono">0.4 V max / ~0.2 V typical</td></tr>
+                <tr><td>Input Thresholds</td><td class="mono">V_IH(min) / V_IL(max)</td><td class="mono">2.0 V / 0.8 V</td></tr>
+                <tr><td>Propagation Delay</td><td class="mono">t_pd (per gate)</td><td class="mono">~10 ns</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE 14-PIN DIP SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. IC 7400 (Quad 2-Input NAND) — 14-Pin DIP</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 440 205" width="100%" height="196" aria-label="IC 7400 Pin Diagram">
+              <!-- IC Body -->
+              <rect x="35" y="42" width="370" height="120" rx="8" fill="#eef2ff" stroke="#3730a3" stroke-width="2.2"/>
+              <path d="M 35 88 A 14 14 0 0 1 35 116" fill="#fff" stroke="#3730a3" stroke-width="2"/>
+              <text x="220" y="106" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="13" font-weight="bold">74LS00 (NAND)</text>
+
+              <!-- Top Row Pins 14..8 (Left to Right) -->
+              <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <line x1="65"  y1="26" x2="65"  y2="42" stroke="#d97706" stroke-width="2.4"/><text x="65"  y="20" fill="#d97706">14 VCC</text>
+                <line x1="117" y1="26" x2="117" y2="42" stroke="#0f172a" stroke-width="2"/><text x="117" y="20" fill="#0f172a">13 (4B)</text>
+                <line x1="168" y1="26" x2="168" y2="42" stroke="#0f172a" stroke-width="2"/><text x="168" y="20" fill="#0f172a">12 (4A)</text>
+                <line x1="220" y1="26" x2="220" y2="42" stroke="#059669" stroke-width="2.2"/><text x="220" y="20" fill="#059669">11 (4Y)</text>
+                <line x1="272" y1="26" x2="272" y2="42" stroke="#0f172a" stroke-width="2"/><text x="272" y="20" fill="#0f172a">10 (3B)</text>
+                <line x1="323" y1="26" x2="323" y2="42" stroke="#0f172a" stroke-width="2"/><text x="323" y="20" fill="#0f172a">9 (3A)</text>
+                <line x1="375" y1="26" x2="375" y2="42" stroke="#059669" stroke-width="2.2"/><text x="375" y="20" fill="#059669">8 (3Y)</text>
+              </g>
+              <!-- Bottom Row Pins 1..7 (Left to Right) -->
+              <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <line x1="65"  y1="162" x2="65"  y2="178" stroke="#0f172a" stroke-width="2"/><text x="65"  y="192" fill="#0f172a">1 (1A)</text>
+                <line x1="117" y1="162" x2="117" y2="178" stroke="#0f172a" stroke-width="2"/><text x="117" y="192" fill="#0f172a">2 (1B)</text>
+                <line x1="168" y1="162" x2="168" y2="178" stroke="#059669" stroke-width="2.2"/><text x="168" y="192" fill="#059669">3 (1Y)</text>
+                <line x1="220" y1="162" x2="220" y2="178" stroke="#0f172a" stroke-width="2"/><text x="220" y="192" fill="#0f172a">4 (2A)</text>
+                <line x1="272" y1="162" x2="272" y2="178" stroke="#0f172a" stroke-width="2"/><text x="272" y="192" fill="#0f172a">5 (2B)</text>
+                <line x1="323" y1="162" x2="323" y2="178" stroke="#059669" stroke-width="2.2"/><text x="323" y="192" fill="#059669">6 (2Y)</text>
+                <line x1="375" y1="162" x2="375" y2="178" stroke="#dc2626" stroke-width="2.4"/><text x="375" y="192" fill="#dc2626">7 GND</text>
+              </g>
+              <!-- Internal Mini NAND Gate Badges -->
+              <rect x="60"  y="122" width="112" height="24" rx="4" fill="#fff" stroke="#4f46e5"/><text x="116" y="138" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">G1: 1,2 → 3</text>
+              <rect x="215" y="122" width="112" height="24" rx="4" fill="#fff" stroke="#4f46e5"/><text x="271" y="138" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">G2: 4,5 → 6</text>
+              <rect x="112" y="58"  width="112" height="24" rx="4" fill="#fff" stroke="#4f46e5"/><text x="168" y="74"  text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">G4: 12,13 → 11</text>
+              <rect x="268" y="58"  width="112" height="24" rx="4" fill="#fff" stroke="#4f46e5"/><text x="324" y="74"  text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">G3: 9,10 → 8</text>
+            </svg>
+            <div class="svg-caption">IC 7400: Inputs on (1,2), (4,5), (9,10), (12,13); Outputs on 3, 6, 8, 11.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. IC 7402 (Quad 2-Input NOR) — 14-Pin DIP</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 440 205" width="100%" height="196" aria-label="IC 7402 Pin Diagram">
+              <!-- IC Body -->
+              <rect x="35" y="42" width="370" height="120" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+              <path d="M 35 88 A 14 14 0 0 1 35 116" fill="#fff" stroke="#059669" stroke-width="2"/>
+              <text x="220" y="106" text-anchor="middle" fill="#065f46" font-family="monospace" font-size="13" font-weight="bold">74LS02 (NOR)</text>
+
+              <!-- Top Row Pins 14..8 -->
+              <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <line x1="65"  y1="26" x2="65"  y2="42" stroke="#d97706" stroke-width="2.4"/><text x="65"  y="20" fill="#d97706">14 VCC</text>
+                <line x1="117" y1="26" x2="117" y2="42" stroke="#059669" stroke-width="2.2"/><text x="117" y="20" fill="#059669">13 (4Y)</text>
+                <line x1="168" y1="26" x2="168" y2="42" stroke="#0f172a" stroke-width="2"/><text x="168" y="20" fill="#0f172a">12 (4B)</text>
+                <line x1="220" y1="26" x2="220" y2="42" stroke="#0f172a" stroke-width="2"/><text x="220" y="20" fill="#0f172a">11 (4A)</text>
+                <line x1="272" y1="26" x2="272" y2="42" stroke="#059669" stroke-width="2.2"/><text x="272" y="20" fill="#059669">10 (3Y)</text>
+                <line x1="323" y1="26" x2="323" y2="42" stroke="#0f172a" stroke-width="2"/><text x="323" y="20" fill="#0f172a">9 (3B)</text>
+                <line x1="375" y1="26" x2="375" y2="42" stroke="#0f172a" stroke-width="2"/><text x="375" y="20" fill="#0f172a">8 (3A)</text>
+              </g>
+              <!-- Bottom Row Pins 1..7 -->
+              <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <line x1="65"  y1="162" x2="65"  y2="178" stroke="#059669" stroke-width="2.2"/><text x="65"  y="192" fill="#059669">1 (1Y)</text>
+                <line x1="117" y1="162" x2="117" y2="178" stroke="#0f172a" stroke-width="2"/><text x="117" y="192" fill="#0f172a">2 (1A)</text>
+                <line x1="168" y1="162" x2="168" y2="178" stroke="#0f172a" stroke-width="2"/><text x="168" y="192" fill="#0f172a">3 (1B)</text>
+                <line x1="220" y1="162" x2="220" y2="178" stroke="#059669" stroke-width="2.2"/><text x="220" y="192" fill="#059669">4 (2Y)</text>
+                <line x1="272" y1="162" x2="272" y2="178" stroke="#0f172a" stroke-width="2"/><text x="272" y="192" fill="#0f172a">5 (2A)</text>
+                <line x1="323" y1="162" x2="323" y2="178" stroke="#0f172a" stroke-width="2"/><text x="323" y="192" fill="#0f172a">6 (2B)</text>
+                <line x1="375" y1="162" x2="375" y2="178" stroke="#dc2626" stroke-width="2.4"/><text x="375" y="192" fill="#dc2626">7 GND</text>
+              </g>
+              <!-- Internal Mini NOR Gate Badges -->
+              <rect x="60"  y="122" width="112" height="24" rx="4" fill="#fff" stroke="#059669"/><text x="116" y="138" text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">G1: 2,3 → 1</text>
+              <rect x="215" y="122" width="112" height="24" rx="4" fill="#fff" stroke="#059669"/><text x="271" y="138" text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">G2: 5,6 → 4</text>
+              <rect x="112" y="58"  width="112" height="24" rx="4" fill="#fff" stroke="#059669"/><text x="168" y="74"  text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">G4: 11,12 → 13</text>
+              <rect x="268" y="58"  width="112" height="24" rx="4" fill="#fff" stroke="#059669"/><text x="324" y="74"  text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">G3: 8,9 → 10</text>
+            </svg>
+            <div class="svg-caption">IC 7402 (Reversed!): Outputs on 1, 4, 10, 13; Inputs on (2,3), (5,6), (8,9), (11,12).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedure -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Step-by-Step Procedure</div></div>
+        <ol class="clean-list">
+          <li>Insert IC 74LS00 (or 74LS02) into the Digital IC Trainer Kit socket. Connect Pin 14 to $+5\text{ V}$ ($V_{CC}$) and Pin 7 to GND.</li>
+          <li>Wire the desired basic gate (NOT, AND, OR, XOR, or dual gate) using the pinouts shown above.</li>
+          <li>Apply all 4 input combinations ($A, B = 00, 01, 10, 11$) using logic toggle switches.</li>
+          <li>Measure the exact input and output voltages with a DVM and verify the logic states against the theoretical truth table.</li>
+        </ol>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">5. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="brownout-banner" id="brownoutBanner">
+        ⚠ SUPPLY BROWNOUT (V_CC &lt; 3.5 V) — IC 7400/7402 TTL logic is underpowered! Outputs collapse near 0 V. Click "Reset 5V".
+      </div>
+
+      <div class="grid-workbench">
+        <!-- Left Controls Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Trainer Kit Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset5V">Reset 5V</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Universal IC Family</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active ic-btn" data-ic="7400">IC 7400 (NAND)</button>
+              <button type="button" class="seg-btn ic-btn" data-ic="7402">IC 7402 (NOR)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Target Realized Gate</span><span class="mono" style="color:var(--emerald);" id="lblGateCount">4 Gates</span></div>
+            <div class="gate-pill-grid" id="gateSelector"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Logic Input Switches (Click to Toggle)</span></div>
+            <div class="switch-grid">
+              <button type="button" class="logic-switch" id="swA">
+                <span style="font-size:0.75rem; font-weight:700;">INPUT A</span>
+                <span class="sw-bit" id="swABit">0</span>
+                <span class="sw-volt" id="swAVolt">0.15 V (LOW)</span>
+              </button>
+              <button type="button" class="logic-switch" id="swB">
+                <span style="font-size:0.75rem; font-weight:700;">INPUT B</span>
+                <span class="sw-bit" id="swBBit">0</span>
+                <span class="sw-volt" id="swBVolt">0.15 V (LOW)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>TTL Supply Voltage V<sub>CC</sub> (0.0 – 5.5 V)</span><span class="mono" style="color:var(--amber);" id="lblVcc">5.00 V</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngVcc" min="0" max="5.5" step="0.1" value="5.0" />
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-label"><span>Quick Presets</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm" id="pre7400Xor">7400 → XOR (4 Gates)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="pre7402And">7402 → AND (3 Gates)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="pre7400Or">7400 → OR (De Morgan)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Simulation Panel -->
+        <div>
+          <!-- 6 Live DMM / Logic Readout Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Input A (V / Logic)</div><div class="dmm-val" id="mA">0.15V (0)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Input B (V / Logic)</div><div class="dmm-val" id="mB">0.15V (0)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output Y (V / Logic)</div><div class="dmm-val emerald" id="mY">0.20V (0)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Gates Required</div><div class="dmm-val amber" id="mGates">4 (1 IC)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Boolean Expr</div><div class="dmm-val" id="mExpr">A ⊕ B</div></div>
+            <div class="dmm-card"><div class="dmm-label">Prop. Delay (t<sub>pd</sub>)</div><div class="dmm-val emerald" id="mTpd">30 ns</div></div>
+          </div>
+
+          <!-- Live Interactive Gate Circuit SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Gate Schematic: XOR using IC 7400 (4 NAND Gates)</div>
+              <span class="badge badge-ok" id="ledStatusBadge">OUTPUT Y = 0 (LED OFF)</span>
+            </div>
+            <div class="svg-frame dark-board" id="liveSvgBox" style="min-height:230px;"></div>
+          </div>
+
+          <!-- NITW Lab Manual Observation Truth Table -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Observation Truth Table (TTL Voltages &amp; Logic States)</div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btnRecord">+ Record State</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="btnVerifyAll">Auto-Verify All States</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearTbl">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:215px; overflow-y:auto;">
+              <table>
+                <thead><tr><th>S.No</th><th>A (V)</th><th>A</th><th>B (V)</th><th>B</th><th>Y (V)</th><th>Y</th><th>Match</th></tr></thead>
+                <tbody id="obsBody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--text-light);">Click "+ Record State" or "Auto-Verify All States".</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: TIMING & GATE PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Digital Logic Timing Diagram (00 → 01 → 10 → 11)</div>
+            <span class="badge badge-info" id="timingBadge">t_pd = 30 ns</span>
+          </div>
+          <div class="plot-wrap"><canvas id="timingCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Displays 5V TTL waveforms for Input A, Input B, Intermediate Node N1, and Output Y with visible propagation delay skew (t<sub>pd</sub>) and shaded highlight on the active Workbench state.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Universal Gate Efficiency (IC 7400 vs. IC 7402)</div>
+            <span class="badge badge-ok">Gate Count &amp; Logic Depth</span>
+          </div>
+          <div class="plot-wrap"><canvas id="effCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Compares total gates required and logic levels (propagation depth) for IC 7400 (NAND) vs. IC 7402 (NOR) across NOT, AND, OR, Dual Gate, and XOR.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode TTL Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevFault">← Prev</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Live DVM Probe Readouts & Faulty vs Expected Truth Table -->
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <div class="dmm-grid" style="margin-bottom:10px;">
+              <div class="dmm-card"><div class="dmm-label">Pin 14 (V<sub>CC</sub>)</div><div class="dmm-val amber" id="fVcc">5.00 V</div></div>
+              <div class="dmm-card"><div class="dmm-label">Pin 7 (GND)</div><div class="dmm-val" id="fGnd">0.00 V</div></div>
+              <div class="dmm-card"><div class="dmm-label">Probe Output Y</div><div class="dmm-val red" id="fOut">1.42 V (Invalid)</div></div>
+            </div>
+            <div class="quiz-box" style="margin-top:0;">
+              <div style="font-weight:700; font-size:0.92rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+              <p style="font-size:0.85rem; color:var(--text-muted);" id="quizSymptom"></p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>A</th><th>B</th><th>Expected Y</th><th>Observed Y</th><th>Observed V</th></tr></thead>
+              <tbody id="faultTruthBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="quiz-box" style="margin-top:0;">
+          <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px;">Select the root cause of this TTL fault:</div>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT TTL ENGINE, SVG SCHEMATICS, TIMING & QUIZ
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. GATE DEFINITIONS & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp12_theme";
+      const TPD_GATE = 10; // 10 ns per gate level
+
+      const GATES_7400 = [
+        { id: "direct", label: "Direct NAND", gates: 1, levels: 1, expr: "A · B̅",        sym: "(A·B)'",   unary: false },
+        { id: "not",    label: "NOT (1)",     gates: 1, levels: 1, expr: "A̅",            sym: "A'",       unary: true  },
+        { id: "and",    label: "AND (2)",     gates: 2, levels: 2, expr: "A · B",        sym: "A·B",      unary: false },
+        { id: "or",     label: "OR (3)",      gates: 3, levels: 2, expr: "A + B",        sym: "A+B",      unary: false },
+        { id: "xor",    label: "XOR (4)",     gates: 4, levels: 3, expr: "A ⊕ B",        sym: "A⊕B",      unary: false },
+        { id: "nor",    label: "NOR (4)",     gates: 4, levels: 3, expr: "(A + B)'",     sym: "(A+B)'",   unary: false }
+      ];
+
+      const GATES_7402 = [
+        { id: "direct", label: "Direct NOR",  gates: 1, levels: 1, expr: "(A + B)'",     sym: "(A+B)'",   unary: false },
+        { id: "not",    label: "NOT (1)",     gates: 1, levels: 1, expr: "A̅",            sym: "A'",       unary: true  },
+        { id: "or",     label: "OR (2)",      gates: 2, levels: 2, expr: "A + B",        sym: "A+B",      unary: false },
+        { id: "and",    label: "AND (3)",     gates: 3, levels: 2, expr: "A · B",        sym: "A·B",      unary: false },
+        { id: "nand",   label: "NAND (4)",    gates: 4, levels: 3, expr: "(A · B)'",     sym: "(A·B)'",   unary: false },
+        { id: "xor",    label: "XOR (5*)",    gates: 5, levels: 4, expr: "A ⊕ B",        sym: "A⊕B",      unary: false }
+      ];
+
+      const state = {
+        ic: "7400",
+        gateId: "xor",
+        A: 0,
+        B: 0,
+        Vcc: 5.0,
+        obs: [],
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set()
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function nand(x, y) { return (x & y) ? 0 : 1; }
+      function nor(x, y)  { return (x | y) ? 0 : 1; }
+
+      function getGateMeta(ic, gateId) {
+        const list = ic === "7400" ? GATES_7400 : GATES_7402;
+        return list.find(g => g.id === gateId) || list[0];
+      }
+
+      /** Exact Gate-by-Gate Intermediate Node Evaluation */
+      function evalCircuit(ic, gateId, A, B, Vcc) {
+        const brownout = Vcc < 3.5;
+        let nodes = {}, Y = 0;
+
+        if (ic === "7400") {
+          if (gateId === "direct") {
+            Y = nand(A, B);
+            nodes = { n1: Y };
+          } else if (gateId === "not") {
+            Y = nand(A, A);
+            nodes = { n1: Y };
+          } else if (gateId === "and") {
+            const n1 = nand(A, B);
+            Y = nand(n1, n1);
+            nodes = { n1 };
+          } else if (gateId === "or") {
+            const n1 = nand(A, A);
+            const n2 = nand(B, B);
+            Y = nand(n1, n2);
+            nodes = { n1, n2 };
+          } else if (gateId === "xor") {
+            const n1 = nand(A, B);
+            const n2 = nand(A, n1);
+            const n3 = nand(B, n1);
+            Y = nand(n2, n3);
+            nodes = { n1, n2, n3 };
+          } else if (gateId === "nor") {
+            const n1 = nand(A, A);
+            const n2 = nand(B, B);
+            const n3 = nand(n1, n2);
+            Y = nand(n3, n3);
+            nodes = { n1, n2, n3 };
+          }
+        } else {
+          if (gateId === "direct") {
+            Y = nor(A, B);
+            nodes = { n1: Y };
+          } else if (gateId === "not") {
+            Y = nor(A, A);
+            nodes = { n1: Y };
+          } else if (gateId === "or") {
+            const n1 = nor(A, B);
+            Y = nor(n1, n1);
+            nodes = { n1 };
+          } else if (gateId === "and") {
+            const n1 = nor(A, A);
+            const n2 = nor(B, B);
+            Y = nor(n1, n2);
+            nodes = { n1, n2 };
+          } else if (gateId === "nand") {
+            const n1 = nor(A, A);
+            const n2 = nor(B, B);
+            const n3 = nor(n1, n2);
+            Y = nor(n3, n3);
+            nodes = { n1, n2, n3 };
+          } else if (gateId === "xor") {
+            const n1 = nor(A, B);
+            const n2 = nor(A, n1);
+            const n3 = nor(B, n1);
+            const n4 = nor(n2, n3);
+            Y = nor(n4, n4);
+            nodes = { n1, n2, n3, n4 };
+          }
+        }
+
+        const vA = A ? Math.max(0, Vcc - 0.15) : 0.15;
+        const vB = B ? Math.max(0, Vcc - 0.15) : 0.15;
+        const Y_eff = brownout ? 0 : Y;
+        const vY = brownout ? Math.min(0.18, Vcc * 0.05) : (Y_eff ? Math.max(0, Vcc - 1.40) : 0.20);
+        return { Y: Y_eff, Y_ideal: Y, nodes, vA, vB, vY, brownout };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+        else applyTheme("dark", false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") renderFaultScenario();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 COLLAPSIBLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. Why are NAND and NOR called Universal Logic Gates?", a: "Because any Boolean function or basic logic gate (NOT, AND, OR, XOR, XNOR) can be realized using ONLY NAND gates or ONLY NOR gates without needing any other gate type." },
+        { q: "2. State De Morgan's Theorems and how they apply to universal gates.", a: "1) (A·B)' = A' + B' (a NAND gate is equivalent to a bubbled-input OR gate). 2) (A+B)' = A' · B' (a NOR gate is equivalent to a bubbled-input AND gate)." },
+        { q: "3. How many minimum NAND gates vs. NOR gates are required to build an XOR gate?", a: "An XOR gate requires 4 NAND gates (1 IC 7400), whereas building XOR from NOR gates requires 5 NOR gates (1 IC 7402 + 1 gate from a second IC 7402)." },
+        { q: "4. What is the critical pinout difference between IC 7400 and IC 7402?", a: "IC 7400 has Inputs on Pins 1 & 2 and Output on Pin 3. IC 7402 is reversed: Output is on Pin 1 and Inputs are on Pins 2 & 3." },
+        { q: "5. How does a floating (unconnected) input behave on a standard 74xx TTL IC?", a: "Due to the multi-emitter NPN input transistor structure, a floating TTL input naturally floats HIGH and behaves as Logic 1." },
+        { q: "6. What are the standard 5V TTL voltage thresholds (V_OH, V_OL, V_IH, V_IL)?", a: "Output: V_OH(min) = 2.4 V (~3.6 V typical), V_OL(max) = 0.4 V (~0.2 V typical). Input: V_IH(min) = 2.0 V, V_IL(max) = 0.8 V. This provides a 0.4 V DC noise margin." },
+        { q: "7. What is Fan-Out in TTL digital logic?", a: "Fan-out is the maximum number of standard TTL gate inputs that a single gate output can reliably drive without violating V_OH or V_OL specifications (typically 10 for 7400/74LS00)." },
+        { q: "8. Why is the output of a 7400 TTL gate ~3.6 V instead of 5.0 V when HIGH?", a: "Because the totem-pole output stage has a pull-up transistor V_BE drop (~0.7 V) plus a level-shifting diode drop (~0.7 V), giving V_OH ≈ 5.0 − 1.4 = 3.6 V." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH CONTROLS, DYNAMIC SVG SCHEMATICS & TRUTH TABLE
+         ----------------------------------------------------------------------- */
+      function renderGatePills() {
+        const list = state.ic === "7400" ? GATES_7400 : GATES_7402;
+        if (!list.some(g => g.id === state.gateId)) state.gateId = list[0].id;
+        const wrap = document.getElementById("gateSelector");
+        wrap.innerHTML = "";
+        list.forEach(g => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "gate-pill" + (g.id === state.gateId ? " active" : "");
+          b.textContent = g.label;
+          b.addEventListener("click", () => {
+            state.gateId = g.id;
+            state.obs = [];
+            renderObs();
+            renderGatePills();
+            updateAll();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      /** Helper to draw either a NAND or NOR gate symbol at (x, y) with pin labels & output badge */
+      function drawGateSvg(ic, x, y, pinIn1, pinIn2, pinOut, outBit, title) {
+        const isNand = ic === "7400";
+        const body = isNand
+          ? `<path d="M ${x} ${y-18} L ${x+22} ${y-18} A 18 18 0 0 1 ${x+22} ${y+18} L ${x} ${y+18} Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>`
+          : `<path d="M ${x-4} ${y-18} Q ${x+6} ${y} ${x-4} ${y+18} L ${x+16} ${y+18} Q ${x+34} ${y+16} ${x+40} ${y} Q ${x+34} ${y-16} ${x+16} ${y-18} Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>`;
+        const bCol = outBit ? "#10b981" : "#64748b";
+        return `
+          ${body}
+          <circle cx="${x+44}" cy="${y}" r="4" fill="#0b1220" stroke="${bCol}" stroke-width="2"/>
+          <text x="${x-6}" y="${y-11}" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8.5">${pinIn1}</text>
+          <text x="${x-6}" y="${y+17}" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="8.5">${pinIn2}</text>
+          <text x="${x+52}" y="${y-7}" fill="#94a3b8" font-family="monospace" font-size="8.5">${pinOut}</text>
+          <text x="${x+18}" y="${y+3}" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5" font-weight="bold">${title}</text>
+          <rect x="${x+52}" y="${y+4}" width="16" height="14" rx="3" fill="${outBit ? '#064e3b' : '#1e293b'}" stroke="${bCol}"/>
+          <text x="${x+60}" y="${y+14}" text-anchor="middle" fill="${outBit ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="9" font-weight="bold">${outBit}</text>
+        `;
+      }
+
+      function renderLiveSVG(ev) {
+        const ic = state.ic, gid = state.gateId, A = state.A, B = state.B, Y = ev.Y, n = ev.nodes;
+        const wCol = bit => (bit && !ev.brownout) ? "#10b981" : "#64748b";
+        const meta = getGateMeta(ic, gid);
+        const p = ic === "7400"
+          ? { g1: ["1","2","3"], g2: ["4","5","6"], g3: ["9","10","8"], g4: ["12","13","11"], g5: ["1*","2*","3*"] }
+          : { g1: ["2","3","1"], g2: ["5","6","4"], g3: ["8","9","10"], g4: ["11","12","13"], g5: ["2*","3*","1*"] };
+
+        document.getElementById("liveSvgTitle").textContent =
+          `Live Schematic: ${meta.label} using IC ${ic} (${ic === '7400' ? 'NAND' : 'NOR'})`;
+        const lb = document.getElementById("ledStatusBadge");
+        lb.textContent = `OUTPUT Y = ${Y} (${Y ? 'LED ON' : 'LED OFF'})`;
+        lb.className = "badge " + (Y ? "badge-ok" : "badge-info");
+
+        let inner = "";
+        // Input Labels A & B
+        const drawInA = y => `<circle cx="32" cy="${y}" r="11" fill="${A ? '#064e3b' : '#1e293b'}" stroke="${wCol(A)}" stroke-width="2"/><text x="32" y="${y+4}" text-anchor="middle" fill="#fff" font-family="monospace" font-size="11" font-weight="bold">A</text>`;
+        const drawInB = y => `<circle cx="32" cy="${y}" r="11" fill="${B ? '#064e3b' : '#1e293b'}" stroke="${wCol(B)}" stroke-width="2"/><text x="32" y="${y+4}" text-anchor="middle" fill="#fff" font-family="monospace" font-size="11" font-weight="bold">B</text>`;
+        const drawLed = (x, y) => `
+          <circle cx="${x}" cy="${y}" r="16" fill="${Y ? 'rgba(16,185,129,0.28)' : 'rgba(100,116,139,0.12)'}"/>
+          <circle cx="${x}" cy="${y}" r="10" fill="${Y ? '#10b981' : '#334155'}" stroke="${Y ? '#6ee7b7' : '#64748b'}" stroke-width="2"/>
+          <text x="${x}" y="${y+28}" text-anchor="middle" fill="${Y ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="10" font-weight="bold">Y = ${Y}</text>
+        `;
+
+        if (gid === "direct") {
+          inner = drawInA(85) + drawInB(135) +
+            `<polyline points="43,85 180,85 180,99 210,99" fill="none" stroke="${wCol(A)}" stroke-width="2.6"/>` +
+            `<polyline points="43,135 180,135 180,121 210,121" fill="none" stroke="${wCol(B)}" stroke-width="2.6"/>` +
+            drawGateSvg(ic, 210, 110, p.g1[0], p.g1[1], p.g1[2], Y, "G1") +
+            `<line x1="258" y1="110" x2="430" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(448, 110);
+        } else if (gid === "not") {
+          inner = drawInA(110) +
+            `<polyline points="43,110 175,110 175,99 210,99" fill="none" stroke="${wCol(A)}" stroke-width="2.6"/>` +
+            `<polyline points="175,110 175,121 210,121" fill="none" stroke="${wCol(A)}" stroke-width="2.6"/>` +
+            drawGateSvg(ic, 210, 110, p.g1[0], p.g1[1], p.g1[2], Y, "G1") +
+            `<line x1="258" y1="110" x2="430" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(448, 110);
+        } else if ((ic === "7400" && gid === "and") || (ic === "7402" && gid === "or")) {
+          inner = drawInA(85) + drawInB(135) +
+            `<polyline points="43,85 120,85 120,99 145,99" fill="none" stroke="${wCol(A)}" stroke-width="2.6"/>` +
+            `<polyline points="43,135 120,135 120,121 145,121" fill="none" stroke="${wCol(B)}" stroke-width="2.6"/>` +
+            drawGateSvg(ic, 145, 110, p.g1[0], p.g1[1], p.g1[2], n.n1, "G1") +
+            `<polyline points="193,110 250,110 250,99 280,99" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.6"/>` +
+            `<polyline points="250,110 250,121 280,121" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.6"/>` +
+            drawGateSvg(ic, 280, 110, p.g2[0], p.g2[1], p.g2[2], Y, "G2") +
+            `<line x1="328" y1="110" x2="430" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(448, 110);
+        } else if ((ic === "7400" && gid === "or") || (ic === "7402" && gid === "and")) {
+          inner = drawInA(65) + drawInB(155) +
+            `<polyline points="43,65 100,65 100,54 130,54" fill="none" stroke="${wCol(A)}" stroke-width="2.5"/>` +
+            `<polyline points="100,65 100,76 130,76" fill="none" stroke="${wCol(A)}" stroke-width="2.5"/>` +
+            `<polyline points="43,155 100,155 100,144 130,144" fill="none" stroke="${wCol(B)}" stroke-width="2.5"/>` +
+            `<polyline points="100,155 100,166 130,166" fill="none" stroke="${wCol(B)}" stroke-width="2.5"/>` +
+            drawGateSvg(ic, 130, 65, p.g1[0], p.g1[1], p.g1[2], n.n1, "G1") +
+            drawGateSvg(ic, 130, 155, p.g2[0], p.g2[1], p.g2[2], n.n2, "G2") +
+            `<polyline points="178,65 245,65 245,99 280,99" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.5"/>` +
+            `<polyline points="178,155 245,155 245,121 280,121" fill="none" stroke="${wCol(n.n2)}" stroke-width="2.5"/>` +
+            drawGateSvg(ic, 280, 110, p.g3[0], p.g3[1], p.g3[2], Y, "G3") +
+            `<line x1="328" y1="110" x2="430" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(448, 110);
+        } else if ((ic === "7400" && gid === "nor") || (ic === "7402" && gid === "nand")) {
+          inner = drawInA(60) + drawInB(160) +
+            `<polyline points="43,60 72,60 72,49 94,49" fill="none" stroke="${wCol(A)}" stroke-width="2.3"/>` +
+            `<polyline points="72,60 72,71 94,71" fill="none" stroke="${wCol(A)}" stroke-width="2.3"/>` +
+            `<polyline points="43,160 72,160 72,149 94,149" fill="none" stroke="${wCol(B)}" stroke-width="2.3"/>` +
+            `<polyline points="72,160 72,171 94,171" fill="none" stroke="${wCol(B)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 94, 60, p.g1[0], p.g1[1], p.g1[2], n.n1, "G1") +
+            drawGateSvg(ic, 94, 160, p.g2[0], p.g2[1], p.g2[2], n.n2, "G2") +
+            `<polyline points="142,60 185,60 185,99 212,99" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.3"/>` +
+            `<polyline points="142,160 185,160 185,121 212,121" fill="none" stroke="${wCol(n.n2)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 212, 110, p.g3[0], p.g3[1], p.g3[2], n.n3, "G3") +
+            `<polyline points="260,110 302,110 302,99 326,99" fill="none" stroke="${wCol(n.n3)}" stroke-width="2.3"/>` +
+            `<polyline points="302,110 302,121 326,121" fill="none" stroke="${wCol(n.n3)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 326, 110, p.g4[0], p.g4[1], p.g4[2], Y, "G4") +
+            `<line x1="374" y1="110" x2="432" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(450, 110);
+        } else if (ic === "7400" && gid === "xor") {
+          inner = drawInA(55) + drawInB(165) +
+            `<polyline points="43,55 182,55 182,49 205,49" fill="none" stroke="${wCol(A)}" stroke-width="2.3"/>` +
+            `<polyline points="68,55 68,99 95,99" fill="none" stroke="${wCol(A)}" stroke-width="2.3"/>` +
+            `<polyline points="43,165 182,165 182,171 205,171" fill="none" stroke="${wCol(B)}" stroke-width="2.3"/>` +
+            `<polyline points="68,165 68,121 95,121" fill="none" stroke="${wCol(B)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 95, 110, p.g1[0], p.g1[1], p.g1[2], n.n1, "G1") +
+            `<polyline points="143,110 175,110 175,71 205,71" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.3"/>` +
+            `<polyline points="175,110 175,149 205,149" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 205, 60, p.g2[0], p.g2[1], p.g2[2], n.n2, "G2") +
+            drawGateSvg(ic, 205, 160, p.g3[0], p.g3[1], p.g3[2], n.n3, "G3") +
+            `<polyline points="253,60 296,60 296,99 322,99" fill="none" stroke="${wCol(n.n2)}" stroke-width="2.3"/>` +
+            `<polyline points="253,160 296,160 296,121 322,121" fill="none" stroke="${wCol(n.n3)}" stroke-width="2.3"/>` +
+            drawGateSvg(ic, 322, 110, p.g4[0], p.g4[1], p.g4[2], Y, "G4") +
+            `<line x1="370" y1="110" x2="432" y2="110" stroke="${wCol(Y)}" stroke-width="2.8"/>` +
+            drawLed(450, 110);
+        } else {
+          // 7402 XOR (5 NOR gates -> 2nd IC note)
+          inner = drawInA(55) + drawInB(165) +
+            `<polyline points="43,55 156,55 156,49 175,49" fill="none" stroke="${wCol(A)}" stroke-width="2.1"/>` +
+            `<polyline points="62,55 62,99 82,99" fill="none" stroke="${wCol(A)}" stroke-width="2.1"/>` +
+            `<polyline points="43,165 156,165 156,171 175,171" fill="none" stroke="${wCol(B)}" stroke-width="2.1"/>` +
+            `<polyline points="62,165 62,121 82,121" fill="none" stroke="${wCol(B)}" stroke-width="2.1"/>` +
+            drawGateSvg(ic, 82, 110, p.g1[0], p.g1[1], p.g1[2], n.n1, "G1") +
+            `<polyline points="130,110 152,110 152,71 175,71" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.1"/>` +
+            `<polyline points="152,110 152,149 175,149" fill="none" stroke="${wCol(n.n1)}" stroke-width="2.1"/>` +
+            drawGateSvg(ic, 175, 60, p.g2[0], p.g2[1], p.g2[2], n.n2, "G2") +
+            drawGateSvg(ic, 175, 160, p.g3[0], p.g3[1], p.g3[2], n.n3, "G3") +
+            `<polyline points="223,60 250,60 250,99 268,99" fill="none" stroke="${wCol(n.n2)}" stroke-width="2.1"/>` +
+            `<polyline points="223,160 250,160 250,121 268,121" fill="none" stroke="${wCol(n.n3)}" stroke-width="2.1"/>` +
+            drawGateSvg(ic, 268, 110, p.g4[0], p.g4[1], p.g4[2], n.n4, "G4") +
+            `<polyline points="316,110 342,110 342,99 360,99" fill="none" stroke="${wCol(n.n4)}" stroke-width="2.1"/>` +
+            `<polyline points="342,110 342,121 360,121" fill="none" stroke="${wCol(n.n4)}" stroke-width="2.1"/>` +
+            drawGateSvg(ic, 360, 110, p.g5[0], p.g5[1], p.g5[2], Y, "G5*") +
+            `<line x1="408" y1="110" x2="438" y2="110" stroke="${wCol(Y)}" stroke-width="2.6"/>` +
+            drawLed(454, 110) +
+            `<text x="245" y="210" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="9">*G5 requires 1 gate from a 2nd IC 7402</text>`;
+        }
+
+        document.getElementById("liveSvgBox").innerHTML = `<svg viewBox="0 0 490 220" width="100%" height="218">${inner}</svg>`;
+      }
+
+      function updateAll() {
+        const meta = getGateMeta(state.ic, state.gateId);
+        const ev = evalCircuit(state.ic, state.gateId, state.A, state.B, state.Vcc);
+
+        document.getElementById("brownoutBanner").classList.toggle("show", ev.brownout);
+        document.getElementById("lblVcc").textContent = state.Vcc.toFixed(2) + " V";
+        document.getElementById("rngVcc").value = state.Vcc;
+        document.getElementById("lblGateCount").textContent = `${meta.gates} Gate${meta.gates > 1 ? 's' : ''}`;
+
+        // Update Tactile Switches
+        const swA = document.getElementById("swA"), swB = document.getElementById("swB");
+        swA.classList.toggle("high", state.A === 1);
+        document.getElementById("swABit").textContent = state.A;
+        document.getElementById("swAVolt").textContent = `${ev.vA.toFixed(2)} V (${state.A ? 'HIGH' : 'LOW'})`;
+
+        swB.classList.toggle("high", state.B === 1);
+        swB.classList.toggle("disabled", meta.unary);
+        document.getElementById("swBBit").textContent = meta.unary ? "—" : state.B;
+        document.getElementById("swBVolt").textContent = meta.unary ? "Unused (NOT)" : `${ev.vB.toFixed(2)} V (${state.B ? 'HIGH' : 'LOW'})`;
+
+        // 6 Live DMM / Logic Cards
+        document.getElementById("mA").textContent     = `${ev.vA.toFixed(2)}V (${state.A})`;
+        document.getElementById("mB").textContent     = meta.unary ? "—" : `${ev.vB.toFixed(2)}V (${state.B})`;
+        document.getElementById("mY").textContent     = `${ev.vY.toFixed(2)}V (${ev.Y})`;
+        document.getElementById("mGates").textContent = `${meta.gates} (${meta.gates > 4 ? '2 ICs' : '1 IC'})`;
+        document.getElementById("mExpr").textContent  = meta.expr;
+        document.getElementById("mTpd").textContent   = `${meta.levels * TPD_GATE} ns`;
+        document.getElementById("timingBadge").textContent = `t_pd = ${meta.levels * TPD_GATE} ns`;
+
+        renderLiveSVG(ev);
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".ic-btn").forEach(b => b.addEventListener("click", () => {
+        state.ic = b.dataset.ic;
+        document.querySelectorAll(".ic-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.obs = [];
+        renderObs();
+        renderGatePills();
+        updateAll();
+      }));
+
+      document.getElementById("swA").addEventListener("click", () => { state.A = state.A ? 0 : 1; updateAll(); });
+      document.getElementById("swB").addEventListener("click", () => { state.B = state.B ? 0 : 1; updateAll(); });
+      document.getElementById("rngVcc").addEventListener("input", e => { state.Vcc = parseFloat(e.target.value); updateAll(); });
+      document.getElementById("btnReset5V").addEventListener("click", () => { state.Vcc = 5.0; updateAll(); showToast("Reset V_CC to 5.00 V."); });
+
+      document.getElementById("pre7400Xor").addEventListener("click", () => {
+        state.ic = "7400"; state.gateId = "xor"; state.A = 1; state.B = 0; state.Vcc = 5.0;
+        syncICUI(); showToast("Loaded 7400 → XOR (4 NAND Gates).");
+      });
+      document.getElementById("pre7402And").addEventListener("click", () => {
+        state.ic = "7402"; state.gateId = "and"; state.A = 1; state.B = 1; state.Vcc = 5.0;
+        syncICUI(); showToast("Loaded 7402 → AND (3 NOR Gates).");
+      });
+      document.getElementById("pre7400Or").addEventListener("click", () => {
+        state.ic = "7400"; state.gateId = "or"; state.A = 0; state.B = 1; state.Vcc = 5.0;
+        syncICUI(); showToast("Loaded 7400 → OR (De Morgan, 3 NAND Gates).");
+      });
+
+      function syncICUI() {
+        document.querySelectorAll(".ic-btn").forEach(x => x.classList.toggle("active", x.dataset.ic === state.ic));
+        renderGatePills();
+        updateAll();
+      }
+
+      // Observation Truth Table & CSV Export
+      function renderObs() {
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="8" style="text-align:center; color:var(--text-light);">Click "+ Record State" or "Auto-Verify All States".</td></tr>'
+          : state.obs.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td><td class="mono">${r.vA.toFixed(2)}</td><td class="mono">${r.A}</td>
+              <td class="mono">${r.unary ? '—' : r.vB.toFixed(2)}</td><td class="mono">${r.unary ? '—' : r.B}</td>
+              <td class="mono">${r.vY.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.Y}</td>
+              <td><span class="badge ${r.ok ? 'badge-ok' : 'badge-danger'}">${r.ok ? '✓ PASS' : '✗ FAIL'}</span></td>
+            </tr>
+          `).join("");
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        const meta = getGateMeta(state.ic, state.gateId);
+        const ev = evalCircuit(state.ic, state.gateId, state.A, state.B, state.Vcc);
+        state.obs.push({ A: state.A, B: state.B, Y: ev.Y, vA: ev.vA, vB: ev.vB, vY: ev.vY, unary: meta.unary, ok: !ev.brownout });
+        renderObs(); showToast("Recorded current logic state.");
+      });
+
+      document.getElementById("btnVerifyAll").addEventListener("click", () => {
+        const meta = getGateMeta(state.ic, state.gateId);
+        state.obs = [];
+        const combos = meta.unary ? [[0, 0], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+        combos.forEach(([a, b]) => {
+          const ev = evalCircuit(state.ic, state.gateId, a, b, state.Vcc);
+          state.obs.push({ A: a, B: b, Y: ev.Y, vA: ev.vA, vB: ev.vB, vY: ev.vY, unary: meta.unary, ok: !ev.brownout });
+        });
+        renderObs(); showToast(`Auto-verified all ${combos.length} input states.`);
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "S.No,A (V),A (Logic),B (V),B (Logic),Y (V),Y (Logic),Match\n";
+        state.obs.forEach((r, i) => csv += `${i+1},${r.vA.toFixed(2)},${r.A},${r.unary?'-':r.vB.toFixed(2)},${r.unary?'-':r.B},${r.vY.toFixed(2)},${r.Y},${r.ok?'PASS':'FAIL'}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `BE_Exp12_${state.ic}_${state.gateId}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported CSV observation table.");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: TIMING DIAGRAM & EFFICIENCY COMPARISON CHARTS
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(250, rect.height || 380);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawTimingPlot() {
+        const canvas = document.getElementById("timingCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#cbd5e1" : "#334155", gridCol = isDark ? "#1e293b" : "#e2e8f0";
+        const padL = 62, padR = 18, padT = 28, padB = 28;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const slotW = pw / 4;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Highlight active Workbench input slot (00=0, 01=1, 10=2, 11=3)
+        const activeSlot = state.A * 2 + state.B;
+        ctx.fillStyle = isDark ? "rgba(99, 102, 241, 0.14)" : "rgba(79, 70, 229, 0.10)";
+        ctx.fillRect(padL + activeSlot * slotW, padT, slotW, ph);
+
+        // Vertical slot dividers
+        const labels = ["00", "01", "10", "11"];
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "bold 11px monospace"; ctx.fillStyle = textCol;
+        for (let i = 0; i <= 4; i++) {
+          const x = padL + i * slotW;
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+          if (i < 4) { ctx.textAlign = "center"; ctx.fillText(`AB = ${labels[i]}`, x + slotW / 2, 18); }
+        }
+
+        const combos = [[0,0],[0,1],[1,0],[1,1]];
+        const meta = getGateMeta(state.ic, state.gateId);
+        const skewPx = Math.min(18, meta.levels * 4.5);
+
+        const traces = [
+          { name: "Input A", col: "#38bdf8", vals: combos.map(c => c[0]), delay: 0 },
+          { name: "Input B", col: "#818cf8", vals: combos.map(c => c[1]), delay: 0 },
+          { name: "Node N1", col: "#f59e0b", vals: combos.map(c => evalCircuit(state.ic, state.gateId, c[0], c[1], state.Vcc).nodes.n1 || 0), delay: 4.5 },
+          { name: "Output Y",col: "#10b981", vals: combos.map(c => evalCircuit(state.ic, state.gateId, c[0], c[1], state.Vcc).Y), delay: skewPx }
+        ];
+
+        const laneH = ph / 4;
+        traces.forEach((tr, idx) => {
+          const yLow = padT + (idx + 1) * laneH - 14;
+          const yHigh = padT + idx * laneH + 16;
+
+          ctx.fillStyle = tr.col; ctx.font = "bold 10.5px monospace"; ctx.textAlign = "right";
+          ctx.fillText(tr.name, padL - 8, (yLow + yHigh) / 2 + 4);
+
+          ctx.strokeStyle = tr.col; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let s = 0; s < 4; s++) {
+            const x0 = padL + s * slotW + (s === 0 ? 0 : tr.delay);
+            const x1 = padL + (s + 1) * slotW + (s === 3 ? 0 : tr.delay);
+            const y = tr.vals[s] ? yHigh : yLow;
+            if (s === 0) ctx.moveTo(x0, y);
+            else { ctx.lineTo(x0, y); }
+            ctx.lineTo(Math.min(w - padR, x1), y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      function drawEffPlot() {
+        const canvas = document.getElementById("effCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#f8fafc" : "#0f172a", mutedCol = isDark ? "#94a3b8" : "#64748b";
+        const trackCol = isDark ? "#1e293b" : "#f1f5f9";
+        ctx.clearRect(0, 0, w, h);
+
+        const rows = [
+          { name: "NOT",      g00: 1, l00: 1, g02: 1, l02: 1 },
+          { name: "AND",      g00: 2, l00: 2, g02: 3, l02: 2 },
+          { name: "OR",       g00: 3, l00: 2, g02: 2, l02: 2 },
+          { name: "NOR/NAND", g00: 4, l00: 3, g02: 4, l02: 3 },
+          { name: "XOR",      g00: 4, l00: 3, g02: 5, l02: 4 }
+        ];
+
+        ctx.font = "bold 11px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = "#6366f1"; ctx.fillText("■ IC 7400 (NAND)", 18, 22);
+        ctx.fillStyle = "#10b981"; ctx.fillText("■ IC 7402 (NOR)", 165, 22);
+
+        const padX = 18, topY = 40, rowH = (h - topY - 12) / rows.length;
+        const barX = 95, barW = Math.max(90, w - barX - 95);
+
+        rows.forEach((r, idx) => {
+          const y0 = topY + idx * rowH;
+          ctx.fillStyle = textCol; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(r.name, padX, y0 + 26);
+
+          // 7400 bar
+          ctx.fillStyle = trackCol; ctx.fillRect(barX, y0 + 6, barW, 15);
+          ctx.fillStyle = "#6366f1"; ctx.fillRect(barX, y0 + 6, (r.g00 / 5) * barW, 15);
+          ctx.fillStyle = mutedCol; ctx.font = "10px monospace";
+          ctx.fillText(`${r.g00}G (${r.l00}L)`, barX + barW + 8, y0 + 17);
+
+          // 7402 bar
+          ctx.fillStyle = trackCol; ctx.fillRect(barX, y0 + 26, barW, 15);
+          ctx.fillStyle = "#10b981"; ctx.fillRect(barX, y0 + 26, (r.g02 / 5) * barW, 15);
+          ctx.fillStyle = "#10b981"; ctx.font = "10px monospace";
+          ctx.fillText(`${r.g02}G (${r.l02}L)`, barX + barW + 8, y0 + 37);
+        });
+      }
+
+      function drawTab3Plots() { drawTimingPlot(); drawEffPlot(); }
+      window.addEventListener("resize", () => { if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots(); });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const meta = getGateMeta(state.ic, state.gateId);
+        const ev = evalCircuit(state.ic, state.gateId, state.A, state.B, state.Vcc);
+        const nmH = Math.max(0, ev.vY - 2.0); // V_OH - V_IH when High
+        const derivMap = {
+          "7400_direct": "Y = (A · B)'  (Direct 2-Input NAND Gate)",
+          "7400_not":    "Y = (A · A)' = A'  (Idempotent Law)",
+          "7400_and":    "Y = ((A · B)')' = A · B  (Double Involution)",
+          "7400_or":     "Y = (A' · B')' = A'' + B'' = A + B  (De Morgan's Law)",
+          "7400_xor":    "N1=(A·B)', N2=(A·N1)', N3=(B·N1)', Y=(N2·N3)' = A·B' + A'·B = A ⊕ B",
+          "7400_nor":    "Y = (((A'·B')')')' = (A + B)'  (OR followed by NAND Inverter)",
+          "7402_direct": "Y = (A + B)'  (Direct 2-Input NOR Gate)",
+          "7402_not":    "Y = (A + A)' = A'  (Idempotent Law)",
+          "7402_or":     "Y = ((A + B)')' = A + B  (Double Involution)",
+          "7402_and":    "Y = (A' + B')' = A'' · B'' = A · B  (De Morgan's Law)",
+          "7402_nand":   "Y = (((A'+B')')')' = (A · B)'  (AND followed by NOR Inverter)",
+          "7402_xor":    "N1=(A+B)', N2=(A+N1)', N3=(B+N1)', N4=(N2+N3)'=(A⊕B)', Y=(N4+N4)' = A ⊕ B"
+        };
+
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 12: ${meta.label} using IC ${state.ic} — Notebook</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Target Boolean Equation &amp; De Morgan's Derivation:</div>
+            <div class="nb-eq">${derivMap[state.ic + "_" + state.gateId] || meta.expr}</div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Live Intermediate Node Evaluation (A = ${state.A}, B = ${meta.unary ? '—' : state.B}, V<sub>CC</sub> = ${state.Vcc.toFixed(1)} V):</div>
+            <div class="nb-eq">
+              Nodes: ${Object.entries(ev.nodes).map(([k, v]) => `${k.toUpperCase()}=${v}`).join(", ")}  ⇒  
+              Output Y = <span class="nb-box">${ev.Y} (${ev.vY.toFixed(2)} V)</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. IC ${state.ic} Pin-to-Pin Trainer Kit Wiring:</div>
+            <div class="nb-eq">
+              Power: Pin 14 → +5V (V_CC), Pin 7 → GND<br/>
+              Gate Count: <strong>${meta.gates} gate(s)</strong> (${meta.gates > 4 ? 'Uses 2× IC 7402' : 'Fits in 1 IC'}) |
+              ${state.ic === '7400' ? 'G1(1,2→3), G2(4,5→6), G3(9,10→8), G4(12,13→11)' : 'G1(2,3→1), G2(5,6→4), G3(8,9→10), G4(11,12→13)'}
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. TTL Voltage Margin &amp; Propagation Delay Check:</div>
+            <div class="nb-eq">
+              V_OH(typ) = ${(Math.max(0, state.Vcc - 1.4)).toFixed(2)} V vs V_IH(min) = 2.00 V  ⇒  High Noise Margin = <strong>${Math.max(0, state.Vcc - 3.4).toFixed(2)} V</strong><br/>
+              Total Propagation Delay: t_pd = ${meta.levels} level(s) × 10 ns = <span class="nb-box">${meta.levels * TPD_GATE} ns</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT DIAGNOSTIC QUIZ (Score: X / 6)
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. IC 7402 Wired Using 7400 Pinout",
+          symptom: "IC 7402 (NOR) is inserted, but inputs A and B are wired to Pins 1 & 2 (like a 7400) and LED is on Pin 3. Pin 1 reads an invalid ~1.42 V contention voltage and output is erratic.",
+          vcc: "5.00 V", gnd: "0.00 V", out: "1.42 V (Contention)",
+          tt: [["0","0","1","?","1.42V"],["0","1","0","?","1.38V"],["1","0","0","?","1.45V"],["1","1","0","?","1.40V"]],
+          options: ["IC 7402 wired using IC 7400 pinout (Pin 1 is Output on 7402, causing contention)", "Pin 14 (V_CC) not connected", "Input B left floating", "Second NAND inverter omitted"],
+          ans: 0,
+          explain: "Correct! On IC 7402, Pin 1 is an Output, not an Input. Driving Pin 1 with a switch fights the internal totem-pole stage (~1.4 V)."
+        },
+        {
+          title: "2. Pin 7 (GND) Disconnected",
+          symptom: "IC 7400 wired as AND gate. Regardless of switches A and B, the output LED stays permanently ON and the DVM measures ~4.70 V at Pin 7 and Output Y.",
+          vcc: "5.00 V", gnd: "4.70 V (Floating)", out: "4.70 V (Stuck 1)",
+          tt: [["0","0","0","1","4.70V"],["0","1","0","1","4.70V"],["1","0","0","1","4.70V"],["1","1","1","1","4.70V"]],
+          options: ["Pin 14 (V_CC) not connected", "Pin 7 (GND) disconnected from ground rail", "First gate output shorted to GND", "Input B left floating"],
+          ans: 1,
+          explain: "Correct! Without a ground return on Pin 7, the entire IC substrate and all outputs float up near V_CC (~4.7 V)."
+        },
+        {
+          title: "3. Pin 14 (V_CC) Not Connected",
+          symptom: "IC 7400 wired as OR gate. All logic switches toggle normally, but the output LED never lights up and Output Y reads 0.00 V for every state.",
+          vcc: "0.00 V (Open)", gnd: "0.00 V", out: "0.00 V (Dead)",
+          tt: [["0","0","0","0","0.00V"],["0","1","1","0","0.00V"],["1","0","1","0","0.00V"],["1","1","1","0","0.00V"]],
+          options: ["Pin 7 (GND) disconnected", "Second NAND inverter omitted", "Pin 14 (V_CC) not connected to +5 V supply", "IC 7402 wired using 7400 pinout"],
+          ans: 2,
+          explain: "Correct! Pin 14 reads 0.00 V — the IC has no +5 V supply power, so all outputs remain dead at 0.00 V."
+        },
+        {
+          title: "4. Second NAND Inverter Omitted in NAND-to-AND",
+          symptom: "Student intended to build an AND gate using IC 7400. The observed truth table is (1, 1, 1, 0) instead of (0, 0, 0, 1).",
+          vcc: "5.00 V", gnd: "0.00 V", out: "Inverted (NAND)",
+          tt: [["0","0","0","1","3.60V"],["0","1","0","1","3.60V"],["1","0","0","1","3.60V"],["1","1","1","0","0.20V"]],
+          options: ["Second NAND inverter stage omitted (output taken directly from Gate 1)", "Input B left floating", "Pin 7 (GND) disconnected", "First gate output shorted to GND"],
+          ans: 0,
+          explain: "Correct! Taking the output from Pin 3 of Gate 1 gives raw NAND (1,1,1,0) instead of passing through the 2nd NAND inverter to get AND."
+        },
+        {
+          title: "5. Input B Left Floating (Unconnected) on TTL 7400 AND",
+          symptom: "IC 7400 wired as AND gate. Toggling switch B has no effect; Output Y simply follows Input A (0, 0, 1, 1).",
+          vcc: "5.00 V", gnd: "0.00 V", out: "Y follows A",
+          tt: [["0","0","0","0","0.20V"],["0","1","0","0","0.20V"],["1","0","0","1","3.60V"],["1","1","1","1","3.60V"]],
+          options: ["Pin 14 (V_CC) not connected", "Input B left floating (TTL floating input acts as Logic 1, so A·1 = A)", "IC 7402 wired using 7400 pinout", "Second NAND inverter omitted"],
+          ans: 1,
+          explain: "Correct! On 74xx TTL, an unconnected input floats HIGH (Logic 1). Thus an AND gate with B floating computes A · 1 = A."
+        },
+        {
+          title: "6. First Gate Output (N1) Shorted to GND in 7400 XOR",
+          symptom: "IC 7400 wired as 4-gate XOR. Pin 3 (N1) is accidentally shorted to GND (0 V). Consequently, N2=1, N3=1, and final output Y = (1·1)' = 0 for all inputs.",
+          vcc: "5.00 V", gnd: "0.00 V", out: "0.20 V (Stuck 0)",
+          tt: [["0","0","0","0","0.20V"],["0","1","1","0","0.20V"],["1","0","1","0","0.20V"],["1","1","0","0","0.20V"]],
+          options: ["Pin 7 (GND) disconnected", "Input B left floating", "First gate output (N1) shorted to GND (forces N2=1, N3=1 ⇒ Y=0)", "Second NAND inverter omitted"],
+          ans: 2,
+          explain: "Correct! With N1 stuck at 0, Gate 2 outputs (A·0)'=1, Gate 3 outputs (B·0)'=1, and Gate 4 outputs (1·1)'=0 for every input combination."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("fVcc").textContent = q.vcc;
+        document.getElementById("fGnd").textContent = q.gnd;
+        document.getElementById("fOut").textContent = q.out;
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+
+        document.getElementById("faultTruthBody").innerHTML = q.tt.map(r => `
+          <tr>
+            <td class="mono">${r[0]}</td><td class="mono">${r[1]}</td>
+            <td class="mono" style="color:var(--emerald); font-weight:700;">${r[2]}</td>
+            <td class="mono" style="color:${r[2]===r[3]?'var(--emerald)':'var(--red)'}; font-weight:700;">${r[3]}</td>
+            <td class="mono">${r[4]}</td>
+          </tr>
+        `).join("");
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Compare the Expected vs. Observed truth table and DVM probes above."; }
+      }
+
+      document.getElementById("btnPrevFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx - 1 + QUIZ.length) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      renderGatePills();
+      updateAll();
+      renderObs();
+      renderNotebook();
+      renderFaultScenario();
+    });
+  </script>
+</body>
+</html>

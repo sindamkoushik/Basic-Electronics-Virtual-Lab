@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE Lab Exp 14: Verification of Flip-Flops | NIT Warangal</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Comic Sans MS", "Bradley Hand", "Segoe Print", cursive, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-workbench { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid-2, .grid-workbench { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .mode-bar { grid-template-columns: repeat(2, 1fr); } }
+    .mode-pill {
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover { border-color: var(--indigo); }
+    .mode-pill.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+    .alert-box strong { color: var(--amber); }
+
+    .status-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 16px; border-radius: var(--radius-md);
+      margin-bottom: 16px; border: 1.5px solid var(--emerald); background: var(--emerald-soft);
+    }
+    .status-banner.hold { border-color: var(--indigo); background: var(--indigo-soft); }
+    .status-banner.async { border-color: var(--amber); background: var(--amber-soft); }
+    .status-banner.danger { border-color: var(--red); background: var(--red-soft); }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-frame.dark-board {
+      background: #0b1220;
+      border-color: #334155;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, TACTILE SWITCHES & DMM CARDS
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+
+    .switch-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .logic-switch {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 10px 8px; border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong); background: var(--bg-card);
+      color: var(--text-main); cursor: pointer; transition: all 0.16s ease;
+      user-select: none;
+    }
+    .logic-switch.high {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+    }
+    .logic-switch.active-low-on {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.22);
+    }
+    .sw-bit { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .logic-switch.high .sw-bit { color: var(--emerald); }
+    .logic-switch.active-low-on .sw-bit { color: var(--amber); }
+    .sw-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-light); }
+
+    .clk-pulse-btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--indigo), #2563eb);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .clk-pulse-btn:hover { filter: brightness(1.08); }
+    .clk-pulse-btn:active { transform: scale(0.98); }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    @keyframes forbidPulse {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.35; }
+    }
+    .pulse-red { animation: forbidPulse 0.9s infinite ease-in-out; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 0.96rem; padding-left: 12px; font-family: var(--font-mono); }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .led-dot {
+      display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+      background: #334155; border: 1.5px solid #64748b; vertical-align: middle; margin-right: 6px;
+    }
+    .led-dot.on { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 8px #10b981; }
+    .led-dot.err { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 8px #ef4444; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab Exp 14: Verification of Flip-Flops (SR, D, T &amp; JK)</h1>
+          <p>Dept. of ECE, NIT Warangal • TTL ICs 7400, 7474 &amp; 7476</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          7400 (SR) | 7474 (D ↑) | 7476 (JK / T ↓)
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">☀️ Light Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual &amp; Viva</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Timing &amp; State Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL & VIVA
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Sequential 1-Bit Memory &amp; Edge-Triggered Flip-Flops</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          To construct and verify the truth tables and characteristic behaviors of: (i) <strong>S-R Latch</strong> using NAND Gates (<strong>IC 7400</strong>),
+          (ii) <strong>D Flip-Flop</strong> (<strong>IC 7474</strong>, positive-edge triggered), (iii) <strong>T Flip-Flop</strong>, and
+          (iv) <strong>J-K Flip-Flop</strong> (<strong>IC 7476</strong>, negative-edge triggered), including asynchronous Preset ($\overline{PRE}$) and Clear ($\overline{CLR}$) overrides.
+        </p>
+      </div>
+
+      <div class="alert-box">
+        <strong>⚠ Critical IC 7476 Power Pinout Warning:</strong>
+        Unlike standard 14-pin TTL ICs (7400, 7474) which have $V_{CC}$ on Pin 14 and GND on Pin 7, the 16-pin <strong>IC 7476 (Dual JK Flip-Flop)</strong> has
+        <strong>$V_{CC}$ (+5 V) on Pin 5</strong> and <strong>GND on Pin 13</strong>! Always verify Pin 5 and Pin 13 before powering ON.
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Apparatus &amp; TTL IC Specifications</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>S.No.</th><th>IC / Equipment</th><th>Package &amp; Power Pins</th><th>Triggering &amp; Key Spec</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="mono">IC 7400 (Quad NAND)</td><td class="mono">14-Pin DIP (Pin 14=V_CC, Pin 7=GND)</td><td>Level-Sensitive Active-Low SR Latch (t_pd ≈ 15 ns)</td></tr>
+              <tr><td>2</td><td class="mono">IC 7474 (Dual D FF)</td><td class="mono">14-Pin DIP (Pin 14=V_CC, Pin 7=GND)</td><td>Positive-Edge Triggered (↑), Async S̅D̅/R̅D̅ (t_pd ≈ 25 ns)</td></tr>
+              <tr><td>3</td><td class="mono">IC 7476 (Dual JK FF)</td><td class="mono" style="color:var(--red); font-weight:700;">16-Pin DIP (Pin 5=V_CC, Pin 13=GND!)</td><td>Negative-Edge / Master-Slave (↓), Async P̅R̅E̅/C̅L̅R̅ (t_pd ≈ 20 ns)</td></tr>
+              <tr><td>4</td><td>Digital IC Trainer Kit</td><td class="mono">+5 V Fixed Supply (V_OH≈3.6V, V_OL≈0.2V)</td><td>Manual Clock Pulser, Toggle Switches, LEDs &amp; Patch Cords</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3 CRISP SIDE-BY-SIDE EMBEDDED SVGs -->
+      <div class="grid-3">
+        <!-- SVG 1: IC 7400 + Cross-Coupled NAND SR Latch -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. IC 7400 NAND SR Latch</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 300 205" width="100%" height="196" aria-label="IC 7400 Cross Coupled NAND SR Latch">
+              <!-- Top NAND (G1: pins 1,2 -> 3) -->
+              <text x="16" y="48" fill="#dc2626" font-family="monospace" font-size="10.5" font-weight="bold">S̅</text>
+              <line x1="32" y1="44" x2="90" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <text x="82" y="38" text-anchor="end" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">1</text>
+              <text x="82" y="70" text-anchor="end" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">2</text>
+              <path d="M 90 34 L 116 34 A 18 18 0 0 1 116 70 L 90 70 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <circle cx="138" cy="52" r="4" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="148" y="46" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">3</text>
+              <line x1="142" y1="52" x2="262" y2="52" stroke="#059669" stroke-width="2"/>
+              <text x="276" y="56" text-anchor="middle" fill="#059669" font-family="monospace" font-size="11.5" font-weight="bold">Q</text>
+
+              <!-- Bottom NAND (G2: pins 4,5 -> 6) -->
+              <text x="16" y="158" fill="#dc2626" font-family="monospace" font-size="10.5" font-weight="bold">R̅</text>
+              <line x1="32" y1="154" x2="90" y2="154" stroke="#0f172a" stroke-width="2"/>
+              <text x="82" y="134" text-anchor="end" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">4</text>
+              <text x="82" y="166" text-anchor="end" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">5</text>
+              <path d="M 90 128 L 116 128 A 18 18 0 0 1 116 164 L 90 164 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <circle cx="138" cy="146" r="4" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="148" y="140" fill="#4f46e5" font-family="monospace" font-size="9" font-weight="bold">6</text>
+              <line x1="142" y1="146" x2="262" y2="146" stroke="#d97706" stroke-width="2"/>
+              <text x="276" y="150" text-anchor="middle" fill="#d97706" font-family="monospace" font-size="11.5" font-weight="bold">Q̅</text>
+
+              <!-- Cross-Coupled Feedback Lines -->
+              <circle cx="195" cy="52" r="3" fill="#059669"/>
+              <polyline points="195,52 195,86 64,114 64,138 90,138" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <circle cx="195" cy="146" r="3" fill="#d97706"/>
+              <polyline points="195,146 195,114 64,86 64,60 90,60" fill="none" stroke="#d97706" stroke-width="1.8"/>
+
+              <text x="150" y="192" text-anchor="middle" fill="#475569" font-family="monospace" font-size="9" font-weight="bold">IC 7400: Pin 14 = +5V, Pin 7 = GND</text>
+            </svg>
+            <div class="svg-caption">Active-Low Cross-Coupled NAND SR Latch (IC 7400).</div>
+          </div>
+        </div>
+
+        <!-- SVG 2: IC 7474 (14-Pin DIP Dual D Flip-Flop) -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. IC 7474 (14-Pin Dual D-FF)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 280 205" width="100%" height="196" aria-label="IC 7474 14-Pin DIP">
+              <rect x="88" y="16" width="104" height="174" rx="6" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+              <path d="M 126 16 A 14 14 0 0 0 154 16" fill="#fff" stroke="#3730a3" stroke-width="2"/>
+              <text x="140" y="96" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="bold">SN7474</text>
+              <text x="140" y="112" text-anchor="middle" fill="#64748b" font-size="9">Dual D-FF (↑)</text>
+              <!-- Left Pins 1..7 -->
+              <g font-family="monospace" font-size="8.8" font-weight="bold">
+                <line x1="72" y1="34"  x2="88" y2="34"  stroke="#0f172a" stroke-width="2"/><text x="94" y="37" fill="#0f172a">1</text><text x="68" y="37" text-anchor="end" fill="#d97706">R̅D̅1 (CLR̅)</text>
+                <line x1="72" y1="57"  x2="88" y2="57"  stroke="#0f172a" stroke-width="2"/><text x="94" y="60" fill="#0f172a">2</text><text x="68" y="60" text-anchor="end" fill="#0f172a">D1</text>
+                <line x1="72" y1="80"  x2="88" y2="80"  stroke="#0f172a" stroke-width="2"/><text x="94" y="83" fill="#0f172a">3</text><text x="68" y="83" text-anchor="end" fill="#4f46e5">CP1 (CLK↑)</text>
+                <line x1="72" y1="103" x2="88" y2="103" stroke="#0f172a" stroke-width="2"/><text x="94" y="106" fill="#0f172a">4</text><text x="68" y="106" text-anchor="end" fill="#d97706">S̅D̅1 (PRE̅)</text>
+                <line x1="72" y1="126" x2="88" y2="126" stroke="#0f172a" stroke-width="2"/><text x="94" y="129" fill="#0f172a">5</text><text x="68" y="129" text-anchor="end" fill="#059669">Q1</text>
+                <line x1="72" y1="149" x2="88" y2="149" stroke="#0f172a" stroke-width="2"/><text x="94" y="152" fill="#0f172a">6</text><text x="68" y="152" text-anchor="end" fill="#059669">Q̅1</text>
+                <line x1="72" y1="172" x2="88" y2="172" stroke="#2563eb" stroke-width="2.4"/><text x="94" y="175" fill="#2563eb">7</text><text x="68" y="175" text-anchor="end" fill="#2563eb">GND</text>
+              </g>
+              <!-- Right Pins 14..8 -->
+              <g font-family="monospace" font-size="8.8" font-weight="bold">
+                <line x1="192" y1="34"  x2="208" y2="34"  stroke="#dc2626" stroke-width="2.4"/><text x="186" y="37" text-anchor="end" fill="#dc2626">14</text><text x="212" y="37" fill="#dc2626">V_CC (+5V)</text>
+                <line x1="192" y1="57"  x2="208" y2="57"  stroke="#0f172a" stroke-width="2"/><text x="186" y="60" text-anchor="end" fill="#0f172a">13</text><text x="212" y="60" fill="#475569">R̅D̅2</text>
+                <line x1="192" y1="80"  x2="208" y2="80"  stroke="#0f172a" stroke-width="2"/><text x="186" y="83" text-anchor="end" fill="#0f172a">12</text><text x="212" y="83" fill="#475569">D2</text>
+                <line x1="192" y1="103" x2="208" y2="103" stroke="#0f172a" stroke-width="2"/><text x="186" y="106" text-anchor="end" fill="#0f172a">11</text><text x="212" y="106" fill="#475569">CP2</text>
+                <line x1="192" y1="126" x2="208" y2="126" stroke="#0f172a" stroke-width="2"/><text x="186" y="129" text-anchor="end" fill="#0f172a">10</text><text x="212" y="129" fill="#475569">S̅D̅2</text>
+                <line x1="192" y1="149" x2="208" y2="149" stroke="#0f172a" stroke-width="2"/><text x="186" y="152" text-anchor="end" fill="#0f172a">9</text><text x="212" y="152" fill="#475569">Q2</text>
+                <line x1="192" y1="172" x2="208" y2="172" stroke="#0f172a" stroke-width="2"/><text x="186" y="175" text-anchor="end" fill="#0f172a">8</text><text x="212" y="175" fill="#475569">Q̅2</text>
+              </g>
+            </svg>
+            <div class="svg-caption">IC 7474: Standard corner power (Pin 14 V<sub>CC</sub>, Pin 7 GND).</div>
+          </div>
+        </div>
+
+        <!-- SVG 3: IC 7476 (16-Pin DIP Dual JK Flip-Flop — Pin 5 Vcc, Pin 13 GND!) -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3C. IC 7476 (16-Pin Dual JK-FF)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 280 205" width="100%" height="196" aria-label="IC 7476 16-Pin DIP">
+              <rect x="88" y="14" width="104" height="178" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <path d="M 126 14 A 14 14 0 0 0 154 14" fill="#fff" stroke="#059669" stroke-width="2"/>
+              <text x="140" y="96" text-anchor="middle" fill="#065f46" font-size="12" font-weight="bold">IC 7476</text>
+              <text x="140" y="112" text-anchor="middle" fill="#64748b" font-size="9">Dual JK-FF (↓)</text>
+              <!-- Left Pins 1..8 -->
+              <g font-family="monospace" font-size="8.4" font-weight="bold">
+                <line x1="72" y1="30"  x2="88" y2="30"  stroke="#0f172a" stroke-width="1.8"/><text x="94" y="33" fill="#0f172a">1</text><text x="68" y="33" text-anchor="end" fill="#4f46e5">1CLK (↓)</text>
+                <line x1="72" y1="51"  x2="88" y2="51"  stroke="#0f172a" stroke-width="1.8"/><text x="94" y="54" fill="#0f172a">2</text><text x="68" y="54" text-anchor="end" fill="#d97706">1PRE̅</text>
+                <line x1="72" y1="72"  x2="88" y2="72"  stroke="#0f172a" stroke-width="1.8"/><text x="94" y="75" fill="#0f172a">3</text><text x="68" y="75" text-anchor="end" fill="#d97706">1CLR̅</text>
+                <line x1="72" y1="93"  x2="88" y2="93"  stroke="#0f172a" stroke-width="1.8"/><text x="94" y="96" fill="#0f172a">4</text><text x="68" y="96" text-anchor="end" fill="#0f172a">1J</text>
+                <line x1="72" y1="114" x2="88" y2="114" stroke="#dc2626" stroke-width="2.6"/><text x="94" y="117" fill="#dc2626">5</text><text x="68" y="117" text-anchor="end" fill="#dc2626">V_CC (+5V)!</text>
+                <line x1="72" y1="135" x2="88" y2="135" stroke="#0f172a" stroke-width="1.8"/><text x="94" y="138" fill="#0f172a">6</text><text x="68" y="138" text-anchor="end" fill="#475569">2CLK</text>
+                <line x1="72" y1="156" x2="88" y2="156" stroke="#0f172a" stroke-width="1.8"/><text x="94" y="159" fill="#0f172a">7</text><text x="68" y="159" text-anchor="end" fill="#475569">2PRE̅</text>
+                <line x1="72" y1="177" x2="88" y2="177" stroke="#0f172a" stroke-width="1.8"/><text x="94" y="180" fill="#0f172a">8</text><text x="68" y="180" text-anchor="end" fill="#475569">2CLR̅</text>
+              </g>
+              <!-- Right Pins 16..9 -->
+              <g font-family="monospace" font-size="8.4" font-weight="bold">
+                <line x1="192" y1="30"  x2="208" y2="30"  stroke="#0f172a" stroke-width="1.8"/><text x="186" y="33" text-anchor="end" fill="#0f172a">16</text><text x="212" y="33" fill="#0f172a">1K</text>
+                <line x1="192" y1="51"  x2="208" y2="51"  stroke="#0f172a" stroke-width="1.8"/><text x="186" y="54" text-anchor="end" fill="#0f172a">15</text><text x="212" y="54" fill="#059669">1Q</text>
+                <line x1="192" y1="72"  x2="208" y2="72"  stroke="#0f172a" stroke-width="1.8"/><text x="186" y="75" text-anchor="end" fill="#0f172a">14</text><text x="212" y="75" fill="#059669">1Q̅</text>
+                <line x1="192" y1="93"  x2="208" y2="93"  stroke="#2563eb" stroke-width="2.6"/><text x="186" y="96" text-anchor="end" fill="#2563eb">13</text><text x="212" y="96" fill="#2563eb">GND!</text>
+                <line x1="192" y1="114" x2="208" y2="114" stroke="#0f172a" stroke-width="1.8"/><text x="186" y="117" text-anchor="end" fill="#0f172a">12</text><text x="212" y="117" fill="#475569">2K</text>
+                <line x1="192" y1="135" x2="208" y2="135" stroke="#0f172a" stroke-width="1.8"/><text x="186" y="138" text-anchor="end" fill="#0f172a">11</text><text x="212" y="138" fill="#475569">2Q</text>
+                <line x1="192" y1="156" x2="208" y2="156" stroke="#0f172a" stroke-width="1.8"/><text x="186" y="159" text-anchor="end" fill="#0f172a">10</text><text x="212" y="159" fill="#475569">2Q̅</text>
+                <line x1="192" y1="177" x2="208" y2="177" stroke="#0f172a" stroke-width="1.8"/><text x="186" y="180" text-anchor="end" fill="#0f172a">9</text><text x="212" y="180" fill="#475569">2J</text>
+              </g>
+            </svg>
+            <div class="svg-caption">IC 7476: Non-standard center power (Pin 5 V<sub>CC</sub>, Pin 13 GND)!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedure & Truth Tables -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">4. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li>Place the appropriate IC (7400, 7474, or 7476) in the Digital IC Trainer Kit socket and apply $+5\text{ V}$ ($V_{CC}$) and GND (remember: Pin 5 &amp; Pin 13 for IC 7476).</li>
+            <li>For <strong>SR Latch (7400)</strong>, wire two cross-coupled NAND gates and verify active-low $\overline{S}, \overline{R}$ states (noting $\overline{S}=\overline{R}=0$ is Forbidden).</li>
+            <li>For <strong>D (7474)</strong>, <strong>T</strong>, and <strong>JK (7476)</strong> Flip-Flops, tie $\overline{PRE}$ and $\overline{CLR}$ HIGH ($1$) for normal clocked operation.</li>
+            <li>Set data inputs, apply a clock pulse ($\uparrow$ for 7474, $\downarrow$ for 7476), and verify $Q(t)$ and $\overline{Q}(t)$ LEDs. Then test asynchronous $\overline{PRE}=0$ and $\overline{CLR}=0$ overrides.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Summary Function Table</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Flip-Flop</th><th>Clock</th><th>Characteristic Equation</th><th>Key Behavior</th></tr></thead>
+              <tbody>
+                <tr><td><strong>SR Latch (7400)</strong></td><td class="mono">Level</td><td class="mono">Q(t+1) = S + R̅·Q</td><td>Active-Low S̅, R̅; (0,0) Forbidden</td></tr>
+                <tr><td><strong>D FF (7474)</strong></td><td class="mono">Rising ↑</td><td class="mono">Q(t+1) = D</td><td>Data latch / 1-bit delay</td></tr>
+                <tr><td><strong>T FF (7476)</strong></td><td class="mono">Falling ↓</td><td class="mono">Q(t+1) = T ⊕ Q</td><td>T=0 Hold, T=1 Toggle (÷2)</td></tr>
+                <tr><td><strong>JK FF (7476)</strong></td><td class="mono">Falling ↓</td><td class="mono">Q(t+1) = J·Q̅ + K̅·Q</td><td>Universal FF; (1,1) Toggles</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">6. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <!-- Top Mode Selector -->
+      <div class="mode-bar">
+        <button type="button" class="mode-pill mode-btn" data-m="sr">SR Latch (7400 NAND)</button>
+        <button type="button" class="mode-pill mode-btn" data-m="d">D Flip-Flop (7474 ↑)</button>
+        <button type="button" class="mode-pill mode-btn" data-m="t">T Flip-Flop (7476 ↓)</button>
+        <button type="button" class="mode-pill active mode-btn" data-m="jk">JK Flip-Flop (7476 ↓)</button>
+      </div>
+
+      <!-- Live State Status Banner -->
+      <div class="status-banner hold" id="statusBanner">
+        <div>
+          <div style="font-weight:800; font-size:0.9rem;" id="statusTitle">● HOLD / READY — Press "Pulse Clock (↓)" to Clock JK Flip-Flop</div>
+          <div class="mono" style="font-size:0.76rem;" id="statusSub">IC 7476 | PRE̅=1, CLR̅=1 | J=1, K=1 | Q(t)=0, Q̅(t)=1 | V_CC=5.00V</div>
+        </div>
+        <span class="badge badge-info" id="statusBadge">READY</span>
+      </div>
+
+      <div class="grid-workbench">
+        <!-- Left Control Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Input &amp; Clock Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <!-- Data Inputs -->
+          <div class="control-group">
+            <div class="control-label"><span id="dataInputTitle">Synchronous Data Inputs (J, K)</span></div>
+            <div class="switch-grid-2" id="dataSwitchWrap"></div>
+          </div>
+
+          <!-- Asynchronous PRE_bar & CLR_bar (hidden for SR Latch) -->
+          <div class="control-group" id="grpAsync">
+            <div class="control-label"><span>Asynchronous Overrides (Active-Low)</span><span class="mono" style="font-size:0.72rem; color:var(--amber);">0 = Active</span></div>
+            <div class="switch-grid-2">
+              <button type="button" class="logic-switch high" id="swPre">
+                <span style="font-size:0.74rem; font-weight:700;">PRE̅ (SD̅)</span>
+                <span class="sw-bit" id="swPreBit">1</span>
+                <span class="sw-sub" id="swPreSub">Inactive (HIGH)</span>
+              </button>
+              <button type="button" class="logic-switch high" id="swClr">
+                <span style="font-size:0.74rem; font-weight:700;">CLR̅ (RD̅)</span>
+                <span class="sw-bit" id="swClrBit">1</span>
+                <span class="sw-sub" id="swClrSub">Inactive (HIGH)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clock Generator (hidden for SR Latch) -->
+          <div class="control-group" id="grpClock">
+            <div class="control-label"><span>Clock Generator</span><span class="mono" style="color:var(--indigo);" id="lblClkEdge">Falling Edge (↓)</span></div>
+            <button type="button" class="clk-pulse-btn" id="btnPulseClk" style="margin-bottom:9px;">⚡ Pulse Clock (↓ Step)</button>
+            <div class="control-label"><span>Auto-Clock Freq (0.5 – 4.0 Hz)</span><span class="mono" id="lblAutoFreq">1.0 Hz</span></div>
+            <div class="control-input-row" style="margin-bottom:8px;">
+              <input type="range" id="rngAutoFreq" min="0.5" max="4.0" step="0.5" value="1.0" />
+              <button type="button" class="btn btn-emerald btn-sm" id="btnAutoClk">▶ Auto-Clock</button>
+            </div>
+          </div>
+
+          <!-- TTL Supply Vcc -->
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-label"><span>TTL Supply V<sub>CC</sub> (0.0 – 5.5 V)</span><span class="mono" style="color:var(--amber);" id="lblVcc">5.00 V</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngVcc" min="0" max="5.5" step="0.1" value="5.0" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnVcc5">5.0V</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live SVG, 6 Metric Cards & Observation Table -->
+        <div>
+          <!-- 6 Live Metric Readout Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Output Q(t)</div><div class="dmm-val emerald" id="mQ">0 (0.20 V)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Complement Q̅(t)</div><div class="dmm-val amber" id="mQb">1 (3.60 V)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Previous Q(t−1)</div><div class="dmm-val" id="mQprev">0</div></div>
+            <div class="dmm-card"><div class="dmm-label">Trigger Edge</div><div class="dmm-val" id="mTrig">Falling (↓)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Current Operation</div><div class="dmm-val emerald" id="mOp">READY</div></div>
+            <div class="dmm-card"><div class="dmm-label">Prop. Delay t<sub>pd</sub></div><div class="dmm-val amber" id="mTpd">20 ns</div></div>
+          </div>
+
+          <!-- Live Glowing SVG Schematic -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Schematic: JK Flip-Flop (IC 7476, Falling Edge ↓)</div>
+              <span class="badge badge-ok" id="liveLedBadge">Q = 0 | Q̅ = 1</span>
+            </div>
+            <div class="svg-frame dark-board" id="liveSvgBox" style="min-height:225px;"></div>
+          </div>
+
+          <!-- Observation Truth Table -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Observation Truth Table</div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btnRecord">+ Record State</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="btnAutoVerify">Auto-Verify Table</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearTbl">Clear</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:215px; overflow-y:auto;">
+              <table>
+                <thead id="obsHead"></thead>
+                <tbody id="obsBody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--text-light);">Pulse Clock or click "Auto-Verify Table" to log states.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: TIMING & STATE PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Live Multi-Channel Digital Timing Diagram</div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-emerald btn-sm" id="btnRunDemo">▶ Run 8-Cycle Demo</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="btnClrHist">Clear History</button>
+            </div>
+          </div>
+          <div class="plot-wrap"><canvas id="timingCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Rolling history (up to 14 steps) of CLK (with ↑/↓ edge arrows), PRE̅/CLR̅, Data Inputs, Q(t), and Q̅(t) with subtle propagation delay offset.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Interactive FSM State Transition Diagram</div>
+            <span class="badge badge-info" id="fsmBadge">Active State: Q = 0</span>
+          </div>
+          <div class="plot-wrap"><canvas id="fsmCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Shows State Q=0 and State Q=1 with glowing active ring, exact input transition labels, and bright highlight on the most recently executed transition.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode TTL Flip-Flop Fault Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevFault">← Prev</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Visual Symptom Card -->
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">Observed Q LED</div><div class="dmm-val" id="fLedQ"><span class="led-dot"></span>OFF (0.00V)</div></div>
+          <div class="dmm-card"><div class="dmm-label">Observed Q̅ LED</div><div class="dmm-val" id="fLedQb"><span class="led-dot"></span>OFF (0.00V)</div></div>
+          <div class="dmm-card"><div class="dmm-label">IC Power Pins</div><div class="dmm-val amber" id="fPower">Pin 5 = Open</div></div>
+          <div class="dmm-card"><div class="dmm-label">Symptom Clue</div><div class="dmm-val red" id="fClue" style="font-size:0.84rem;">Dead Outputs</div></div>
+        </div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT FLIP-FLOP ENGINE, TIMING, FSM & QUIZ
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. FLIP-FLOP METADATA & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp14_theme";
+
+      const FF_META = {
+        sr: { name: "SR Latch (IC 7400 NAND)", ic: "7400", trig: "Level (Active-Low)", tpd: 15 },
+        d:  { name: "D Flip-Flop (IC 7474)",   ic: "7474", trig: "Rising Edge (↑)",    tpd: 25 },
+        t:  { name: "T Flip-Flop (IC 7476)",   ic: "7476", trig: "Falling Edge (↓)",   tpd: 20 },
+        jk: { name: "JK Flip-Flop (IC 7476)",  ic: "7476", trig: "Falling Edge (↓)",   tpd: 20 }
+      };
+
+      const state = {
+        mode: "jk",       // "sr" | "d" | "t" | "jk"
+        Sbar: 1, Rbar: 1, // SR Latch active-low inputs
+        D: 1,             // D-FF input
+        T: 1,             // T-FF input
+        J: 1, K: 1,       // JK-FF inputs
+        PREbar: 1,        // Async Preset (Active-Low)
+        CLRbar: 1,        // Async Clear (Active-Low)
+        Vcc: 5.0,
+        Q: 0,
+        Qbar: 1,
+        Qprev: 0,
+        lastOp: "READY",
+        lastOpType: "hold",
+        lastTransition: { from: 0, to: 0 },
+        autoClk: false,
+        autoClkFreq: 1.0,
+        autoTimer: null,
+        stepCount: 0,
+        obs: [],
+        history: [],      // Up to 14 timing steps
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set()
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function getVolt(bit) {
+        if (state.Vcc < 3.5) return Math.min(0.15, state.Vcc * 0.04);
+        return bit ? Math.max(0, state.Vcc - 1.4) : 0.20;
+      }
+
+      function pushHistory(clkEdge) {
+        const entry = {
+          step: ++state.stepCount,
+          mode: state.mode,
+          clkEdge: clkEdge,
+          PREbar: state.PREbar,
+          CLRbar: state.CLRbar,
+          Sbar: state.Sbar, Rbar: state.Rbar,
+          D: state.D, T: state.T, J: state.J, K: state.K,
+          Q: state.Q, Qbar: state.Qbar,
+          op: state.lastOp
+        };
+        state.history.push(entry);
+        if (state.history.length > 14) state.history.shift();
+      }
+
+      /** Evaluate Level-Sensitive SR Latch or Async Overrides Immediately */
+      function applyAsyncOrLatch(logStep) {
+        if (state.Vcc < 3.5) {
+          state.Q = 0; state.Qbar = 0; state.lastOp = "BROWNOUT"; state.lastOpType = "danger";
+          return;
+        }
+        const prevQ = state.Q;
+        if (state.mode === "sr") {
+          const wasForbidden = (state.Q === 1 && state.Qbar === 1);
+          if (state.Sbar === 0 && state.Rbar === 0) {
+            state.Qprev = prevQ; state.Q = 1; state.Qbar = 1;
+            state.lastOp = "FORBIDDEN (Q=Q̅=1)"; state.lastOpType = "danger";
+          } else if (state.Sbar === 0 && state.Rbar === 1) {
+            state.Qprev = prevQ; state.Q = 1; state.Qbar = 0;
+            state.lastOp = "SET"; state.lastOpType = "ok";
+          } else if (state.Sbar === 1 && state.Rbar === 0) {
+            state.Qprev = prevQ; state.Q = 0; state.Qbar = 1;
+            state.lastOp = "RESET"; state.lastOpType = "ok";
+          } else {
+            state.Qprev = prevQ;
+            if (wasForbidden) {
+              state.Q = 1; state.Qbar = 0;
+              state.lastOp = "RACE RESOLVED → SET"; state.lastOpType = "async";
+            } else {
+              state.lastOp = "NO CHANGE (HOLD)"; state.lastOpType = "hold";
+            }
+          }
+          state.lastTransition = { from: prevQ, to: state.Q };
+          if (logStep) pushHistory(false);
+        } else {
+          // Asynchronous override priority for D, T, JK
+          if (state.PREbar === 0 && state.CLRbar === 0) {
+            state.Qprev = prevQ; state.Q = 1; state.Qbar = 1;
+            state.lastOp = "INVALID ASYNC (Q=Q̅=1)"; state.lastOpType = "danger";
+            state.lastTransition = { from: prevQ, to: state.Q };
+            if (logStep) pushHistory(false);
+          } else if (state.PREbar === 0 && state.CLRbar === 1) {
+            state.Qprev = prevQ; state.Q = 1; state.Qbar = 0;
+            state.lastOp = "ASYNC PRESET (Q=1)"; state.lastOpType = "async";
+            state.lastTransition = { from: prevQ, to: state.Q };
+            if (logStep) pushHistory(false);
+          } else if (state.PREbar === 1 && state.CLRbar === 0) {
+            state.Qprev = prevQ; state.Q = 0; state.Qbar = 1;
+            state.lastOp = "ASYNC CLEAR (Q=0)"; state.lastOpType = "async";
+            state.lastTransition = { from: prevQ, to: state.Q };
+            if (logStep) pushHistory(false);
+          }
+        }
+      }
+
+      /** Trigger One Clock Edge (Rising for D, Falling for T/JK) */
+      function pulseClock() {
+        if (state.mode === "sr") return;
+        if (state.Vcc < 3.5) {
+          state.Q = 0; state.Qbar = 0; state.lastOp = "BROWNOUT"; state.lastOpType = "danger";
+          updateAll(); return;
+        }
+        // Async overrides take priority over clock
+        if (state.PREbar === 0 || state.CLRbar === 0) {
+          applyAsyncOrLatch(true);
+          updateAll(); return;
+        }
+        const prevQ = state.Q;
+        state.Qprev = prevQ;
+
+        if (state.mode === "d") {
+          state.Q = state.D;
+          state.Qbar = state.Q ? 0 : 1;
+          state.lastOp = state.Q ? "SET (Q=D=1)" : "RESET (Q=D=0)";
+          state.lastOpType = "ok";
+        } else if (state.mode === "t") {
+          if (state.T === 0) {
+            state.Qbar = state.Q ? 0 : 1;
+            state.lastOp = "HOLD (T=0)"; state.lastOpType = "hold";
+          } else {
+            state.Q = prevQ ? 0 : 1;
+            state.Qbar = state.Q ? 0 : 1;
+            state.lastOp = "TOGGLE (T=1)"; state.lastOpType = "ok";
+          }
+        } else if (state.mode === "jk") {
+          if (state.J === 0 && state.K === 0) {
+            state.Qbar = state.Q ? 0 : 1;
+            state.lastOp = "HOLD (0,0)"; state.lastOpType = "hold";
+          } else if (state.J === 1 && state.K === 0) {
+            state.Q = 1; state.Qbar = 0;
+            state.lastOp = "SET (1,0)"; state.lastOpType = "ok";
+          } else if (state.J === 0 && state.K === 1) {
+            state.Q = 0; state.Qbar = 1;
+            state.lastOp = "RESET (0,1)"; state.lastOpType = "ok";
+          } else {
+            state.Q = prevQ ? 0 : 1; state.Qbar = state.Q ? 0 : 1;
+            state.lastOp = "TOGGLE (1,1)"; state.lastOpType = "ok";
+          }
+        }
+        state.lastTransition = { from: prevQ, to: state.Q };
+        pushHistory(true);
+        updateAll();
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+        else applyTheme("dark", false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") renderFaultScenario();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 COLLAPSIBLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the difference between a Latch and a Flip-Flop?", a: "A Latch is level-sensitive (its output changes immediately whenever inputs change while enabled). A Flip-Flop is edge-triggered (its output changes only at the rising ↑ or falling ↓ edge of a clock pulse)." },
+        { q: "2. What is the Race-Around Condition in a JK Flip-Flop, and how is it prevented?", a: "In a level-triggered JK latch with J=K=1, if the clock pulse width exceeds the propagation delay t_pd, Q toggles repeatedly during a single pulse. It is prevented by using Master-Slave or Edge-Triggered Flip-Flops (like IC 7476)." },
+        { q: "3. Why does IC 7476 have V_CC on Pin 5 and GND on Pin 13 instead of corner pins?", a: "Early 16-pin MSI TTL packages (like 7476, 7473, 7490) placed power pins near the center of the die to reduce internal lead inductance and power-rail bounce during fast switching." },
+        { q: "4. Why do PRE̅ and CLR̅ override the clock and data inputs?", a: "PRE̅ (Preset) and CLR̅ (Clear) are asynchronous direct inputs connected directly to the output latch stage, allowing immediate initialization of Q=1 or Q=0 without waiting for a clock edge." },
+        { q: "5. Why is S̅=0, R̅=0 called the Forbidden / Ambiguous state in a NAND SR Latch?", a: "Because both NAND outputs are forced HIGH simultaneously (Q=1, Q̅=1), violating Q ≠ Q̅. When both inputs return to 1 simultaneously, the final state depends unpredictably on gate delay mismatch." },
+        { q: "6. How is a D Flip-Flop used as a 1-bit memory cell or Shift Register?", a: "Since Q(t+1) = D on each rising clock edge, a D-FF stores 1 bit of data. Cascading N D-Flip-Flops (Q of stage i to D of stage i+1) forms an N-bit serial Shift Register." },
+        { q: "7. How does a T Flip-Flop act as a divide-by-2 frequency divider?", a: "With T=1 (or J=K=1), Q toggles once every clock period (0→1 on edge 1, 1→0 on edge 2), so one full output cycle takes two clock cycles: f_out = f_clk / 2." },
+        { q: "8. Define Setup Time (t_su) and Hold Time (t_h) for a Flip-Flop.", a: "Setup time is the minimum time data must remain stable BEFORE the active clock edge. Hold time is the minimum time data must remain stable AFTER the active clock edge to avoid metastability." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH CONTROLS, LIVE GLOWING SVG & TRUTH TABLE
+         ----------------------------------------------------------------------- */
+      function renderDataSwitches() {
+        const wrap = document.getElementById("dataSwitchWrap");
+        wrap.innerHTML = "";
+        const addSw = (id, label, val, activeLow, onClick) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          const cls = activeLow ? (val === 0 ? "active-low-on" : "high") : (val === 1 ? "high" : "");
+          b.className = "logic-switch " + cls;
+          b.innerHTML = `<span style="font-size:0.74rem; font-weight:700;">${label}</span><span class="sw-bit">${val}</span><span class="sw-sub">${val ? 'HIGH (1)' : 'LOW (0)'}</span>`;
+          b.addEventListener("click", onClick);
+          wrap.appendChild(b);
+        };
+
+        if (state.mode === "sr") {
+          document.getElementById("dataInputTitle").textContent = "Active-Low Latch Inputs (S̅, R̅)";
+          addSw("swS", "S̅ (Set)", state.Sbar, true, () => { state.Sbar = state.Sbar ? 0 : 1; applyAsyncOrLatch(true); updateAll(); });
+          addSw("swR", "R̅ (Reset)", state.Rbar, true, () => { state.Rbar = state.Rbar ? 0 : 1; applyAsyncOrLatch(true); updateAll(); });
+        } else if (state.mode === "d") {
+          document.getElementById("dataInputTitle").textContent = "Synchronous Data Input (D)";
+          addSw("swD", "INPUT D", state.D, false, () => { state.D = state.D ? 0 : 1; updateAll(); });
+        } else if (state.mode === "t") {
+          document.getElementById("dataInputTitle").textContent = "Toggle Input (T = J = K)";
+          addSw("swT", "INPUT T", state.T, false, () => { state.T = state.T ? 0 : 1; updateAll(); });
+        } else {
+          document.getElementById("dataInputTitle").textContent = "Synchronous Data Inputs (J, K)";
+          addSw("swJ", "INPUT J", state.J, false, () => { state.J = state.J ? 0 : 1; updateAll(); });
+          addSw("swK", "INPUT K", state.K, false, () => { state.K = state.K ? 0 : 1; updateAll(); });
+        }
+      }
+
+      function renderLiveSVG() {
+        const m = state.mode, Q = state.Q, Qb = state.Qbar;
+        const brown = state.Vcc < 3.5;
+        const forbid = (!brown) && (Q === 1 && Qb === 1);
+        const wCol = b => forbid ? "#ef4444" : ((b && !brown) ? "#10b981" : "#64748b");
+        const vQ = getVolt(Q).toFixed(2) + "V", vQb = getVolt(Qb).toFixed(2) + "V";
+
+        const meta = FF_META[m];
+        document.getElementById("liveSvgTitle").textContent = `Live Schematic: ${meta.name} — ${meta.trig}`;
+        const lb = document.getElementById("liveLedBadge");
+        lb.textContent = forbid ? "FORBIDDEN: Q=1, Q̅=1" : `Q = ${Q} | Q̅ = ${Qb}`;
+        lb.className = "badge " + (forbid || brown ? "badge-danger" : (Q ? "badge-ok" : "badge-info"));
+
+        const led = (x, y, bit, lbl, volt) => `
+          <circle cx="${x}" cy="${y}" r="15" fill="${forbid ? 'rgba(239,68,68,0.28)' : (bit && !brown ? 'rgba(16,185,129,0.28)' : 'rgba(100,116,139,0.12)')}"/>
+          <circle cx="${x}" cy="${y}" r="9.5" fill="${forbid ? '#ef4444' : (bit && !brown ? '#10b981' : '#334155')}" stroke="${forbid ? '#fca5a5' : (bit && !brown ? '#6ee7b7' : '#64748b')}" stroke-width="2"/>
+          <text x="${x}" y="${y-18}" text-anchor="middle" fill="${forbid ? '#f87171' : (bit && !brown ? '#34d399' : '#94a3b8')}" font-family="monospace" font-size="9.5" font-weight="bold">${lbl}=${bit}</text>
+          <text x="${x}" y="${y+23}" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="8.5">${volt}</text>
+        `;
+
+        let inner = "";
+        if (m === "sr") {
+          inner = `
+            <text x="26" y="64" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">S̅=${state.Sbar}</text>
+            <line x1="60" y1="60" x2="155" y2="60" stroke="${wCol(state.Sbar)}" stroke-width="2.5"/>
+            <text x="26" y="168" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">R̅=${state.Rbar}</text>
+            <line x1="60" y1="164" x2="155" y2="164" stroke="${wCol(state.Rbar)}" stroke-width="2.5"/>
+            <!-- Top NAND -->
+            <path d="M 155 48 L 185 48 A 20 20 0 0 1 185 88 L 155 88 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+            <circle cx="209" cy="68" r="4.5" fill="#0b1220" stroke="${wCol(Q)}" stroke-width="2"/>
+            <line x1="214" y1="68" x2="425" y2="68" stroke="${wCol(Q)}" stroke-width="2.8" class="${forbid ? 'pulse-red' : ''}"/>
+            <!-- Bottom NAND -->
+            <path d="M 155 136 L 185 136 A 20 20 0 0 1 185 176 L 155 176 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+            <circle cx="209" cy="156" r="4.5" fill="#0b1220" stroke="${wCol(Qb)}" stroke-width="2"/>
+            <line x1="214" y1="156" x2="425" y2="156" stroke="${wCol(Qb)}" stroke-width="2.8" class="${forbid ? 'pulse-red' : ''}"/>
+            <!-- Cross Coupling -->
+            <polyline points="265,68 265,98 118,124 118,146 155,146" fill="none" stroke="${wCol(Q)}" stroke-width="2"/>
+            <polyline points="265,156 265,124 118,98 118,78 155,78" fill="none" stroke="${wCol(Qb)}" stroke-width="2"/>
+            ${led(446, 68, Q, "Q", vQ)}
+            ${led(446, 156, Qb, "Q̅", vQb)}
+          `;
+        } else {
+          // Flip-Flop Block (D, T, or JK)
+          const isRising = m === "d";
+          const preCol = state.PREbar === 0 ? "#f59e0b" : "#64748b";
+          const clrCol = state.CLRbar === 0 ? "#f59e0b" : "#64748b";
+          let inLines = "";
+          if (m === "d") {
+            inLines = `
+              <text x="36" y="74" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">D=${state.D}</text>
+              <line x1="72" y1="70" x2="175" y2="70" stroke="${wCol(state.D)}" stroke-width="2.6"/>
+              <text x="186" y="74" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">D</text>
+            `;
+          } else if (m === "t") {
+            inLines = `
+              <text x="30" y="114" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">T=${state.T}</text>
+              <polyline points="68,110 115,110 115,70 175,70" fill="none" stroke="${wCol(state.T)}" stroke-width="2.4"/>
+              <polyline points="115,110 115,152 175,152" fill="none" stroke="${wCol(state.T)}" stroke-width="2.4"/>
+              <text x="186" y="74" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">J</text>
+              <text x="186" y="156" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">K</text>
+            `;
+          } else {
+            inLines = `
+              <text x="36" y="74" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">J=${state.J}</text>
+              <line x1="72" y1="70" x2="175" y2="70" stroke="${wCol(state.J)}" stroke-width="2.6"/>
+              <text x="36" y="156" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">K=${state.K}</text>
+              <line x1="72" y1="152" x2="175" y2="152" stroke="${wCol(state.K)}" stroke-width="2.6"/>
+              <text x="186" y="74" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">J</text>
+              <text x="186" y="156" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">K</text>
+            `;
+          }
+
+          inner = `
+            <!-- Async PRE_bar (Top) & CLR_bar (Bottom) -->
+            <line x1="238" y1="18" x2="238" y2="42" stroke="${preCol}" stroke-width="2.2"/>
+            <circle cx="238" cy="46" r="4" fill="#0b1220" stroke="${preCol}" stroke-width="2"/>
+            <text x="250" y="30" fill="${preCol}" font-family="monospace" font-size="9.5" font-weight="bold">PRE̅=${state.PREbar}</text>
+            <line x1="238" y1="182" x2="238" y2="206" stroke="${clrCol}" stroke-width="2.2"/>
+            <circle cx="238" cy="178" r="4" fill="#0b1220" stroke="${clrCol}" stroke-width="2"/>
+            <text x="250" y="200" fill="${clrCol}" font-family="monospace" font-size="9.5" font-weight="bold">CLR̅=${state.CLRbar}</text>
+
+            <!-- Flip-Flop IC Block -->
+            <rect x="175" y="50" width="126" height="124" rx="8" fill="#1e293b" stroke="#6366f1" stroke-width="2.2"/>
+            <text x="238" y="114" text-anchor="middle" fill="#818cf8" font-family="monospace" font-size="11.5" font-weight="bold">IC ${meta.ic}</text>
+
+            <!-- Clock Input with Edge Triangle (+ Bubble if falling edge) -->
+            <text x="92" y="106" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="bold">CLK ${isRising ? '↑' : '↓'}</text>
+            <line x1="98" y1="112" x2="${isRising ? 175 : 167}" y2="112" stroke="#fbbf24" stroke-width="2.2"/>
+            ${isRising ? '' : '<circle cx="171" cy="112" r="4" fill="#0b1220" stroke="#fbbf24" stroke-width="2"/>'}
+            <polygon points="175,104 188,112 175,120" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+
+            ${inLines}
+            <!-- Outputs Q & Q_bar -->
+            <text x="288" y="76" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">Q</text>
+            <text x="288" y="156" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">Q̅</text>
+            <line x1="301" y1="72" x2="425" y2="72" stroke="${wCol(Q)}" stroke-width="2.8" class="${forbid ? 'pulse-red' : ''}"/>
+            <line x1="301" y1="152" x2="425" y2="152" stroke="${wCol(Qb)}" stroke-width="2.8" class="${forbid ? 'pulse-red' : ''}"/>
+            ${led(446, 72, Q, "Q", vQ)}
+            ${led(446, 152, Qb, "Q̅", vQb)}
+          `;
+        }
+        document.getElementById("liveSvgBox").innerHTML = `<svg viewBox="0 0 490 220" width="100%" height="218">${inner}</svg>`;
+      }
+
+      function updateAll() {
+        const m = state.mode, meta = FF_META[m], isSR = m === "sr";
+        document.getElementById("grpAsync").style.display = isSR ? "none" : "block";
+        document.getElementById("grpClock").style.display = isSR ? "none" : "block";
+        document.getElementById("lblClkEdge").textContent = meta.trig;
+        document.getElementById("btnPulseClk").textContent = m === "d" ? "⚡ Pulse Clock (↑ Rising Edge)" : "⚡ Pulse Clock (↓ Falling Edge)";
+        document.getElementById("lblVcc").textContent = state.Vcc.toFixed(2) + " V";
+        document.getElementById("rngVcc").value = state.Vcc;
+        document.getElementById("lblAutoFreq").textContent = state.autoClkFreq.toFixed(1) + " Hz";
+
+        // Async Buttons
+        const swPre = document.getElementById("swPre"), swClr = document.getElementById("swClr");
+        swPre.className = "logic-switch " + (state.PREbar === 0 ? "active-low-on" : "high");
+        document.getElementById("swPreBit").textContent = state.PREbar;
+        document.getElementById("swPreSub").textContent = state.PREbar === 0 ? "ACTIVE (Preset!)" : "Inactive (HIGH)";
+
+        swClr.className = "logic-switch " + (state.CLRbar === 0 ? "active-low-on" : "high");
+        document.getElementById("swClrBit").textContent = state.CLRbar;
+        document.getElementById("swClrSub").textContent = state.CLRbar === 0 ? "ACTIVE (Clear!)" : "Inactive (HIGH)";
+
+        renderDataSwitches();
+
+        // Status Banner
+        const ban = document.getElementById("statusBanner");
+        ban.className = "status-banner " + (state.lastOpType === "ok" ? "" : state.lastOpType);
+        document.getElementById("statusTitle").textContent = `● ${state.lastOp}`;
+        const inDesc = m === "sr" ? `S̅=${state.Sbar}, R̅=${state.Rbar}` : (m === "d" ? `D=${state.D}` : (m === "t" ? `T=${state.T}` : `J=${state.J}, K=${state.K}`));
+        document.getElementById("statusSub").textContent = `IC ${meta.ic} | ${isSR ? '' : `PRE̅=${state.PREbar}, CLR̅=${state.CLRbar} | `}${inDesc} | Q=${state.Q}, Q̅=${state.Qbar} | V_CC=${state.Vcc.toFixed(2)}V`;
+        const sb = document.getElementById("statusBadge");
+        sb.textContent = state.lastOp.split(" ")[0];
+        sb.className = "badge " + (state.lastOpType === "danger" ? "badge-danger" : (state.lastOpType === "async" ? "badge-warn" : (state.lastOpType === "ok" ? "badge-ok" : "badge-info")));
+
+        // 6 Metric Cards
+        document.getElementById("mQ").textContent     = `${state.Q} (${getVolt(state.Q).toFixed(2)} V)`;
+        document.getElementById("mQb").textContent    = `${state.Qbar} (${getVolt(state.Qbar).toFixed(2)} V)`;
+        document.getElementById("mQprev").textContent = state.Qprev;
+        document.getElementById("mTrig").textContent  = meta.trig;
+        document.getElementById("mOp").textContent    = state.lastOp.split(" ")[0];
+        document.getElementById("mTpd").textContent   = meta.tpd + " ns";
+        document.getElementById("fsmBadge").textContent = `Active State: Q = ${state.Q}`;
+
+        renderLiveSVG();
+        renderObs();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+        stopAutoClk();
+        state.mode = b.dataset.m;
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.PREbar = 1; state.CLRbar = 1; state.Q = 0; state.Qbar = 1; state.Qprev = 0;
+        state.lastOp = "READY"; state.lastOpType = "hold";
+        state.obs = [];
+        runDemoSequence(false);
+        updateAll();
+      }));
+
+      document.getElementById("swPre").addEventListener("click", () => { state.PREbar = state.PREbar ? 0 : 1; applyAsyncOrLatch(true); updateAll(); });
+      document.getElementById("swClr").addEventListener("click", () => { state.CLRbar = state.CLRbar ? 0 : 1; applyAsyncOrLatch(true); updateAll(); });
+      document.getElementById("btnPulseClk").addEventListener("click", pulseClock);
+
+      function stopAutoClk() {
+        if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+        state.autoClk = false;
+        document.getElementById("btnAutoClk").textContent = "▶ Auto-Clock";
+      }
+      document.getElementById("btnAutoClk").addEventListener("click", () => {
+        if (state.autoClk) { stopAutoClk(); return; }
+        state.autoClk = true;
+        document.getElementById("btnAutoClk").textContent = "⏸ Stop";
+        state.autoTimer = setInterval(pulseClock, Math.round(1000 / state.autoClkFreq));
+      });
+      document.getElementById("rngAutoFreq").addEventListener("input", e => {
+        state.autoClkFreq = parseFloat(e.target.value);
+        document.getElementById("lblAutoFreq").textContent = state.autoClkFreq.toFixed(1) + " Hz";
+        if (state.autoClk) { stopAutoClk(); document.getElementById("btnAutoClk").click(); }
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      });
+
+      document.getElementById("rngVcc").addEventListener("input", e => {
+        state.Vcc = parseFloat(e.target.value);
+        if (state.Vcc < 3.5) { state.Q = 0; state.Qbar = 0; state.lastOp = "BROWNOUT"; state.lastOpType = "danger"; }
+        else if (state.lastOp === "BROWNOUT") { state.Q = 0; state.Qbar = 1; state.lastOp = "POWER RESTORED"; state.lastOpType = "hold"; }
+        updateAll();
+      });
+      document.getElementById("btnVcc5").addEventListener("click", () => { state.Vcc = 5.0; state.Q = 0; state.Qbar = 1; state.lastOp = "READY"; state.lastOpType = "hold"; updateAll(); });
+      document.getElementById("btnReset").addEventListener("click", () => {
+        stopAutoClk();
+        state.PREbar = 1; state.CLRbar = 1; state.Vcc = 5.0; state.Q = 0; state.Qbar = 1; state.Qprev = 0;
+        state.Sbar = 1; state.Rbar = 1; state.D = 1; state.T = 1; state.J = 1; state.K = 1;
+        state.lastOp = "READY"; state.lastOpType = "hold";
+        updateAll(); showToast("Reset Flip-Flop state to Q=0, V_CC=5.0 V.");
+      });
+
+      // Observation Truth Table & CSV Export
+      function getInLabel() {
+        return state.mode === "sr" ? "S̅, R̅" : (state.mode === "d" ? "D" : (state.mode === "t" ? "T" : "J, K"));
+      }
+      function getInVal() {
+        return state.mode === "sr" ? `${state.Sbar}, ${state.Rbar}` : (state.mode === "d" ? `${state.D}` : (state.mode === "t" ? `${state.T}` : `${state.J}, ${state.K}`));
+      }
+
+      function renderObs() {
+        document.getElementById("obsHead").innerHTML = `<tr><th>#</th><th>PRE̅/CLR̅</th><th>${getInLabel()}</th><th>Q(t−1)</th><th>Q(t)</th><th>Q̅(t)</th><th>V_Q</th><th>Operation</th></tr>`;
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="8" style="text-align:center; color:var(--text-light);">Pulse Clock or click "Auto-Verify Table" to log states.</td></tr>'
+          : state.obs.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td><td class="mono">${r.async}</td><td class="mono">${r.inp}</td>
+              <td class="mono">${r.qp}</td><td class="mono" style="font-weight:700;">${r.q}</td>
+              <td class="mono">${r.qb}</td><td class="mono">${r.vq.toFixed(2)}V</td>
+              <td style="font-size:0.75rem; font-weight:600;">${r.op}</td>
+            </tr>
+          `).join("");
+      }
+
+      function logCurrentObs() {
+        state.obs.push({
+          async: state.mode === "sr" ? "—" : `${state.PREbar}/${state.CLRbar}`,
+          inp: getInVal(), qp: state.Qprev, q: state.Q, qb: state.Qbar, vq: getVolt(state.Q), op: state.lastOp
+        });
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => { logCurrentObs(); renderObs(); showToast("Recorded current state."); });
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+
+      document.getElementById("btnAutoVerify").addEventListener("click", () => {
+        state.obs = [];
+        state.Vcc = 5.0; state.PREbar = 1; state.CLRbar = 1; state.Q = 0; state.Qbar = 1;
+        if (state.mode === "sr") {
+          [[0,1],[1,1],[1,0],[1,1],[0,0]].forEach(([s, r]) => {
+            state.Sbar = s; state.Rbar = r; applyAsyncOrLatch(true); logCurrentObs();
+          });
+        } else if (state.mode === "d") {
+          [0, 1, 0, 1].forEach(d => { state.D = d; pulseClock(); logCurrentObs(); });
+        } else if (state.mode === "t") {
+          [0, 1, 0, 1].forEach(t => { state.T = t; pulseClock(); logCurrentObs(); });
+        } else {
+          [[0,0],[1,0],[0,1],[1,1],[1,1]].forEach(([j, k]) => { state.J = j; state.K = k; pulseClock(); logCurrentObs(); });
+        }
+        updateAll(); showToast("Auto-verified all truth table states!");
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = `Step,PRE/CLR,Inputs (${getInLabel()}),Q(t-1),Q(t),Qbar(t),V_Q (V),Operation\n`;
+        state.obs.forEach((r, i) => csv += `${i+1},"${r.async}","${r.inp}",${r.qp},${r.q},${r.qb},${r.vq.toFixed(2)},"${r.op}"\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `BE_Exp14_FlipFlop_${state.mode.toUpperCase()}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported CSV observation table.");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: TIMING DIAGRAM & INTERACTIVE FSM TRANSITION DIAGRAM
+         ----------------------------------------------------------------------- */
+      function runDemoSequence(notify) {
+        state.history = []; state.stepCount = 0;
+        state.Vcc = 5.0; state.PREbar = 1; state.CLRbar = 1; state.Q = 0; state.Qbar = 1;
+        if (state.mode === "sr") {
+          [[1,0],[1,1],[0,1],[1,1],[1,0],[0,1],[0,0],[1,0]].forEach(([s,r]) => { state.Sbar=s; state.Rbar=r; applyAsyncOrLatch(true); });
+        } else if (state.mode === "d") {
+          [0, 1, 1, 0, 1, 0, 0, 1].forEach(d => { state.D = d; pulseClock(); });
+        } else if (state.mode === "t") {
+          [0, 1, 1, 0, 1, 1, 1, 0].forEach(t => { state.T = t; pulseClock(); });
+        } else {
+          [[0,0],[1,0],[0,0],[0,1],[1,1],[1,1],[1,0],[1,1]].forEach(([j,k]) => { state.J=j; state.K=k; pulseClock(); });
+        }
+        if (notify) { updateAll(); showToast("Ran 8-cycle demo sequence!"); }
+      }
+
+      document.getElementById("btnRunDemo").addEventListener("click", () => runDemoSequence(true));
+      document.getElementById("btnClrHist").addEventListener("click", () => { state.history = []; drawTab3Plots(); showToast("Cleared timing history."); });
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(250, rect.height || 390);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawTimingPlot() {
+        const canvas = document.getElementById("timingCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#cbd5e1" : "#334155", gridCol = isDark ? "#1e293b" : "#e2e8f0";
+        const padL = 56, padR = 16, padT = 24, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+        const hist = state.history;
+        if (hist.length === 0) {
+          ctx.fillStyle = textCol; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("Click 'Run 8-Cycle Demo' or pulse the Clock in Workbench.", w / 2, h / 2);
+          return;
+        }
+
+        const n = hist.length;
+        const slotW = pw / n;
+
+        // Vertical step dividers
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "9.5px monospace"; ctx.fillStyle = textCol;
+        for (let i = 0; i <= n; i++) {
+          const x = padL + i * slotW;
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+          if (i < n) { ctx.textAlign = "center"; ctx.fillText("t" + (i + 1), x + slotW / 2, 16); }
+        }
+
+        const m = state.mode;
+        const lanes = [];
+        if (m !== "sr") lanes.push({ name: m === "d" ? "CLK ↑" : "CLK ↓", col: "#f59e0b", isClk: true });
+        if (m === "sr") {
+          lanes.push({ name: "S̅", col: "#38bdf8", vals: hist.map(e => e.Sbar), delay: 0 });
+          lanes.push({ name: "R̅", col: "#818cf8", vals: hist.map(e => e.Rbar), delay: 0 });
+        } else if (m === "d") {
+          lanes.push({ name: "D", col: "#38bdf8", vals: hist.map(e => e.D), delay: 0 });
+        } else if (m === "t") {
+          lanes.push({ name: "T", col: "#38bdf8", vals: hist.map(e => e.T), delay: 0 });
+        } else {
+          lanes.push({ name: "J", col: "#38bdf8", vals: hist.map(e => e.J), delay: 0 });
+          lanes.push({ name: "K", col: "#818cf8", vals: hist.map(e => e.K), delay: 0 });
+        }
+        lanes.push({ name: "Q(t)",  col: "#10b981", vals: hist.map(e => e.Q),    delay: 6 });
+        lanes.push({ name: "Q̅(t)", col: "#f43f5e", vals: hist.map(e => e.Qbar), delay: 6 });
+
+        const laneH = ph / lanes.length;
+        lanes.forEach((ln, idx) => {
+          const yLow = padT + (idx + 1) * laneH - 10;
+          const yHigh = padT + idx * laneH + 14;
+          ctx.fillStyle = ln.col; ctx.font = "bold 10px monospace"; ctx.textAlign = "right";
+          ctx.fillText(ln.name, padL - 7, (yLow + yHigh) / 2 + 4);
+
+          ctx.strokeStyle = ln.col; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          if (ln.isClk) {
+            for (let i = 0; i < n; i++) {
+              const x0 = padL + i * slotW, xm = x0 + slotW * 0.5, x1 = x0 + slotW;
+              if (i === 0) ctx.moveTo(x0, yLow);
+              if (hist[i].clkEdge) {
+                ctx.lineTo(x0 + slotW * 0.15, yLow);
+                ctx.lineTo(x0 + slotW * 0.15, yHigh);
+                ctx.lineTo(xm, yHigh);
+                ctx.lineTo(xm, yLow);
+                ctx.lineTo(x1, yLow);
+              } else {
+                ctx.lineTo(x1, yLow);
+              }
+            }
+          } else {
+            for (let i = 0; i < n; i++) {
+              const x0 = padL + i * slotW + (i === 0 ? 0 : ln.delay);
+              const x1 = padL + (i + 1) * slotW + (i === n - 1 ? 0 : ln.delay);
+              const y = ln.vals[i] ? yHigh : yLow;
+              if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+              ctx.lineTo(Math.min(w - padR, x1), y);
+            }
+          }
+          ctx.stroke();
+        });
+      }
+
+      function drawFSMPlot() {
+        const canvas = document.getElementById("fsmCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const textCol = isDark ? "#f8fafc" : "#0f172a", mutedCol = isDark ? "#94a3b8" : "#475569";
+
+        ctx.clearRect(0, 0, w, h);
+
+        const cy = h * 0.52, r = 42;
+        const x0 = w * 0.28, x1 = w * 0.72;
+        const tr = state.lastTransition;
+
+        const labels = {
+          sr: { l00: "S̅=1, R̅=X", l11: "S̅=X, R̅=1", l01: "S̅=0, R̅=1", l10: "S̅=1, R̅=0" },
+          d:  { l00: "D=0",       l11: "D=1",       l01: "D=1",       l10: "D=0" },
+          t:  { l00: "T=0",       l11: "T=0",       l01: "T=1",       l10: "T=1" },
+          jk: { l00: "J=0, K=X",  l11: "J=X, K=0",  l01: "J=1, K=X",  l10: "J=X, K=1" }
+        }[state.mode];
+
+        const drawArc = (active, pathFn, lx, ly, txt) => {
+          ctx.strokeStyle = active ? "#10b981" : (isDark ? "#475569" : "#94a3b8");
+          ctx.lineWidth = active ? 3.2 : 1.8;
+          ctx.beginPath(); pathFn(); ctx.stroke();
+          ctx.fillStyle = active ? "#10b981" : mutedCol;
+          ctx.font = active ? "bold 11.5px monospace" : "10.5px monospace";
+          ctx.textAlign = "center"; ctx.fillText(txt, lx, ly);
+        };
+
+        // 0 -> 1 Top Cross-Transition
+        drawArc(tr.from === 0 && tr.to === 1, () => {
+          ctx.moveTo(x0 + r * 0.7, cy - r * 0.7);
+          ctx.quadraticCurveTo(w / 2, cy - 115, x1 - r * 0.7, cy - r * 0.7);
+        }, w / 2, cy - 82, labels.l01 + " →");
+
+        // 1 -> 0 Bottom Cross-Transition
+        drawArc(tr.from === 1 && tr.to === 0, () => {
+          ctx.moveTo(x1 - r * 0.7, cy + r * 0.7);
+          ctx.quadraticCurveTo(w / 2, cy + 115, x0 + r * 0.7, cy + r * 0.7);
+        }, w / 2, cy + 94, "← " + labels.l10);
+
+        // Self-loop 0 -> 0 (Left)
+        drawArc(tr.from === 0 && tr.to === 0, () => {
+          ctx.arc(x0 - r - 18, cy, 26, 0.45, Math.PI * 2 - 0.45);
+        }, x0 - r - 24, cy - 34, labels.l00);
+
+        // Self-loop 1 -> 1 (Right)
+        drawArc(tr.from === 1 && tr.to === 1, () => {
+          ctx.arc(x1 + r + 18, cy, 26, Math.PI + 0.45, Math.PI - 0.45);
+        }, x1 + r + 24, cy - 34, labels.l11);
+
+        // Draw State Nodes Q=0 and Q=1
+        const drawNode = (cx, val) => {
+          const act = state.Q === val;
+          if (act) {
+            ctx.beginPath(); ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(16, 185, 129, 0.22)"; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = act ? (isDark ? "#064e3b" : "#ecfdf5") : (isDark ? "#1e293b" : "#f8fafc");
+          ctx.fill();
+          ctx.strokeStyle = act ? "#10b981" : "#6366f1";
+          ctx.lineWidth = act ? 3.5 : 2.2;
+          ctx.stroke();
+
+          ctx.fillStyle = act ? "#10b981" : textCol;
+          ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
+          ctx.fillText(`Q = ${val}`, cx, cy + 6);
+        };
+        drawNode(x0, 0);
+        drawNode(x1, 1);
+      }
+
+      function drawTab3Plots() { drawTimingPlot(); drawFSMPlot(); }
+      window.addEventListener("resize", () => { if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots(); });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const fClk = state.autoClkFreq;
+        const m = state.mode;
+        let liveEval = "";
+        if (m === "sr") {
+          liveEval = `Active-Low NAND SR: S̅=${state.Sbar}, R̅=${state.Rbar}, Q(t−1)=${state.Qprev}  ⇒  Q(t) = <span class="nb-box">${state.Q}</span>, Q̅(t) = <span class="nb-box">${state.Qbar}</span>`;
+        } else if (m === "d") {
+          liveEval = `D-FF: Q(t+1) = D = ${state.D}  ⇒  Q(t) = <span class="nb-box">${state.Q}</span>`;
+        } else if (m === "t") {
+          liveEval = `T-FF: Q(t+1) = T ⊕ Q(t−1) = ${state.T} ⊕ ${state.Qprev} = <span class="nb-box">${state.Q}</span>`;
+        } else {
+          liveEval = `JK-FF: Q(t+1) = J·Q̅ + K̅·Q = (${state.J}·${state.Qprev?0:1}) + (${state.K?0:1}·${state.Qprev}) = <span class="nb-box">${state.Q}</span>`;
+        }
+
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 14: Verification of Flip-Flops — Notebook</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Characteristic Equations &amp; Live Workbench Substitution:</div>
+            <div class="nb-eq">
+              SR: Q(t+1) = S + R̅·Q  |  D: Q(t+1) = D  |  T: Q(t+1) = T ⊕ Q  |  JK: Q(t+1) = J·Q̅ + K̅·Q<br/>
+              Live Evaluation (${FF_META[m].name}): ${liveEval}
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Flip-Flop Excitation Tables (Required Inputs for Q(t) → Q(t+1)):</div>
+            <div class="nb-eq">
+              0 → 0 :  SR = (0, X)  |  D = 0  |  T = 0  |  JK = (0, X)<br/>
+              0 → 1 :  SR = (1, 0)  |  D = 1  |  T = 1  |  JK = (1, X)<br/>
+              1 → 0 :  SR = (0, 1)  |  D = 0  |  T = 1  |  JK = (X, 1)<br/>
+              1 → 1 :  SR = (X, 0)  |  D = 1  |  T = 0  |  JK = (X, 0)
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Frequency Division in Toggle Mode (Auto-Clock f<sub>clk</sub> = ${fClk.toFixed(1)} Hz):</div>
+            <div class="nb-eq">
+              Single Stage (T=1 or J=K=1): f_out = f_clk / 2 = ${fClk.toFixed(1)} / 2 = <span class="nb-box">${(fClk / 2).toFixed(2)} Hz</span><br/>
+              4-Stage Ripple Counter (N = 4): f_out = f_clk / 2⁴ = ${fClk.toFixed(1)} / 16 = <span class="nb-box">${(fClk / 16).toFixed(3)} Hz</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE TTL FLIP-FLOP FAULT DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. IC 7476 Wired with V_CC on Pin 14 & GND on Pin 7",
+          symptom: "IC 7476 (Dual JK FF) is inserted on the trainer kit. Following standard 14-pin habit, the student connected +5V to Pin 14 and GND to Pin 7. Both Q and Q̅ LEDs are completely dead (0.00 V).",
+          ledQ: '<span class="led-dot"></span>OFF (0.00V)', ledQb: '<span class="led-dot"></span>OFF (0.00V)',
+          pwr: "Pin 5 = Open, Pin 13 = Open", clue: "Dead Outputs",
+          options: [
+            "IC 7476 power pins miswired (7476 uses Pin 5 = V_CC and Pin 13 = GND, not 14 & 7)",
+            "CLR̅ pin is accidentally grounded",
+            "Clock pin is floating",
+            "Race-Around condition"
+          ],
+          ans: 0,
+          explain: "Correct! IC 7476 is a 16-pin DIP with non-standard center power pins: Pin 5 = +5V (V_CC) and Pin 13 = GND."
+        },
+        {
+          title: "2. IC 7474 CLR̅ (Pin 1) Accidentally Grounded",
+          symptom: "IC 7474 D Flip-Flop powered properly at Pin 14 (+5V) and Pin 7 (GND). Even when D=1 and multiple rising clock pulses are applied, Q stays permanently locked at 0 (0.20 V) and Q̅ stays at 1 (3.60 V).",
+          ledQ: '<span class="led-dot"></span>OFF (0.20V)', ledQb: '<span class="led-dot on"></span>ON (3.60V)',
+          pwr: "Pin 14 = 5.0V, Pin 1 = 0.0V", clue: "Q Locked at 0",
+          options: [
+            "IC 7476 power pins miswired",
+            "Active-low asynchronous CLR̅ (Pin 1) is accidentally grounded, overriding CLK & D",
+            "PRE̅ and CLR̅ are both grounded",
+            "Clock pin is shorted to V_CC"
+          ],
+          ans: 1,
+          explain: "Correct! Because CLR̅ (RD1̅ on Pin 1) is active-low and asynchronous, grounding it forces Q=0 immediately regardless of D and Clock."
+        },
+        {
+          title: "3. IC 7476 PRE̅ & CLR̅ Both Connected to GND",
+          symptom: "IC 7476 JK Flip-Flop. Both Q LED and Q̅ LED are glowing brightly simultaneously (3.60 V each), violating the complementary output rule.",
+          ledQ: '<span class="led-dot err"></span>ON (3.60V)', ledQb: '<span class="led-dot err"></span>ON (3.60V)',
+          pwr: "Pin 2 = 0V, Pin 3 = 0V", clue: "Q=1 & Q̅=1 Invalid",
+          options: [
+            "Clock pin is floating",
+            "IC 7476 power pins miswired",
+            "Both active-low PRE̅ (Pin 2) and CLR̅ (Pin 3) are grounded simultaneously",
+            "J and K are both set to 0"
+          ],
+          ans: 2,
+          explain: "Correct! Driving both PRE̅=0 and CLR̅=0 activates both asynchronous overrides at once, forcing Q=1 and Q̅=1 simultaneously."
+        },
+        {
+          title: "4. IC 7400 NAND SR Latch with S̅ = 0 & R̅ = 0",
+          symptom: "Cross-coupled IC 7400 NAND SR Latch. Both input switches are set LOW (0.15 V). Both Q and Q̅ outputs jump HIGH (3.60 V) at the same time.",
+          ledQ: '<span class="led-dot err"></span>ON (3.60V)', ledQb: '<span class="led-dot err"></span>ON (3.60V)',
+          pwr: "S̅ = 0, R̅ = 0", clue: "Forbidden State",
+          options: [
+            "Forbidden input state (S̅=0, R̅=0) applied to active-low NAND SR Latch",
+            "Pin 7 (GND) disconnected",
+            "CLR̅ pin grounded",
+            "Race-Around condition"
+          ],
+          ans: 0,
+          explain: "Correct! In a NAND SR Latch, any 0 input forces a NAND output to 1. Setting S̅=0 and R̅=0 forces both Q=1 and Q̅=1 (Forbidden state)."
+        },
+        {
+          title: "5. Level-Triggered JK Latch with J=1, K=1 & Wide Clock",
+          symptom: "A level-triggered JK latch has J=1, K=1 and a clock pulse width much wider than t_pd. Instead of toggling once, Q oscillates uncontrollably during the clock HIGH period.",
+          ledQ: '<span class="led-dot err"></span>OSCILLATING', ledQb: '<span class="led-dot err"></span>OSCILLATING',
+          pwr: "J=1, K=1, t_pw ≫ t_pd", clue: "Race-Around!",
+          options: [
+            "Clock pin floating",
+            "Race-Around Condition (uncontrolled toggling when t_pw > t_pd in level-triggered JK)",
+            "PRE̅ and CLR̅ both grounded",
+            "IC 7476 power pins miswired"
+          ],
+          ans: 1,
+          explain: "Correct! That is the classic Race-Around Condition, which is solved by using Master-Slave or Edge-Triggered Flip-Flops (like IC 7476)."
+        },
+        {
+          title: "6. IC 7474 Clock Pin (Pin 3) Floating / Disconnected",
+          symptom: "IC 7474 D Flip-Flop with PRE̅=1, CLR̅=1. Toggling the D input switch between 0 and 1 has zero effect; Q remains latched at its previous state.",
+          ledQ: '<span class="led-dot on"></span>STUCK AT Q(t−1)', ledQb: '<span class="led-dot"></span>OFF (0.20V)',
+          pwr: "Pin 3 (CP1) = Floating", clue: "No Clock Edge",
+          options: [
+            "CLR̅ pin accidentally grounded",
+            "Forbidden SR state",
+            "Clock pin (Pin 3) is floating/disconnected — no rising edge reaches the FF",
+            "Race-Around condition"
+          ],
+          ans: 2,
+          explain: "Correct! A D Flip-Flop only samples D on a rising clock edge (0→1). If Pin 3 is disconnected, Q stays permanently latched at Q(t−1)."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+
+        document.getElementById("fLedQ").innerHTML  = q.ledQ;
+        document.getElementById("fLedQb").innerHTML = q.ledQb;
+        document.getElementById("fPower").textContent = q.pwr;
+        document.getElementById("fClue").textContent  = q.clue;
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check the observed LEDs, IC pinout, and symptom clue above."; }
+      }
+
+      document.getElementById("btnPrevFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx - 1 + QUIZ.length) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE (PRE-POPULATE 8-CYCLE DEMO SEQUENCE FOR TAB 3)
+         ----------------------------------------------------------------------- */
+      runDemoSequence(false);
+      updateAll();
+      renderNotebook();
+      renderFaultScenario();
+    });
+  </script>
+</body>
+</html>

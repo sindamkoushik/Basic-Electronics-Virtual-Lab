@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Electronics Lab — Experiment 8: JFET Common Source Amplifier (BFW11)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.08rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 395px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 5px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    select.styled-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .alert-banner {
+      display: none;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .alert-banner.show { display: block; }
+
+    .half-v-box {
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo);
+      font-size: 0.75rem;
+      color: var(--indigo-dark);
+      font-family: var(--font-mono);
+    }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & OSCILLOSCOPE
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .scope-wrap {
+      position: relative; width: 100%; height: 310px;
+      background: #090f1a; border: 2px solid #334155; border-radius: var(--radius-md); overflow: hidden;
+    }
+    .scope-wrap.mini { height: 215px; margin-bottom: 14px; }
+    .scope-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.72); color: #991b1b; }
+    [data-theme="dark"] .nb-box.warn { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: #ef4444; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab — Experiment 8: JFET Common Source Amplifier (BFW11)</h1>
+          <p>Department of Electronics &amp; Communication Engineering · NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          BFW11 Self-Bias | V_DD=12V | R1=1.8MΩ | R_D=5.6kΩ
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Bode &amp; Load Line</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calc</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Self-Bias JFET CS Amplifier, Bandwidth &amp; GBWP</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          1. To construct a <strong>JFET Common Source (CS) Amplifier</strong> using a <strong>BFW11</strong> N-Channel JFET with self-biasing, adjust $R_S$ for $V_{DSQ} = 6.0\text{ V}$, and plot its <strong>Frequency Response</strong> ($100\text{ Hz}\text{–}5\text{ MHz}$).<br/>
+          2. To compute the <strong>Midband Voltage Gain</strong>, lower &amp; upper $-3\text{ dB}$ cutoff frequencies ($f_L, f_H$), <strong>Bandwidth ($BW$)</strong>, <strong>Gain-Bandwidth Product ($GBWP$)</strong>, Input Impedance ($R_i$), and Output Resistance ($R_o$).
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">2A. Components &amp; Equipment Required</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>N-Channel JFET</td><td class="mono">BFW11 (also supports BFW10, 2N5457)</td><td>1</td></tr>
+                <tr><td>2</td><td>Resistors</td><td class="mono">R1=1.8MΩ, RD(RL)=5.6kΩ, RS=2.2kΩ (variable)</td><td>3</td></tr>
+                <tr><td>3</td><td>Capacitors</td><td class="mono">C1=10µF, C2=10µF (Coupling), Cs=10µF (Bypass)</td><td>3</td></tr>
+                <tr><td>4</td><td>Regulated DC Power Supply</td><td class="mono">0 – 30 V (Set to V_DD = 12 V)</td><td>1</td></tr>
+                <tr><td>5</td><td>Function Generator, CRO &amp; DVM</td><td class="mono">100Hz–5MHz Sine (50mV_pp), Dual-Channel CRO</td><td>1 Set</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">2B. BFW11 JFET Specifications</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Parameter</th><th>Symbol</th><th>Default Value</th></tr></thead>
+              <tbody>
+                <tr><td>Drain Saturation Current</td><td class="mono">I_DSS</td><td class="mono">6.0 mA</td></tr>
+                <tr><td>Pinch-Off Voltage</td><td class="mono">V_P</td><td class="mono">−3.5 V</td></tr>
+                <tr><td>Channel-Length Modulation</td><td class="mono">λ</td><td class="mono">0.025 V⁻¹</td></tr>
+                <tr><td>Gate-Source / Gate-Drain Caps</td><td class="mono">C_gs / C_gd</td><td class="mono">5.0 pF / 2.5 pF</td></tr>
+                <tr><td>Max Transconductance</td><td class="mono">g_m0 = 2I_DSS/|V_P|</td><td class="mono">3.43 mS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE INLINE SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Complete JFET Common Source Amplifier</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 490 250" width="100%" height="235" aria-label="JFET Common Source Amplifier Schematic">
+              <!-- VDD & GND -->
+              <line x1="215" y1="22" x2="295" y2="22" stroke="#0f172a" stroke-width="2"/>
+              <text x="255" y="14" text-anchor="middle" fill="#d97706" font-weight="bold" font-size="11">+V_DD = 12V</text>
+              <line x1="22" y1="228" x2="465" y2="228" stroke="#0f172a" stroke-width="2"/>
+              <line x1="255" y1="228" x2="255" y2="238" stroke="#0f172a" stroke-width="2"/>
+              <line x1="242" y1="238" x2="268" y2="238" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- Input Sine Vs=50mV & C1=10uF -->
+              <circle cx="44" cy="172" r="15" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <path d="M 36 172 Q 40 164 44 172 T 52 172" fill="none" stroke="#4f46e5" stroke-width="1.7"/>
+              <text x="44" y="201" text-anchor="middle" fill="#3730a3" font-size="8.5" font-weight="bold">Vs=50mV</text>
+              <line x1="44" y1="187" x2="44" y2="228" stroke="#0f172a" stroke-width="1.8"/>
+              <polyline points="44,157 44,124 94,124" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="94" y1="112" x2="94" y2="136" stroke="#059669" stroke-width="2.4"/>
+              <line x1="101" y1="112" x2="101" y2="136" stroke="#059669" stroke-width="2.4"/>
+              <text x="98" y="105" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="bold">C1 10µF</text>
+              <line x1="101" y1="124" x2="230" y2="124" stroke="#0f172a" stroke-width="1.8"/>
+
+              <!-- Gate Bias R1 = 1.8M to GND -->
+              <circle cx="155" cy="124" r="3" fill="#0f172a"/>
+              <line x1="155" y1="124" x2="155" y2="228" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="148" y="156" width="14" height="40" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="142" y="180" text-anchor="end" fill="#0f172a" font-size="8.5" font-weight="bold">R1 1.8MΩ</text>
+
+              <!-- BFW11 N-Channel JFET -->
+              <circle cx="244" cy="124" r="21" fill="#f8fafc" stroke="#94a3b8"/>
+              <line x1="238" y1="108" x2="238" y2="140" stroke="#0f172a" stroke-width="2.6"/>
+              <line x1="230" y1="124" x2="238" y2="124" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="238,124 229,119 229,129" fill="#0f172a"/>
+              <line x1="238" y1="112" x2="255" y2="112" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="238" y1="136" x2="255" y2="136" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="272" y="128" fill="#4f46e5" font-size="9" font-weight="bold">BFW11</text>
+
+              <!-- RD (RL in manual) = 5.6k -->
+              <line x1="255" y1="22" x2="255" y2="112" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="248" y="42" width="14" height="38" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="267" y="64" fill="#0f172a" font-size="9" font-weight="bold">R_D 5.6kΩ</text>
+
+              <!-- RS = 2.2k & CS = 10uF -->
+              <line x1="255" y1="136" x2="255" y2="228" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="248" y="166" width="14" height="38" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+              <text x="242" y="188" text-anchor="end" fill="#b45309" font-size="8.5" font-weight="bold">R_S 2.2kΩ</text>
+              <circle cx="255" cy="152" r="3" fill="#059669"/>
+              <polyline points="255,152 322,152 322,184" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <line x1="311" y1="184" x2="333" y2="184" stroke="#059669" stroke-width="2.4"/>
+              <line x1="311" y1="191" x2="333" y2="191" stroke="#059669" stroke-width="2.4"/>
+              <text x="336" y="191" fill="#059669" font-size="8.5" font-weight="bold">C_S 10µF</text>
+              <line x1="322" y1="191" x2="322" y2="228" stroke="#059669" stroke-width="1.8"/>
+
+              <!-- Output C2=10uF & Vo -->
+              <circle cx="255" cy="94" r="3" fill="#0f172a"/>
+              <line x1="255" y1="94" x2="358" y2="94" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="358" y1="82" x2="358" y2="106" stroke="#059669" stroke-width="2.4"/>
+              <line x1="365" y1="82" x2="365" y2="106" stroke="#059669" stroke-width="2.4"/>
+              <text x="362" y="75" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="bold">C2 10µF</text>
+              <line x1="365" y1="94" x2="435" y2="94" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="435" cy="94" r="4" fill="#0284c7"/>
+              <text x="452" y="98" fill="#0284c7" font-size="10.5" font-weight="bold">V_o</text>
+            </svg>
+            <div class="svg-caption">Self-Biased BFW11 JFET Common Source Amplifier (R1=1.8MΩ, R_D=5.6kΩ, R_S=2.2kΩ, C1=C2=C_S=10µF).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Small-Signal Hybrid-π AC Equivalent Model</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 490 250" width="100%" height="235" aria-label="JFET Small Signal AC Model">
+              <line x1="28" y1="204" x2="462" y2="204" stroke="#0f172a" stroke-width="2"/>
+              <text x="245" y="226" text-anchor="middle" fill="#64748b" font-size="10" font-weight="bold">Source (S) / AC Ground (when C_S Bypass ON)</text>
+              <!-- Input Gate G -->
+              <circle cx="44" cy="76" r="3.5" fill="#4f46e5"/>
+              <text x="32" y="66" fill="#4f46e5" font-size="10.5" font-weight="bold">v_s</text>
+              <line x1="44" y1="76" x2="188" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="188" cy="76" r="3" fill="#0f172a"/>
+              <text x="188" y="65" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="bold">G</text>
+              <!-- R1 = 1.8M -->
+              <line x1="112" y1="76" x2="112" y2="204" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="105" y="114" width="14" height="48" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="112" y="106" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">R1 (1.8MΩ)</text>
+              <!-- Open circuit v_gs -->
+              <text x="188" y="112" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="bold">+</text>
+              <text x="188" y="144" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="bold">v_gs</text>
+              <text x="188" y="178" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="bold">−</text>
+              <!-- Dependent Current Source gm * v_gs -->
+              <line x1="264" y1="76" x2="442" y2="76" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="264" y="65" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="bold">D</text>
+              <line x1="264" y1="76" x2="264" y2="108" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="264,108 282,134 264,160 246,134" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <line x1="264" y1="120" x2="264" y2="146" stroke="#059669" stroke-width="1.8"/>
+              <polygon points="264,150 259,141 269,141" fill="#059669"/>
+              <text x="290" y="138" fill="#065f46" font-size="9.5" font-weight="bold">g_m·v_gs</text>
+              <line x1="264" y1="160" x2="264" y2="204" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- r_d, R_D, R_load -->
+              <line x1="352" y1="76" x2="352" y2="204" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="345" y="114" width="14" height="48" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="352" y="106" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">r_d</text>
+              <line x1="396" y1="76" x2="396" y2="204" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="389" y="114" width="14" height="48" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="396" y="106" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">R_D</text>
+              <circle cx="442" cy="76" r="3.5" fill="#0284c7"/>
+              <text x="458" y="80" fill="#0284c7" font-size="10.5" font-weight="bold">v_o</text>
+            </svg>
+            <div class="svg-caption">Infinite Gate-Source impedance gives R<sub>i</sub> ≈ R1 = 1.8 MΩ; R<sub>o</sub> = R<sub>D</sub> ∥ r<sub>d</sub>; A<sub>v</sub> = −g<sub>m</sub>(R<sub>D</sub> ∥ r<sub>d</sub> ∥ R<sub>load</sub>).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulas & Procedure -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">4. Key Design &amp; Measurement Formulas</div></div>
+          <div class="formula-box" style="margin-top:0;">
+            <strong>Self-Bias:</strong> V<sub>GS</sub> = −I<sub>D</sub>·R<sub>S</sub>, &nbsp; I<sub>D</sub> = I<sub>DSS</sub>(1 − V<sub>GS</sub>/V<sub>P</sub>)²(1 + λV<sub>DS</sub>)<br/>
+            <strong>Transconductance:</strong> g<sub>m</sub> = (2I<sub>DSS</sub>/|V<sub>P</sub>|)·(1 − V<sub>GS</sub>/V<sub>P</sub>), &nbsp; r<sub>d</sub> = 1/(λ·I<sub>D</sub>)<br/>
+            <strong>Midband Gain:</strong> C<sub>S</sub> ON ⇒ −g<sub>m</sub>R<sub>ac</sub> &nbsp;|&nbsp; C<sub>S</sub> OFF ⇒ −g<sub>m</sub>R<sub>ac</sub>/(1 + g<sub>m</sub>R<sub>S</sub>)<br/>
+            <strong>Half-Voltage R<sub>o</sub> Method:</strong> Vary R<sub>load</sub> until V<sub>o,loaded</sub> = V<sub>o,open</sub>/2 ⇒ R<sub>o</sub> = R<sub>load</sub>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li>Connect the BFW11 Common Source circuit with $V_{DD} = 12\text{ V}$ and adjust $R_S$ until the DVM reads $V_{DS} = 6.0\text{ V}$.</li>
+            <li>Set input $V_s = 50\text{ mV}_{pp}$ at $1\text{ kHz}$ and observe $V_s$ and $V_o$ ($180^\circ$ inverted) on the CRO.</li>
+            <li>Keeping $V_s$ constant, sweep frequency from $100\text{ Hz}$ to $5\text{ MHz}$ and record $V_o$ and Gain (dB).</li>
+            <li>Plot Gain (dB) vs. Frequency to determine $f_L, f_H, BW$, and $GBWP$, and verify $R_o$ using the Half-Voltage load method.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">6. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-workbench">
+        <!-- Left Controls Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">JFET Amplifier Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>JFET Device Preset</span></div>
+            <select id="selDev" class="styled-select" style="margin-bottom:8px;">
+              <option value="BFW11">BFW11 (Default: IDSS=6.0mA, VP=−3.5V)</option>
+              <option value="BFW10">BFW10 (High IDSS: 10.0mA, VP=−4.0V)</option>
+              <option value="2N5457">2N5457 (General: IDSS=4.0mA, VP=−2.5V)</option>
+            </select>
+            <div class="control-label"><span>Supply Voltage V<sub>DD</sub> (6–18 V)</span><span class="mono" id="lblVdd">12.0 V</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngVdd" min="6" max="18" step="0.5" value="12" />
+              <input type="number" id="numVdd" min="6" max="18" step="0.5" value="12" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Drain Resistor R<sub>D</sub> (1.0–10.0 kΩ)</span><span class="mono" id="lblRd">5.6 kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:8px;">
+              <input type="range" id="rngRd" min="1.0" max="10.0" step="0.1" value="5.6" />
+              <input type="number" id="numRd" min="1.0" max="10.0" step="0.1" value="5.6" />
+            </div>
+            <div class="control-label"><span>Self-Bias R<sub>S</sub> (0.2–6.0 kΩ)</span><span class="mono" style="color:var(--amber);" id="lblRs">2.20 kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:7px;">
+              <input type="range" id="rngRs" min="0.2" max="6.0" step="0.05" value="2.2" />
+              <input type="number" id="numRs" min="0.2" max="6.0" step="0.05" value="2.2" />
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnAutoRs" style="width:100%;">⚡ Auto-Tune R_S for V_DS = 6.0 V</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Source Bypass C<sub>S</sub> (10 µF)</span></div>
+            <div class="seg-group" style="margin-bottom:8px;">
+              <button type="button" class="seg-btn active cs-btn" data-cs="1">C_S ON (Bypassed)</button>
+              <button type="button" class="seg-btn cs-btn" data-cs="0">C_S OFF (Degenerated)</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="chkExtLoad" /> Connect External R<sub>load</sub>
+              </label>
+              <span class="mono" style="font-size:0.78rem;" id="lblRload">Open (CRO 1MΩ)</span>
+            </div>
+            <div class="control-input-row" id="rowRload" style="display:none;">
+              <input type="range" id="rngRload" min="1" max="100" step="0.5" value="5.0" />
+              <input type="number" id="numRload" min="1" max="100" step="0.5" value="5.0" />
+            </div>
+            <div class="half-v-box" id="halfVBox" style="display:none;"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Input V<sub>s</sub> (10–500 mV<sub>pp</sub>)</span><span class="mono" id="lblVs">50 mVpp</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVs" min="10" max="500" step="10" value="50" />
+              <input type="number" id="numVs" min="10" max="500" step="10" value="50" />
+            </div>
+            <div class="control-label"><span>Frequency f (10 Hz – 5 MHz Log)</span><span class="mono" style="color:var(--indigo);" id="lblFreq">1.00 kHz</span></div>
+            <div class="control-input-row" style="margin-bottom:7px;">
+              <input type="range" id="rngFreqLog" min="1.0" max="6.7" step="0.02" value="3.0" />
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm f-btn" data-f="100">100Hz</button>
+              <button type="button" class="btn btn-primary btn-sm f-btn" data-f="1000">1kHz</button>
+              <button type="button" class="btn btn-outline btn-sm f-btn" data-f="10000">10kHz</button>
+              <button type="button" class="btn btn-outline btn-sm f-btn" data-f="100000">100kHz</button>
+              <button type="button" class="btn btn-outline btn-sm f-btn" data-f="1000000">1MHz</button>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnRecord" style="flex:1;">+ Record Point</button>
+            <button type="button" class="btn btn-emerald" id="btnSweep">Auto-Sweep (16 pts)</button>
+            <button type="button" class="btn btn-outline" id="btnExportCsv">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline" id="btnClearTbl">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right Readouts, CRO, Live SVG & Observation Table -->
+        <div>
+          <!-- 6 Live DMM / Parameter Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Q-Point (V<sub>DS</sub> / I<sub>D</sub>)</div><div class="dmm-val emerald" id="mQpt">5.68V / 0.81mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">V<sub>GS</sub> &amp; Region</div><div class="dmm-val" id="mVgsReg">-1.78V (SAT)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Midband |A<sub>v</sub>|</div><div class="dmm-val amber" id="mAvMid">8.55× (18.6dB)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Gain &amp; Phase @ f</div><div class="dmm-val emerald" id="mGainF">18.6dB / 180°</div></div>
+            <div class="dmm-card"><div class="dmm-label">R<sub>i</sub> / R<sub>o</sub></div><div class="dmm-val" id="mRiRo">1.8M / 5.03kΩ</div></div>
+            <div class="dmm-card"><div class="dmm-label">BW / GBWP</div><div class="dmm-val amber" id="mBwGbwp">680k / 5.8M</div></div>
+          </div>
+
+          <div class="alert-banner" id="clipBanner">
+            ⚠ OUTPUT WAVEFORM CLIPPING DETECTED — Reduce V_s or Auto-Tune R_S for V_DS = 6.0 V!
+          </div>
+
+          <!-- Dual-Channel High-DPI CRO -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Dual-Channel Digital CRO (CH1 Amber: V<sub>s</sub> | CH2 Emerald: V<sub>o</sub>, 180° Inverted)</div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.78rem;">
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkCh1" checked /> CH1</label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkCh2" checked /> CH2</label>
+                <button type="button" class="btn btn-outline btn-sm" id="btnScaleMode">Auto-Scale</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPauseCro">⏸ Pause</button>
+              </div>
+            </div>
+            <div class="scope-wrap"><canvas id="croCanvas"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Live Animated Circuit Schematic SVG -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">Live Node Voltages &amp; C<sub>S</sub> State</div>
+                <span class="badge badge-ok" id="regBadge">SATURATION</span>
+              </div>
+              <div class="svg-frame" id="liveSvgBox" style="min-height:190px;"></div>
+            </div>
+
+            <!-- Observation Table -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title">Results Table (V<sub>in</sub> = <span id="tblVin">50</span> mV)</div>
+                <span class="mono" style="font-size:0.74rem; color:var(--text-light);" id="obsCount">0 rows</span>
+              </div>
+              <div class="table-wrap" style="max-height:198px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>Freq</th><th>V<sub>o</sub>(mV)</th><th>|A<sub>v</sub>|</th><th>dB</th><th>Phase</th></tr></thead>
+                  <tbody id="obsBody">
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-light);">Click "+ Record Point" or "Auto-Sweep (16 pts)".</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: BODE & LOAD LINE
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Semi-Log Bode Magnitude (10 Hz – 10 MHz)</div>
+            <span class="badge badge-info">Solid: Active | Dashed: Opposite C_S</span>
+          </div>
+          <div class="plot-wrap"><canvas id="bodeCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Overlays C<sub>S</sub> ON vs C<sub>S</sub> OFF with horizontal −3 dB line, f<sub>L</sub> &amp; f<sub>H</sub> markers, shaded Bandwidth zone, and live red frequency dot.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: JFET Drain Characteristics &amp; DC Load Line</div>
+            <span class="badge badge-ok">Live Q-Point &amp; Pinch-Off Locus</span>
+          </div>
+          <div class="plot-wrap"><canvas id="loadLineCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Family of BFW11 drain curves (V<sub>GS</sub> = 0 to −3 V), parabolic pinch-off locus shading Ohmic region, DC Load Line, and glowing live Q-point.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: NOTEBOOK CALC
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-amber btn-sm" id="btnRandomFault">🎲 Inject Random Fault</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Live Fault Symptom Readout Panel -->
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">Faulty V<sub>DS</sub></div><div class="dmm-val" id="fVds">5.68 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Faulty I<sub>D</sub></div><div class="dmm-val emerald" id="fId">0.81 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Faulty V<sub>D</sub></div><div class="dmm-val amber" id="fVd">7.46 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Faulty V<sub>S</sub></div><div class="dmm-val" id="fVs">1.78 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">CRO V<sub>o(pp)</sub></div><div class="dmm-val amber" id="fVo">90 mVpp</div></div>
+          <div class="dmm-card"><div class="dmm-label">Gain (dB)</div><div class="dmm-val emerald" id="fDb">5.1 dB</div></div>
+        </div>
+
+        <div class="scope-wrap mini"><canvas id="faultCroCanvas"></canvas></div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Fault #1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT JFET CS AMPLIFIER PHYSICS, CRO & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. JFET DEVICE MODELS & CIRCUIT CONSTANTS
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp8_theme";
+      const R1_OHM = 1.8e6;   // 1.8 MOhm gate resistor
+      const RSIG = 600;       // 600 Ohm function generator impedance
+      const C1 = 10e-6, C2 = 10e-6, CS = 10e-6, C_CRO = 15e-12;
+
+      const DEVICES = {
+        "BFW11":  { name: "BFW11",  IDSS: 6.0e-3,  VP: -3.5, lambda: 0.025, Cgs: 5.0e-12, Cgd: 2.5e-12 },
+        "BFW10":  { name: "BFW10",  IDSS: 10.0e-3, VP: -4.0, lambda: 0.020, Cgs: 5.0e-12, Cgd: 2.5e-12 },
+        "2N5457": { name: "2N5457", IDSS: 4.0e-3,  VP: -2.5, lambda: 0.020, Cgs: 4.5e-12, Cgd: 2.0e-12 }
+      };
+
+      const state = {
+        devKey: "BFW11",
+        Vdd: 12.0,
+        Rd_k: 5.6,
+        Rs_k: 2.2,
+        csOn: true,
+        extLoadOn: false,
+        rLoad_k: 5.0,
+        vsPP_mV: 50,
+        freqHz: 1000,
+        showCh1: true,
+        showCh2: true,
+        autoScale: true,
+        croPaused: false,
+        phaseAnim: 0,
+        obs: [],
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set(),
+        dc: {},
+        ac: {},
+        acAlt: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function formatFreq(f) {
+        if (f >= 1e6) return (f / 1e6).toFixed(2) + " MHz";
+        if (f >= 1e3) return (f / 1e3).toFixed(2) + " kHz";
+        return f.toFixed(1) + " Hz";
+      }
+
+      function par(a, b) {
+        if (!isFinite(a) || a <= 0) return b;
+        if (!isFinite(b) || b <= 0) return a;
+        return (a * b) / (a + b);
+      }
+      function par3(a, b, c) { return par(par(a, b), c); }
+
+      /** Exact N-Channel JFET Drain Current I_D (Amperes) */
+      function jfetId_A(dev, vgs, vds) {
+        if (vds <= 0 || vgs <= dev.VP) return 0;
+        const vdsSat = vgs - dev.VP;
+        const clm = 1 + dev.lambda * vds;
+        if (vds < vdsSat) {
+          const term = 2 * (1 - vgs / dev.VP) * (vds / Math.abs(dev.VP)) - Math.pow(vds / dev.VP, 2);
+          return Math.max(0, dev.IDSS * term * clm);
+        }
+        return Math.max(0, dev.IDSS * Math.pow(1 - vgs / dev.VP, 2) * clm);
+      }
+
+      /** Exact DC Self-Bias Solver via 65-step bisection */
+      function solveDC(devKey, Vdd, Rd_k, Rs_k) {
+        const dev = DEVICES[devKey];
+        const RD = Rd_k * 1000, RS = Rs_k * 1000;
+        const idMax = Math.min(Vdd / (RD + RS), RS > 0 ? Math.abs(dev.VP) / RS : dev.IDSS * 1.5);
+        let lo = 0, hi = Math.max(1e-6, idMax);
+        for (let i = 0; i < 65; i++) {
+          const mid = 0.5 * (lo + hi);
+          const vgs = -mid * RS;
+          const vds = Math.max(0, Vdd - mid * (RD + RS));
+          if (jfetId_A(dev, vgs, vds) > mid) lo = mid; else hi = mid;
+        }
+        const ID = 0.5 * (lo + hi);
+        const VS = ID * RS;
+        const VGS = -VS;
+        const VD = Vdd - ID * RD;
+        const VDS = Math.max(0, VD - VS);
+        const vdsSat = Math.max(0, VGS - dev.VP);
+
+        let region = "Saturation (Active)", regShort = "SAT";
+        if (VGS <= dev.VP + 1e-4 || ID < 1e-7) { region = "Cutoff"; regShort = "CUT"; }
+        else if (VDS < vdsSat) { region = "Ohmic (Triode)"; regShort = "OHM"; }
+
+        const gm0 = (2 * dev.IDSS) / Math.abs(dev.VP);
+        let gm = 0;
+        if (regShort === "SAT") gm = gm0 * Math.max(0, 1 - VGS / dev.VP) * (1 + dev.lambda * VDS);
+        else if (regShort === "OHM") gm = gm0 * (VDS / Math.abs(dev.VP));
+        const rd = 1 / (dev.lambda * Math.max(ID, 1e-6));
+
+        return { dev, ID, ID_mA: ID * 1000, VS, VGS, VD, VDS, vdsSat, region, regShort, gm0, gm, rd };
+      }
+
+      /** Exact Complex Transfer Function & Frequency Response Solver */
+      function solveAC(dc, Rd_k, Rs_k, rLoadOhm, csOn) {
+        const RD = Rd_k * 1000, RS = Rs_k * 1000;
+        const Ri = R1_OHM;
+        const Ro = par(RD, dc.rd);
+        const Rac = par(Ro, rLoadOhm);
+
+        const AvMid = csOn ? -(dc.gm * Rac) : -(dc.gm * Rac) / (1 + dc.gm * RS);
+        const absMid = Math.abs(AvMid);
+        const AvMidDb = 20 * Math.log10(Math.max(1e-6, absMid));
+
+        // Low-frequency poles & zero
+        const fL1 = 1 / (2 * Math.PI * (RSIG + Ri) * C1);
+        const fL2 = 1 / (2 * Math.PI * (Ro + rLoadOhm) * C2);
+        const fZ  = 1 / (2 * Math.PI * RS * CS);
+        const fLS = (csOn && dc.gm > 1e-6) ? 1 / (2 * Math.PI * par(RS, 1 / dc.gm) * CS) : 0;
+
+        // High-frequency Miller pole (open-circuit time constants)
+        const dev = dc.dev;
+        const C_miller_in = dev.Cgs + dev.Cgd * (1 + absMid);
+        const C_out = dev.Cgd + C_CRO;
+        // Effective source + stray resistance (~3.5 kOhm including probe/gen) + drain node time constant
+        const tauH = (RSIG * C_miller_in) + (Rac * (C_out + dev.Cgd));
+        const fH = 1 / (2 * Math.PI * Math.max(1e-11, tauH));
+
+        // Exact Complex H(f) evaluator
+        function evalAt(f) {
+          if (absMid < 1e-6) return { mag: 0, dB: -60, phaseDeg: 180 };
+          // C1 & C2 high-pass factors: j(f/fL) / (1 + j(f/fL))
+          const m1 = (f / fL1) / Math.sqrt(1 + (f / fL1) ** 2);
+          const p1 = Math.atan(fL1 / f);
+          const m2 = (f / fL2) / Math.sqrt(1 + (f / fL2) ** 2);
+          const p2 = Math.atan(fL2 / f);
+
+          // CS pole-zero factor when CS ON: (1 + j*f/fZ) / (1 + j*f/fLS) * (fZ/fLS) = (1 + j*f/fZ)/(1 + j*f/fLS) normalized to 1 at midband
+          let mS = 1, pS = 0;
+          if (csOn && fLS > 0) {
+            const numMag = Math.sqrt(1 + (f / fZ) ** 2);
+            const denMag = Math.sqrt(1 + (f / fLS) ** 2);
+            mS = (fZ / fLS) * (numMag / denMag);
+            pS = Math.atan(f / fZ) - Math.atan(f / fLS);
+          }
+
+          // High-freq pole
+          const mH = 1 / Math.sqrt(1 + (f / fH) ** 2);
+          const pH = -Math.atan(f / fH);
+
+          const mag = absMid * m1 * m2 * mS * mH;
+          const dB = 20 * Math.log10(Math.max(1e-6, mag));
+          const phaseDeg = 180 + (p1 + p2 + pS + pH) * (180 / Math.PI);
+          return { mag, dB, phaseDeg };
+        }
+
+        // Exact numerical -3 dB lower cutoff fL
+        let fL = fL2;
+        if (absMid > 1e-5) {
+          const target = absMid / Math.SQRT2;
+          let lo = 0.05, hi = Math.max(1000, fLS * 4, fL2 * 4);
+          for (let i = 0; i < 45; i++) {
+            const mid = 0.5 * (lo + hi);
+            if (evalAt(mid).mag < target) lo = mid; else hi = mid;
+          }
+          fL = 0.5 * (lo + hi);
+        }
+
+        const BW = Math.max(0, fH - fL);
+        const GBWP = absMid * BW;
+        return { Ri, Ro, Rac, AvMid, absMid, AvMidDb, fL1, fL2, fLS, fL, fH, BW, GBWP, C_miller_in, evalAt };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+        if (document.getElementById("tab5").classList.contains("active")) requestAnimationFrame(drawFaultMiniCRO);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") requestAnimationFrame(() => requestAnimationFrame(renderFaultScenario));
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 EXPANDABLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. How does self-biasing work in a JFET Common Source amplifier?", a: "Drain current I_D flowing through source resistor R_S creates a positive voltage V_S = I_D·R_S. Since the gate is at 0 V DC through R1 (I_G ≈ 0), V_GS = V_G − V_S = −I_D·R_S automatically reverse-biases the gate-source junction." },
+        { q: "2. Why is a very large gate resistor R1 = 1.8 MΩ used?", a: "R1 provides a DC return path to ground (keeping V_G = 0 V) while preserving the JFET's extremely high AC input impedance (R_i ≈ R1 = 1.8 MΩ)." },
+        { q: "3. What is the role of the source bypass capacitor C_S (10 µF)?", a: "C_S shorts R_S to ground for AC signals, eliminating AC negative feedback (source degeneration) so the amplifier achieves full midband voltage gain |A_v| = g_m·R_ac." },
+        { q: "4. Why does a Common Source amplifier invert the input signal by 180°?", a: "A positive-going AC input v_gs makes V_GS less negative, increasing drain current i_d. The larger drop i_d·R_D pulls the drain voltage v_o = V_DD − i_d·R_D downward (180° out of phase)." },
+        { q: "5. How does the Miller Effect limit the upper cutoff frequency f_H?", a: "The gate-to-drain capacitance C_gd is connected between input and inverted output, so it appears at the input magnified by (1 + |A_v|): C_miller = C_gd(1 + |A_v|), causing high-frequency roll-off." },
+        { q: "6. Why does a JFET amplifier have much higher input impedance than a BJT CE amplifier?", a: "A JFET's gate-source P-N junction is reverse-biased (drawing negligible gate current), whereas a BJT's base-emitter junction is forward-biased (low r_π)." },
+        { q: "7. Explain the Half-Voltage method for measuring Output Resistance (R_o).", a: "Measure open-circuit output V_o,open. Connect a variable load R_load across the output and adjust it until V_o,loaded = V_o,open / 2. By voltage division, R_o = R_load." },
+        { q: "8. Compare a BJT CE amplifier with a JFET CS amplifier in terms of gain and input impedance.", a: "A BJT CE amplifier provides much higher voltage gain (higher g_m) but lower input impedance (few kΩ). A JFET CS amplifier has moderate voltage gain (~5–15×) but ultra-high input impedance (MΩ range) and lower noise." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE SVG & DUAL-CHANNEL CRO
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(200, rect.height || 305);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function renderLiveSVG() {
+        const d = state.dc;
+        const regCol = d.regShort === "SAT" ? "#059669" : (d.regShort === "OHM" ? "#d97706" : "#dc2626");
+        const rb = document.getElementById("regBadge");
+        rb.textContent = d.region.toUpperCase();
+        rb.className = "badge " + (d.regShort === "SAT" ? "badge-ok" : (d.regShort === "OHM" ? "badge-warn" : "badge-danger"));
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 380 185" width="100%" height="182">
+            <line x1="145" y1="18" x2="215" y2="18" stroke="#0f172a" stroke-width="2"/>
+            <text x="180" y="12" text-anchor="middle" fill="#d97706" font-family="monospace" font-size="9.5" font-weight="bold">+V_DD = ${state.Vdd.toFixed(1)}V</text>
+            <line x1="20" y1="170" x2="360" y2="170" stroke="#0f172a" stroke-width="2"/>
+            <!-- Input & R1 -->
+            <line x1="28" y1="92" x2="162" y2="92" stroke="#4f46e5" stroke-width="2"/>
+            <text x="26" y="84" fill="#4f46e5" font-family="monospace" font-size="8.5" font-weight="bold">V_s</text>
+            <line x1="102" y1="92" x2="102" y2="170" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="96" y="116" width="12" height="32" rx="2" fill="#fff" stroke="#0f172a"/>
+            <text x="90" y="135" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="8">1.8M</text>
+            <!-- BFW11 JFET -->
+            <circle cx="174" cy="92" r="18" fill="#f8fafc" stroke="${regCol}" stroke-width="2"/>
+            <line x1="168" y1="78" x2="168" y2="106" stroke="#0f172a" stroke-width="2.5"/>
+            <line x1="162" y1="92" x2="168" y2="92" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="168,92 161,88 161,96" fill="#0f172a"/>
+            <line x1="168" y1="82" x2="182" y2="82" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="168" y1="102" x2="182" y2="102" stroke="#0f172a" stroke-width="1.8"/>
+            <!-- RD & RS -->
+            <line x1="182" y1="18" x2="182" y2="82" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="176" y="30" width="12" height="28" rx="2" fill="#fff" stroke="#0f172a"/>
+            <text x="171" y="47" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="8">${state.Rd_k.toFixed(1)}k</text>
+            <line x1="182" y1="102" x2="182" y2="170" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="176" y="128" width="12" height="26" rx="2" fill="#fffbeb" stroke="#d97706"/>
+            <text x="171" y="145" text-anchor="end" fill="#b45309" font-family="monospace" font-size="8">${state.Rs_k.toFixed(2)}k</text>
+            <!-- Switchable CS -->
+            <circle cx="182" cy="116" r="2.8" fill="#059669"/>
+            <polyline points="182,116 232,116 232,130" fill="none" stroke="${state.csOn ? '#059669' : '#94a3b8'}" stroke-width="1.8"/>
+            ${state.csOn
+              ? '<line x1="232" y1="130" x2="232" y2="142" stroke="#059669" stroke-width="2.2"/>'
+              : '<line x1="232" y1="130" x2="243" y2="140" stroke="#dc2626" stroke-width="2.2"/>'}
+            <line x1="223" y1="144" x2="241" y2="144" stroke="${state.csOn ? '#059669' : '#94a3b8'}" stroke-width="2.2"/>
+            <line x1="223" y1="150" x2="241" y2="150" stroke="${state.csOn ? '#059669' : '#94a3b8'}" stroke-width="2.2"/>
+            <line x1="232" y1="150" x2="232" y2="170" stroke="${state.csOn ? '#059669' : '#94a3b8'}" stroke-width="1.8"/>
+            <text x="245" y="150" fill="${state.csOn ? '#059669' : '#dc2626'}" font-family="monospace" font-size="8.5" font-weight="bold">Cs ${state.csOn ? 'ON' : 'OFF'}</text>
+            <!-- Output -->
+            <line x1="182" y1="68" x2="262" y2="68" stroke="#0284c7" stroke-width="2"/>
+            <!-- Live Node Badges -->
+            <rect x="272" y="20" width="98" height="21" rx="4" fill="#fffbeb" stroke="#d97706"/>
+            <text x="321" y="34" text-anchor="middle" fill="#b45309" font-family="monospace" font-size="9" font-weight="bold">V_D: ${d.VD.toFixed(2)}V</text>
+            <rect x="272" y="48" width="98" height="21" rx="4" fill="#ecfdf5" stroke="#059669"/>
+            <text x="321" y="62" text-anchor="middle" fill="#065f46" font-family="monospace" font-size="9" font-weight="bold">V_S: ${d.VS.toFixed(2)}V</text>
+            <rect x="272" y="76" width="98" height="21" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+            <text x="321" y="90" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="9" font-weight="bold">VGS:${d.VGS.toFixed(2)}V</text>
+            <rect x="272" y="104" width="98" height="21" rx="4" fill="#f0f9ff" stroke="#0284c7"/>
+            <text x="321" y="118" text-anchor="middle" fill="#0284c7" font-family="monospace" font-size="9" font-weight="bold">I_D:${d.ID_mA.toFixed(2)}mA</text>
+          </svg>
+        `;
+      }
+
+      function updateAll() {
+        const rLoadOhm = state.extLoadOn ? state.rLoad_k * 1000 : 1e6;
+        document.getElementById("rowRload").style.display = state.extLoadOn ? "flex" : "none";
+        document.getElementById("halfVBox").style.display = state.extLoadOn ? "block" : "none";
+
+        document.getElementById("lblVdd").textContent = state.Vdd.toFixed(1) + " V";
+        document.getElementById("rngVdd").value = state.Vdd; document.getElementById("numVdd").value = state.Vdd.toFixed(1);
+        document.getElementById("lblRd").textContent = state.Rd_k.toFixed(1) + " kΩ";
+        document.getElementById("rngRd").value = state.Rd_k; document.getElementById("numRd").value = state.Rd_k.toFixed(1);
+        document.getElementById("lblRs").textContent = state.Rs_k.toFixed(2) + " kΩ";
+        document.getElementById("rngRs").value = state.Rs_k; document.getElementById("numRs").value = state.Rs_k.toFixed(2);
+        document.getElementById("lblRload").textContent = state.extLoadOn ? state.rLoad_k.toFixed(1) + " kΩ" : "Open (CRO 1MΩ)";
+        document.getElementById("rngRload").value = state.rLoad_k; document.getElementById("numRload").value = state.rLoad_k.toFixed(1);
+        document.getElementById("lblVs").textContent = state.vsPP_mV + " mVpp";
+        document.getElementById("rngVs").value = state.vsPP_mV; document.getElementById("numVs").value = state.vsPP_mV;
+        document.getElementById("tblVin").textContent = state.vsPP_mV;
+        document.getElementById("lblFreq").textContent = formatFreq(state.freqHz);
+
+        state.dc = solveDC(state.devKey, state.Vdd, state.Rd_k, state.Rs_k);
+        state.ac = solveAC(state.dc, state.Rd_k, state.Rs_k, rLoadOhm, state.csOn);
+        state.acAlt = solveAC(state.dc, state.Rd_k, state.Rs_k, rLoadOhm, !state.csOn);
+        const gf = state.ac.evalAt(state.freqHz);
+
+        // Half-Voltage Ro Helper Badge
+        if (state.extLoadOn) {
+          const acOpen = solveAC(state.dc, state.Rd_k, state.Rs_k, 1e6, state.csOn);
+          const voOpen = state.vsPP_mV * acOpen.absMid;
+          const voLoaded = state.vsPP_mV * state.ac.absMid;
+          const ratio = voOpen > 1e-4 ? (voLoaded / voOpen) * 100 : 0;
+          const match = Math.abs(ratio - 50) < 3.5 ? " ✓ MATCH (R_load ≈ R_o!)" : "";
+          document.getElementById("halfVBox").textContent =
+            `Half-Voltage Ro Test: Vo_open=${voOpen.toFixed(0)}mV | Vo_loaded=${voLoaded.toFixed(0)}mV (${ratio.toFixed(1)}%)${match}`;
+        }
+
+        // 6 Live DMM Cards
+        document.getElementById("mQpt").textContent    = `${state.dc.VDS.toFixed(2)}V / ${state.dc.ID_mA.toFixed(2)}mA`;
+        document.getElementById("mVgsReg").textContent = `${state.dc.VGS.toFixed(2)}V (${state.dc.regShort})`;
+        document.getElementById("mAvMid").textContent  = `${state.ac.absMid.toFixed(2)}× (${state.ac.AvMidDb.toFixed(1)}dB)`;
+        document.getElementById("mGainF").textContent  = `${gf.dB.toFixed(1)}dB / ${gf.phaseDeg.toFixed(0)}°`;
+        document.getElementById("mRiRo").textContent   = `1.8M / ${(state.ac.Ro/1000).toFixed(2)}kΩ`;
+        document.getElementById("mBwGbwp").textContent = `${formatFreq(state.ac.BW)} / ${formatFreq(state.ac.GBWP)}`;
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Auto-Tune RS for VDS = 6.0 V
+      document.getElementById("btnAutoRs").addEventListener("click", () => {
+        const target = state.Vdd / 2;
+        let lo = 0.2, hi = 6.0;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          const d = solveDC(state.devKey, state.Vdd, state.Rd_k, mid);
+          if (d.VDS < target) lo = mid; else hi = mid;
+        }
+        state.Rs_k = parseFloat((0.5 * (lo + hi)).toFixed(2));
+        updateAll();
+        showToast(`Auto-tuned R_S = ${state.Rs_k.toFixed(2)} kΩ for V_DS ≈ ${target.toFixed(1)} V.`);
+      });
+
+      // Bind Controls
+      document.getElementById("selDev").addEventListener("change", e => { state.devKey = e.target.value; updateAll(); });
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngVdd", "numVdd", "Vdd", 6, 18);
+      bindPair("rngRd", "numRd", "Rd_k", 1.0, 10.0);
+      bindPair("rngRs", "numRs", "Rs_k", 0.2, 6.0);
+      bindPair("rngRload", "numRload", "rLoad_k", 1.0, 100.0);
+      bindPair("rngVs", "numVs", "vsPP_mV", 10, 500);
+      document.getElementById("rngFreqLog").addEventListener("input", e => { state.freqHz = Math.pow(10, parseFloat(e.target.value)); updateAll(); });
+
+      document.querySelectorAll(".cs-btn").forEach(b => b.addEventListener("click", () => {
+        state.csOn = b.dataset.cs === "1";
+        document.querySelectorAll(".cs-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+      document.getElementById("chkExtLoad").addEventListener("change", e => { state.extLoadOn = e.target.checked; updateAll(); });
+
+      document.querySelectorAll(".f-btn").forEach(b => b.addEventListener("click", () => {
+        state.freqHz = parseFloat(b.dataset.f);
+        document.getElementById("rngFreqLog").value = Math.log10(state.freqHz).toFixed(2);
+        document.querySelectorAll(".f-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      document.getElementById("chkCh1").addEventListener("change", e => { state.showCh1 = e.target.checked; });
+      document.getElementById("chkCh2").addEventListener("change", e => { state.showCh2 = e.target.checked; });
+      document.getElementById("btnScaleMode").addEventListener("click", () => {
+        state.autoScale = !state.autoScale;
+        document.getElementById("btnScaleMode").textContent = state.autoScale ? "Auto-Scale" : "Fixed V/div";
+      });
+      document.getElementById("btnPauseCro").addEventListener("click", () => {
+        state.croPaused = !state.croPaused;
+        document.getElementById("btnPauseCro").textContent = state.croPaused ? "▶ Run" : "⏸ Pause";
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.devKey = "BFW11"; state.Vdd = 12.0; state.Rd_k = 5.6; state.Rs_k = 2.2;
+        state.csOn = true; state.extLoadOn = false; state.rLoad_k = 5.0; state.vsPP_mV = 50; state.freqHz = 1000;
+        document.getElementById("selDev").value = "BFW11";
+        document.getElementById("chkExtLoad").checked = false;
+        document.getElementById("rngFreqLog").value = 3.0;
+        document.querySelector('.cs-btn[data-cs="1"]').click();
+        document.querySelector('.f-btn[data-f="1000"]').click();
+        updateAll(); showToast("Reset to NITW Manual Defaults (BFW11, V_DD=12V, R_D=5.6kΩ, R_S=2.2kΩ).");
+      });
+
+      // Dual-Channel High-DPI CRO
+      function drawScope() {
+        const canvas = document.getElementById("croCanvas");
+        if (!canvas || !document.getElementById("tab2").classList.contains("active")) {
+          requestAnimationFrame(drawScope);
+          return;
+        }
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        for (let j = 1; j < 8; j++) { const y = (h/8)*j; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const gf = state.ac.evalAt(state.freqHz);
+        const vinPk = (state.vsPP_mV * 1e-3) / 2;
+        const voutPkIdeal = vinPk * gf.mag;
+
+        const posLim = Math.max(0.05, state.Vdd - state.dc.VD);
+        const negLim = Math.max(0.05, state.dc.VDS - state.dc.vdsSat);
+        let clipped = state.dc.regShort !== "SAT";
+
+        const ch1Scale = state.autoScale ? (h * 0.18) / Math.max(0.005, vinPk) : (h * 0.35) / 0.25;
+        const dispPk = Math.max(0.05, Math.min(voutPkIdeal, Math.max(posLim, negLim, 0.25)));
+        const ch2Scale = state.autoScale ? (h * 0.36) / dispPk : (h * 0.36) / 3.0;
+        const phaseRad = (gf.phaseDeg * Math.PI) / 180;
+        if (!state.croPaused) state.phaseAnim = (state.phaseAnim + 0.035) % (Math.PI * 2);
+
+        if (state.showCh1) {
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for (let px = 0; px <= w; px += 2) {
+            const t = (px / w) * 2.5 * Math.PI * 2 - state.phaseAnim;
+            const py = h / 2 - (vinPk * Math.sin(t)) * ch1Scale;
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        if (state.showCh2) {
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let px = 0; px <= w; px += 2) {
+            const t = (px / w) * 2.5 * Math.PI * 2 - state.phaseAnim;
+            let v = voutPkIdeal * Math.sin(t + phaseRad);
+            if (v > posLim) { v = posLim; clipped = true; }
+            if (v < -negLim) { v = -negLim; clipped = true; }
+            const py = h / 2 - v * ch2Scale;
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        document.getElementById("clipBanner").classList.toggle("show", clipped);
+        const voDispPP = (Math.min(voutPkIdeal, posLim) + Math.min(voutPkIdeal, negLim)) * 1000;
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(`CH1 Vs: ${state.vsPP_mV} mVpp`, 10, 18);
+        ctx.fillStyle = "#34d399"; ctx.fillText(`CH2 Vo: ${voDispPP >= 1000 ? (voDispPP/1000).toFixed(2)+' Vpp' : voDispPP.toFixed(0)+' mVpp'} (${gf.phaseDeg.toFixed(0)}°)`, 150, 18);
+
+        requestAnimationFrame(drawScope);
+      }
+
+      // Observation Table & CSV Export
+      function renderObs() {
+        document.getElementById("obsCount").textContent = state.obs.length + " rows";
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color:var(--text-light);">Click "+ Record Point" or "Auto-Sweep (16 pts)".</td></tr>'
+          : state.obs.map(r => `<tr><td class="mono">${formatFreq(r.f)}</td><td class="mono">${r.vo.toFixed(1)}</td><td class="mono">${r.av.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.db.toFixed(1)}</td><td class="mono">${r.ph.toFixed(0)}°</td></tr>`).join("");
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        const gf = state.ac.evalAt(state.freqHz);
+        state.obs.push({ f: state.freqHz, vi: state.vsPP_mV, vo: state.vsPP_mV * gf.mag, av: gf.mag, db: gf.dB, ph: gf.phaseDeg });
+        renderObs(); showToast("Recorded frequency point.");
+      });
+
+      document.getElementById("btnSweep").addEventListener("click", () => {
+        state.obs = [];
+        [100, 200, 300, 400, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 5000000].forEach(f => {
+          const g = state.ac.evalAt(f);
+          state.obs.push({ f, vi: state.vsPP_mV, vo: state.vsPP_mV * g.mag, av: g.mag, db: g.dB, ph: g.phaseDeg });
+        });
+        renderObs(); showToast("Auto-swept 16 manual frequency points (100 Hz – 5 MHz).");
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "Frequency (Hz),Vin (mVpp),Vo (mVpp),Gain |Av|,Gain (dB),Phase (deg)\n";
+        state.obs.forEach(r => csv += `${r.f},${r.vi},${r.vo.toFixed(2)},${r.av.toFixed(3)},${r.db.toFixed(2)},${r.ph.toFixed(1)}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "BE_Exp8_JFET_CS_Amplifier.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported BE_Exp8_JFET_CS_Amplifier.csv");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: BODE MAGNITUDE & JFET DRAIN LOAD LINE PLOTS
+         ----------------------------------------------------------------------- */
+      function drawBodePlot() {
+        const canvas = document.getElementById("bodeCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 22, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const logMin = 1, logMax = 7, yMin = -15, yMax = 30;
+        const xToPx = lf => padL + ((lf - logMin) / (logMax - logMin)) * pw;
+        const yToPx = db => padT + ph - ((Math.max(yMin, Math.min(yMax, db)) - yMin) / (yMax - yMin)) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Shaded Bandwidth Zone
+        const xFl = xToPx(Math.max(logMin, Math.min(logMax, Math.log10(Math.max(10, state.ac.fL)))));
+        const xFh = xToPx(Math.max(logMin, Math.min(logMax, Math.log10(Math.min(1e7, state.ac.fH)))));
+        ctx.fillStyle = isDark ? "rgba(16, 185, 129, 0.09)" : "rgba(5, 150, 105, 0.08)";
+        ctx.fillRect(xFl, padT, Math.max(0, xFh - xFl), ph);
+
+        // Grid
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        const decs = ["10Hz", "100Hz", "1kHz", "10kHz", "100kHz", "1MHz", "10MHz"];
+        for (let d = 1; d <= 7; d++) {
+          const px = xToPx(d);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(decs[d - 1], px, h - padB + 15);
+        }
+        for (let db = -10; db <= yMax; db += 10) {
+          const py = yToPx(db);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(db + "dB", padL - 6, py + 4);
+        }
+
+        // Opposite CS State (Dashed Amber)
+        ctx.strokeStyle = "#f59e0b"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let lf = logMin; lf <= logMax; lf += 0.04) {
+          const g = state.acAlt.evalAt(Math.pow(10, lf));
+          const px = xToPx(lf), py = yToPx(g.dB);
+          if (lf === logMin) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Active Curve (Solid Indigo)
+        ctx.strokeStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        for (let lf = logMin; lf <= logMax; lf += 0.03) {
+          const g = state.ac.evalAt(Math.pow(10, lf));
+          const px = xToPx(lf), py = yToPx(g.dB);
+          if (lf === logMin) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // -3 dB Cutoff Line & fL/fH Markers
+        const db3 = state.ac.AvMidDb - 3.0;
+        if (db3 > yMin) {
+          ctx.strokeStyle = "#dc2626"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(padL, yToPx(db3)); ctx.lineTo(w - padR, yToPx(db3));
+          ctx.moveTo(xFl, yToPx(db3)); ctx.lineTo(xFl, h - padB);
+          ctx.moveTo(xFh, yToPx(db3)); ctx.lineTo(xFh, h - padB);
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#dc2626"; ctx.font = "bold 9.5px monospace";
+          ctx.textAlign = "left"; ctx.fillText("fL", xFl + 3, yToPx(db3) + 12);
+          ctx.textAlign = "right"; ctx.fillText("fH", xFh - 3, yToPx(db3) + 12);
+        }
+
+        // Live Red Frequency Dot
+        const curG = state.ac.evalAt(state.freqHz);
+        ctx.beginPath(); ctx.arc(xToPx(Math.log10(state.freqHz)), yToPx(curG.dB), 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      function drawLoadLinePlot() {
+        const canvas = document.getElementById("loadLineCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 22, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const dev = state.dc.dev;
+        const vMax = Math.max(14, Math.ceil(state.Vdd + 2));
+        const iMax = Math.ceil(dev.IDSS * 1000 * 1.25);
+        const xToPx = v => padL + (Math.min(vMax, Math.max(0, v)) / vMax) * pw;
+        const yToPx = im => padT + ph - (Math.min(iMax, Math.max(0, im)) / iMax) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Shaded Ohmic Region (left of pinch-off locus)
+        ctx.fillStyle = isDark ? "rgba(245, 158, 11, 0.11)" : "rgba(245, 158, 11, 0.13)";
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(0));
+        for (let v = 0; v <= Math.abs(dev.VP); v += 0.1) {
+          const idSat_mA = dev.IDSS * 1000 * Math.pow(v / Math.abs(dev.VP), 2) * (1 + dev.lambda * v);
+          ctx.lineTo(xToPx(v), yToPx(idSat_mA));
+        }
+        ctx.lineTo(xToPx(0), padT);
+        ctx.closePath();
+        ctx.fill();
+
+        // Grid
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        for (let v = 0; v <= vMax; v += 3) {
+          const px = xToPx(v); ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - padB + 15);
+        }
+        const iStep = iMax > 8 ? 2 : 1;
+        for (let im = 0; im <= iMax; im += iStep) {
+          const py = yToPx(im); ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", padL - 6, py + 4);
+        }
+
+        // Family of BFW11 Drain Curves (0 to -3V in 0.5V steps)
+        [0, -0.5, -1.0, -1.5, -2.0, -2.5, -3.0].forEach((vgs, idx) => {
+          if (vgs <= dev.VP) return;
+          ctx.strokeStyle = idx % 2 === 0 ? (isDark ? "#64748b" : "#94a3b8") : (isDark ? "#475569" : "#cbd5e1");
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let v = 0; v <= vMax; v += 0.15) {
+            const im = jfetId_A(dev, vgs, v) * 1000;
+            const px = xToPx(v), py = yToPx(im);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+
+        // DC Load Line: (0, VDD/(RD+RS)) to (VDD, 0)
+        const idLL_mA = (state.Vdd / ((state.Rd_k + state.Rs_k) * 1000)) * 1000;
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(idLL_mA));
+        ctx.lineTo(xToPx(state.Vdd), yToPx(0));
+        ctx.stroke();
+
+        // Live Q-Point Marker
+        const qx = xToPx(state.dc.VDS), qy = yToPx(state.dc.ID_mA);
+        ctx.beginPath(); ctx.arc(qx, qy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#10b981"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a"; ctx.font = "bold 10px monospace"; ctx.textAlign = "left";
+        ctx.fillText(`Q(${state.dc.VDS.toFixed(1)}V, ${state.dc.ID_mA.toFixed(2)}mA)`, qx + 9, qy - 6);
+      }
+
+      function drawTab3Plots() { drawBodePlot(); drawLoadLinePlot(); }
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab5").classList.contains("active")) drawFaultMiniCRO();
+      });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const d = state.dc, a = state.ac;
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 8: ${d.dev.name} JFET Common Source Amplifier — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. DC Self-Bias Q-Point (V<sub>DD</sub> = ${state.Vdd.toFixed(1)}V, R<sub>D</sub> = ${state.Rd_k.toFixed(1)}kΩ, R<sub>S</sub> = ${state.Rs_k.toFixed(2)}kΩ):</div>
+            <div class="nb-eq">
+              I<sub>D</sub> = <span class="nb-box">${d.ID_mA.toFixed(2)} mA</span>, &nbsp;
+              V<sub>S</sub> = I<sub>D</sub>·R<sub>S</sub> = <strong>${d.VS.toFixed(2)} V</strong> &nbsp;⇒&nbsp;
+              V<sub>GS</sub> = −V<sub>S</sub> = <strong>${d.VGS.toFixed(2)} V</strong><br/>
+              V<sub>D</sub> = V<sub>DD</sub> − I<sub>D</sub>·R<sub>D</sub> = <strong>${d.VD.toFixed(2)} V</strong> &nbsp;⇒&nbsp;
+              V<sub>DS</sub> = V<sub>D</sub> − V<sub>S</sub> = <span class="nb-box ${d.regShort==='SAT'?'':'warn'}">${d.VDS.toFixed(2)} V (${d.region})</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Small-Signal JFET Parameters (I<sub>DSS</sub> = ${(d.dev.IDSS*1000).toFixed(1)}mA, V<sub>P</sub> = ${d.dev.VP}V):</div>
+            <div class="nb-eq">
+              g<sub>m0</sub> = 2I<sub>DSS</sub>/|V<sub>P</sub>| = <strong>${(d.gm0*1000).toFixed(2)} mS</strong> &nbsp;|&nbsp;
+              g<sub>m</sub> = <strong>${(d.gm*1000).toFixed(2)} mS</strong> &nbsp;|&nbsp;
+              r<sub>d</sub> = 1/(λ·I<sub>D</sub>) = <strong>${(d.rd/1000).toFixed(1)} kΩ</strong><br/>
+              Effective AC Load R<sub>ac</sub> = R<sub>D</sub> ∥ r<sub>d</sub> ∥ R<sub>load</sub> = <strong>${(a.Rac/1000).toFixed(2)} kΩ</strong>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Midband Voltage Gain (C<sub>S</sub> = ${state.csOn ? 'ON — Bypassed' : 'OFF — Unbypassed'}):</div>
+            <div class="nb-eq">
+              ${state.csOn ? 'A<sub>v,mid</sub> = −g<sub>m</sub> · R<sub>ac</sub>' : 'A<sub>v,mid</sub> = −g<sub>m</sub> · R<sub>ac</sub> / (1 + g<sub>m</sub>·R<sub>S</sub>)'} =
+              <span class="nb-box">${a.AvMid.toFixed(2)} V/V (${a.AvMidDb.toFixed(1)} dB)</span> (180° Phase Shift)
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. Input Impedance (R<sub>i</sub>) &amp; Output Resistance (R<sub>o</sub>):</div>
+            <div class="nb-eq">
+              R<sub>i</sub> ≈ R<sub>1</sub> = <span class="nb-box">1.80 MΩ</span> &nbsp;|&nbsp;
+              R<sub>o</sub> = R<sub>D</sub> ∥ r<sub>d</sub> = <span class="nb-box">${(a.Ro/1000).toFixed(2)} kΩ</span> (Half-Voltage R<sub>load</sub> = ${(a.Ro/1000).toFixed(2)} kΩ)
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">5. Cutoff Frequencies (f<sub>L</sub>, f<sub>H</sub>), Bandwidth &amp; GBWP:</div>
+            <div class="nb-eq">
+              f<sub>L</sub> = <strong>${formatFreq(a.fL)}</strong>, &nbsp; f<sub>H</sub> = <strong>${formatFreq(a.fH)}</strong> (Miller C<sub>in</sub> = ${(a.C_miller_in*1e12).toFixed(1)} pF)<br/>
+              Bandwidth BW = f<sub>H</sub> − f<sub>L</sub> = <span class="nb-box">${formatFreq(a.BW)}</span> &nbsp;|&nbsp;
+              GBWP = |A<sub>v,mid</sub>| × BW = <span class="nb-box">${formatFreq(a.GBWP)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. Source Bypass Capacitor (C_S) Open",
+          symptom: "DC node voltages are completely normal (V_DS = 5.68 V, I_D = 0.81 mA), but midband gain drops sharply from ~18.6 dB to ~5.1 dB.",
+          vds: "5.68 V", id: "0.81 mA", vd: "7.46 V", vs: "1.78 V", vo: "90 mVpp", db: "5.1 dB", amp: 0.12, clip: false,
+          options: ["Source Bypass Capacitor (C_S) Open", "Drain Resistor (R_D) Open", "Coupling Capacitor (C_1) Open", "JFET Drain-Source Shorted"],
+          ans: 0,
+          explain: "Correct! Opening C_S leaves R_S=2.2kΩ unbypassed for AC, causing source degeneration that reduces gain by (1 + g_m·R_S) while DC stays normal."
+        },
+        {
+          title: "2. Drain Resistor (R_D) Open",
+          symptom: "Drain voltage V_D = 0.00 V, I_D = 0.00 mA, V_S = 0.00 V, and AC output V_o = 0 mVpp.",
+          vds: "0.00 V", id: "0.00 mA", vd: "0.00 V", vs: "0.00 V", vo: "0 mVpp", db: "-∞ dB", amp: 0.0, clip: false,
+          options: ["Gate Resistor (R_1) Open", "Drain Resistor (R_D) Open", "Source Resistor (R_S) Shorted", "Source Bypass Cap (C_S) Open"],
+          ans: 1,
+          explain: "Correct! An open R_D disconnects the drain from +12V V_DD, collapsing I_D, V_D, and AC output to 0."
+        },
+        {
+          title: "3. Coupling Capacitor (C_1) Open",
+          symptom: "All DC voltages are healthy (V_DS = 5.68 V, I_D = 0.81 mA), function generator is ON, yet AC output V_o = 0 mVpp.",
+          vds: "5.68 V", id: "0.81 mA", vd: "7.46 V", vs: "1.78 V", vo: "0 mVpp", db: "-∞ dB", amp: 0.0, clip: false,
+          options: ["JFET Drain-Source Shorted", "Drain Resistor (R_D) Open", "Coupling Capacitor (C_1) Open", "Source Resistor (R_S) Shorted"],
+          ans: 2,
+          explain: "Correct! Open C_1 blocks the AC input signal from reaching the JFET gate while leaving the DC self-bias Q-point normal."
+        },
+        {
+          title: "4. Source Resistor (R_S) Shorted to Ground",
+          symptom: "V_S = 0.00 V (V_GS = 0 V), I_D surges toward I_DSS, V_DS collapses into the Ohmic/Triode region (~0.45 V), and V_o is heavily clipped.",
+          vds: "0.45 V", id: "2.06 mA", vd: "0.45 V", vs: "0.00 V", vo: "CLIPPED", db: "-12.0 dB", amp: 0.05, clip: true,
+          options: ["Source Resistor (R_S) Shorted to Ground", "Source Bypass Cap (C_S) Open", "Coupling Capacitor (C_1) Open", "Gate Resistor (R_1) Open"],
+          ans: 0,
+          explain: "Correct! Shorting R_S removes self-bias (V_GS = 0 V), driving high drain current and pushing V_DS into the Ohmic region."
+        },
+        {
+          title: "5. JFET Drain-Source Shorted",
+          symptom: "V_DS = 0.00 V, V_D = V_S = 3.38 V (simple resistive divider of R_D & R_S), I_D = 1.54 mA, and AC output V_o = 0 mVpp.",
+          vds: "0.00 V", id: "1.54 mA", vd: "3.38 V", vs: "3.38 V", vo: "0 mVpp", db: "-∞ dB", amp: 0.0, clip: false,
+          options: ["Drain Resistor (R_D) Open", "JFET Drain-Source Shorted", "Gate Resistor (R_1) Open", "Coupling Capacitor (C_1) Open"],
+          ans: 1,
+          explain: "Correct! A D-S short ties Drain directly to Source (V_DS = 0 V), turning the circuit into a passive R_D–R_S divider with zero amplification."
+        },
+        {
+          title: "6. Gate Resistor (R_1) Open (Floating Gate)",
+          symptom: "No DC ground path for the gate: Q-point drifts erratically and the CRO output shows unstable amplitude with 50 Hz mains hum.",
+          vds: "DRIFTING", id: "ERRATIC", vd: "UNSTABLE", vs: "DRIFTING", vo: "HUM / DRIFT", db: "UNSTABLE", amp: 0.24, clip: true,
+          options: ["Source Bypass Cap (C_S) Open", "JFET Drain-Source Shorted", "Gate Resistor (R_1) Open (Floating Gate)", "Drain Resistor (R_D) Open"],
+          ans: 2,
+          explain: "Correct! Without R_1 = 1.8 MΩ tying the gate to 0 V DC, stray charge accumulates on the floating gate, causing severe drift and 50 Hz hum."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function drawFaultMiniCRO() {
+        const canvas = document.getElementById("faultCroCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        // Expected Normal Output (Dashed Emerald)
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.65)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const py = h / 2 - (-Math.sin((px / w) * 3 * Math.PI * 2)) * (h * 0.34);
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Observed Faulty Output (Solid Orange)
+        const q = QUIZ[state.activeFaultIdx];
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          let s = -Math.sin((px / w) * 3 * Math.PI * 2) * (h * q.amp);
+          if (q.clip) s = Math.max(-h * 0.04, Math.min(h * 0.04, s)) + (q.amp > 0.2 ? Math.sin((px / w) * 18) * 14 : 0);
+          const py = h / 2 - s;
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#34d399"; ctx.fillText("┅ Expected Normal Output", 10, 16);
+        ctx.fillStyle = "#f97316"; ctx.fillText("━ Observed Faulty Output", 195, 16);
+      }
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("fVds").textContent = q.vds;
+        document.getElementById("fId").textContent  = q.id;
+        document.getElementById("fVd").textContent  = q.vd;
+        document.getElementById("fVs").textContent  = q.vs;
+        document.getElementById("fVo").textContent  = q.vo;
+        document.getElementById("fDb").textContent  = q.db;
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+        drawFaultMiniCRO();
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check the DMM node voltages and Mini-CRO trace above."; }
+      }
+
+      document.getElementById("btnRandomFault").addEventListener("click", () => {
+        state.activeFaultIdx = Math.floor(Math.random() * QUIZ.length);
+        renderFaultScenario();
+        showToast("Injected random fault scenario!");
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderObs();
+      renderNotebook();
+      renderFaultScenario();
+      drawScope();
+    });
+  </script>
+</body>
+</html>

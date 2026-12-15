@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE Lab Exp 9: RC Phase Shift Oscillator (BC107) — NIT Warangal</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.08rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 395px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 5px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .barkhausen-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px; border-radius: var(--radius-md);
+      margin-bottom: 16px; border: 1.5px solid var(--emerald); background: var(--emerald-soft);
+    }
+    .barkhausen-banner.damped { border-color: var(--red); background: var(--red-soft); }
+    .barkhausen-banner.clipped { border-color: var(--amber); background: var(--amber-soft); }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & OSCILLOSCOPE
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 1.0rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .scope-wrap {
+      position: relative; width: 100%; height: 320px;
+      background: #090f1a; border: 2px solid #334155; border-radius: var(--radius-md); overflow: hidden;
+    }
+    .scope-wrap.mini { height: 215px; margin-bottom: 14px; }
+    .scope-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    @keyframes probePulse {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.55)); }
+      50% { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 1)); }
+    }
+    .probe-glow { animation: probePulse 1.4s infinite ease-in-out; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK SLATE)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; font-family: var(--font-mono); }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-note { font-family: var(--font-hand); color: #475569; font-size: 0.96rem; padding-left: 12px; }
+    [data-theme="dark"] .nb-note { color: #94a3b8; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.72); color: #991b1b; }
+    [data-theme="dark"] .nb-box.warn { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: #ef4444; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab Exp 9: RC Phase Shift Oscillator (BC107)</h1>
+          <p>Department of Electronics &amp; Communication Engineering • NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          BC107 | V_CC=12V | R_c=2.2kΩ | 3×(10kΩ, C)
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Ladder &amp; Tuning Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Sinusoidal Generation &amp; 3-Section RC Phase Measurement</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          1. To construct an <strong>RC Phase Shift Oscillator</strong> using a <strong>BC107</strong> NPN transistor and generate a sustained sinusoidal waveform.<br/>
+          2. To measure the phase shift ($\Phi$) produced by each RC ladder section on a Dual-Channel CRO and verify the total feedback phase shift ($3\Phi = 180^\circ$) and oscillation frequency $f_{\text{theo}} = 1 / (2\pi R C \sqrt{6 + 4k})$.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">2A. Components &amp; Equipment Required</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>NPN Silicon Transistor</td><td class="mono">BC107 (h_fe ≈ 250, V_BE = 0.7 V)</td><td>1</td></tr>
+                <tr><td>2</td><td>Biasing &amp; Collector Resistors</td><td class="mono">R1=47kΩ pot, Rc=2.2kΩ, Re=1.0kΩ</td><td>3</td></tr>
+                <tr><td>3</td><td>RC Ladder Resistors (3× R)</td><td class="mono">10 kΩ (matched; 3rd R serves as R2)</td><td>3</td></tr>
+                <tr><td>4</td><td>RC Ladder Capacitors (3× C)</td><td class="mono">1KpF (1nF), 4.7nF, 10nF, 47nF, 0.1µF</td><td>3</td></tr>
+                <tr><td>5</td><td>Bypass &amp; Output Capacitors</td><td class="mono">Ce = 100 µF, Co = 0.01 µF</td><td>2</td></tr>
+                <tr><td>6</td><td>Single RPS, CRO &amp; DVM</td><td class="mono">V_CC = 12 V; Dual-Channel CRO + Probes</td><td>1 Set</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">2B. Procedure (NIT Warangal BE Lab Manual)</div></div>
+          <ol class="clean-list">
+            <li>Ensure the DC power supply is OFF with voltage at minimum. Set $V_{CC} = 12\text{ V}$ using a DVM and connect to the circuit.</li>
+            <li>Adjust the bias potentiometer $R_1$ until the DVM reads $V_{CE} = 6.0\text{ V}$ (centered Q-point).</li>
+            <li>Connect the 3-section RC feedback ladder from the Collector back to the Base.</li>
+            <li>Observe the clean sinusoidal output on CRO CH1 and measure full period $T$ ($f_{\text{prac}} = 1/T$).</li>
+            <li>Connect CH2 to Nodes 1, 2, and 3 in turn, measure the time shift $T_1$, and compute $\Phi = 360^\circ \times (T_1 / T)$.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE INLINE SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Complete BC107 RC Phase Shift Oscillator</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 255" width="100%" height="238" aria-label="BC107 RC Phase Shift Oscillator Schematic">
+              <!-- VCC & GND Rails -->
+              <line x1="250" y1="22" x2="365" y2="22" stroke="#0f172a" stroke-width="2"/>
+              <text x="308" y="14" text-anchor="middle" fill="#d97706" font-weight="bold" font-size="11">+12 V (V_CC)</text>
+              <line x1="25" y1="232" x2="472" y2="232" stroke="#0f172a" stroke-width="2"/>
+              <line x1="280" y1="232" x2="280" y2="242" stroke="#0f172a" stroke-width="2"/>
+              <line x1="268" y1="242" x2="292" y2="242" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- Feedback Bus from Collector to 1st C -->
+              <polyline points="350,94 26,94 26,134 46,134" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <circle cx="350" cy="94" r="3.2" fill="#dc2626"/>
+
+              <!-- 3-Section RC Ladder: C -> Node 1 -> C -> Node 2 -> C -> Node 3 (Base) -->
+              <!-- C1 -->
+              <line x1="46" y1="123" x2="46" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="53" y1="123" x2="53" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="50" y="117" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">C</text>
+              <line x1="53" y1="134" x2="108" y2="134" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Node 1 & R -->
+              <circle cx="82" cy="134" r="4" fill="#059669"/>
+              <text x="82" y="122" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="bold">N1</text>
+              <line x1="82" y1="134" x2="82" y2="164" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="75" y="164" width="14" height="38" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="70" y="187" text-anchor="end" fill="#0f172a" font-size="8.5">10k</text>
+              <line x1="82" y1="202" x2="82" y2="232" stroke="#0f172a" stroke-width="1.6"/>
+
+              <!-- C2 -->
+              <line x1="108" y1="123" x2="108" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="115" y1="123" x2="115" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="112" y="117" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">C</text>
+              <line x1="115" y1="134" x2="170" y2="134" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Node 2 & R -->
+              <circle cx="144" cy="134" r="4" fill="#059669"/>
+              <text x="144" y="122" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="bold">N2</text>
+              <line x1="144" y1="134" x2="144" y2="164" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="137" y="164" width="14" height="38" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="132" y="187" text-anchor="end" fill="#0f172a" font-size="8.5">10k</text>
+              <line x1="144" y1="202" x2="144" y2="232" stroke="#0f172a" stroke-width="1.6"/>
+
+              <!-- C3 -->
+              <line x1="170" y1="123" x2="170" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="177" y1="123" x2="177" y2="145" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="174" y="117" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">C</text>
+              <line x1="177" y1="134" x2="328" y2="134" stroke="#0f172a" stroke-width="1.8"/>
+
+              <!-- Node 3 (Base) & R1 (47k) / R (10k = R2) -->
+              <circle cx="268" cy="134" r="4" fill="#059669"/>
+              <text x="256" y="124" text-anchor="end" fill="#059669" font-size="9.5" font-weight="bold">N3</text>
+              <line x1="268" y1="22" x2="268" y2="232" stroke="#0f172a" stroke-width="1.6"/>
+              <rect x="261" y="42" width="14" height="38" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+              <text x="256" y="65" text-anchor="end" fill="#b45309" font-size="8.5" font-weight="bold">R1 47k</text>
+              <rect x="261" y="164" width="14" height="38" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="256" y="187" text-anchor="end" fill="#0f172a" font-size="8.5" font-weight="bold">R 10k</text>
+
+              <!-- BC107 NPN -->
+              <circle cx="340" cy="134" r="21" fill="#f8fafc" stroke="#94a3b8"/>
+              <line x1="328" y1="120" x2="328" y2="148" stroke="#0f172a" stroke-width="2.4"/>
+              <line x1="328" y1="127" x2="350" y2="117" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="328" y1="141" x2="350" y2="151" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="350,151 341,150 345,143" fill="#0f172a"/>
+              <text x="366" y="138" fill="#4f46e5" font-size="9" font-weight="bold">BC107</text>
+
+              <!-- Rc = 2.2k -->
+              <line x1="350" y1="22" x2="350" y2="117" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="343" y="42" width="14" height="38" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="364" y="64" fill="#0f172a" font-size="9" font-weight="bold">Rc 2.2kΩ</text>
+
+              <!-- Re = 1k & Ce = 100uF -->
+              <line x1="350" y1="151" x2="350" y2="232" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="343" y="168" width="14" height="36" rx="2" fill="#fff" stroke="#0f172a"/>
+              <text x="338" y="190" text-anchor="end" fill="#0f172a" font-size="8.5">Re 1k</text>
+              <polyline points="350,160 404,160 404,232" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <line x1="394" y1="188" x2="414" y2="188" stroke="#0284c7" stroke-width="2.2"/>
+              <line x1="394" y1="195" x2="414" y2="195" stroke="#0284c7" stroke-width="2.2"/>
+              <text x="418" y="194" fill="#0284c7" font-size="8.5" font-weight="bold">Ce 100µF</text>
+
+              <!-- Output Co = 0.01uF -->
+              <line x1="350" y1="94" x2="418" y2="94" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="418" y1="83" x2="418" y2="105" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="425" y1="83" x2="425" y2="105" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="422" y="77" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">Co .01µF</text>
+              <line x1="425" y1="94" x2="464" y2="94" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="464" cy="94" r="3.5" fill="#dc2626"/>
+              <text x="478" y="98" fill="#dc2626" font-size="10.5" font-weight="bold">V_o</text>
+            </svg>
+            <div class="svg-caption">BC107 RC Phase Shift Oscillator (+12V, R1=47kΩ, Rc=2.2kΩ, Re=1kΩ, Ce=100µF, 3×10kΩ RC ladder).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. CRO Phase-Difference Measurement (Φ = 360° × T<sub>1</sub>/T)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 500 255" width="100%" height="238" aria-label="CRO Phase Difference Measurement Diagram">
+              <!-- Axes -->
+              <line x1="36" y1="125" x2="472" y2="125" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="36" y1="24" x2="36" y2="212" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="478" y="129" fill="#0f172a" font-size="10.5" font-weight="bold">t</text>
+              <text x="24" y="30" fill="#0f172a" font-size="10.5" font-weight="bold">V</text>
+
+              <!-- CH I Sine Wave (starts at x=60, period T = 260px) -->
+              <path d="M 60 125 C 103 25, 147 25, 190 125 C 233 225, 277 225, 320 125 C 363 25, 407 25, 450 125" fill="none" stroke="#d97706" stroke-width="2.5"/>
+              <text x="125" y="40" text-anchor="middle" fill="#b45309" font-size="10" font-weight="bold">CH I (V_out)</text>
+
+              <!-- CH II Shifted Sine Wave (shifted by T1 = 44px => ~60 deg) -->
+              <path d="M 104 125 C 147 45, 191 45, 234 125 C 277 205, 321 205, 364 125 C 407 45, 451 45, 470 86" fill="none" stroke="#059669" stroke-width="2.4" stroke-dasharray="6,3"/>
+              <text x="210" y="54" text-anchor="middle" fill="#059669" font-size="10" font-weight="bold">CH II (RC Node)</text>
+
+              <!-- Vertical Dashed Cursors for 0, T1, T -->
+              <line x1="60" y1="125" x2="60" y2="225" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <line x1="104" y1="125" x2="104" y2="188" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <line x1="320" y1="125" x2="320" y2="225" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+              <!-- T1 Dimension Arrow -->
+              <line x1="60" y1="176" x2="104" y2="176" stroke="#059669" stroke-width="1.8"/>
+              <text x="82" y="170" text-anchor="middle" fill="#059669" font-family="monospace" font-size="10" font-weight="bold">T1</text>
+
+              <!-- Full Period T Dimension Arrow -->
+              <line x1="60" y1="216" x2="320" y2="216" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="190" y="210" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="10.5" font-weight="bold">Full Period T = 1 / f</text>
+
+              <!-- Formula Box -->
+              <rect x="295" y="16" width="185" height="28" rx="6" fill="#eef2ff" stroke="#4f46e5"/>
+              <text x="387" y="34" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="10.5" font-weight="bold">Φ = 360° × (T1 / T)</text>
+            </svg>
+            <div class="svg-caption">Measuring time delay T<sub>1</sub> between zero crossings of CH I and CH II yields section phase shift Φ.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Formulas -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Key Formulas &amp; Barkhausen Criterion</div></div>
+        <div class="formula-box" style="margin-top:0;">
+          <strong>Loading Factor:</strong> k = R<sub>c</sub> / R &nbsp;|&nbsp;
+          <strong>Min Transistor Gain:</strong> h<sub>fe,min</sub> = 4k + 23 + (29 / k)<br/>
+          <strong>Loaded Frequency:</strong> f<sub>theo</sub> = 1 / (2π · R · C · √(6 + 4k)) &nbsp;|&nbsp;
+          <strong>Ideal Frequency:</strong> f<sub>ideal</sub> = 1 / (2π · R · C · √6)<br/>
+          <strong>CRO Phase Shift:</strong> Φ = 360° × (T<sub>1</sub> / T) &nbsp; (Node 1 ≈ 60°, Node 2 ≈ 120°, Node 3 = 3Φ = 180°)
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">5. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <!-- Top Barkhausen Status Banner -->
+      <div class="barkhausen-banner" id="barkBanner">
+        <div>
+          <div style="font-weight:800; font-size:0.92rem;" id="barkTitle">✓ SUSTAINED CLEAN SINE WAVE (Barkhausen Criterion Satisfied)</div>
+          <div class="mono" style="font-size:0.77rem;" id="barkSub">|Aβ| = 1.60 | f_theo = 6.07 kHz | f_prac = 5.96 kHz | V_CE = 6.00 V | h_fe = 250 / 155.7</div>
+        </div>
+        <span class="badge badge-ok" id="barkBadge">SUSTAINED</span>
+      </div>
+
+      <div class="grid-workbench">
+        <!-- Left Control Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Oscillator Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset Defaults</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>CH2 CRO Probe Tap (Phase Shift)</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active tap-btn" data-tap="1">Node 1 (60°)</button>
+              <button type="button" class="seg-btn tap-btn" data-tap="2">Node 2 (120°)</button>
+              <button type="button" class="seg-btn tap-btn" data-tap="3">Node 3 (180°)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>RC Ladder Capacitor C (1 nF – 0.22 µF)</span><span class="mono" style="color:var(--emerald);" id="lblC">10.0 nF (0.01 µF)</span></div>
+            <div class="control-input-row" style="margin-bottom:7px;">
+              <input type="range" id="rngCLog" min="-9.0" max="-6.657" step="0.02" value="-8.0" />
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm c-pre" data-c="1e-9">1KpF (1nF)</button>
+              <button type="button" class="btn btn-outline btn-sm c-pre" data-c="4.7e-9">4.7nF</button>
+              <button type="button" class="btn btn-primary btn-sm c-pre" data-c="1e-8">10nF</button>
+              <button type="button" class="btn btn-outline btn-sm c-pre" data-c="4.7e-8">47nF</button>
+              <button type="button" class="btn btn-outline btn-sm c-pre" data-c="1e-7">0.1µF</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>RC Ladder Resistor R (4.7–33 kΩ)</span><span class="mono" id="lblR">10.0 kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngR" min="4.7" max="33.0" step="0.1" value="10.0" />
+              <input type="number" id="numR" min="4.7" max="33.0" step="0.1" value="10.0" />
+            </div>
+            <div class="control-label"><span>Collector Resistor R<sub>c</sub> (1.0–6.8 kΩ)</span><span class="mono" id="lblRc">2.2 kΩ</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngRc" min="1.0" max="6.8" step="0.1" value="2.2" />
+              <input type="number" id="numRc" min="1.0" max="6.8" step="0.1" value="2.2" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Supply V<sub>CC</sub> (6–18 V) &amp; Bias R<sub>1</sub> (15–120 kΩ)</span><span class="mono" id="lblVccR1">12.0V | 47kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <span style="font-size:0.74rem; width:28px;">V_CC</span>
+              <input type="range" id="rngVcc" min="6" max="18" step="0.5" value="12.0" />
+              <input type="number" id="numVcc" min="6" max="18" step="0.5" value="12.0" />
+            </div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <span style="font-size:0.74rem; width:28px;">R_1</span>
+              <input type="range" id="rngR1" min="15" max="120" step="1" value="47" />
+              <input type="number" id="numR1" min="15" max="120" step="1" value="47" />
+            </div>
+            <div class="control-label"><span>Transistor Gain h<sub>fe</sub> / β (100–400)</span><span class="mono" style="color:var(--indigo);" id="lblHfe">250</span></div>
+            <div class="control-input-row" style="margin-bottom:8px;">
+              <input type="range" id="rngHfe" min="100" max="400" step="5" value="250" />
+              <input type="number" id="numHfe" min="100" max="400" step="5" value="250" />
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; cursor:pointer; margin-bottom:8px;">
+              <input type="checkbox" id="chkCe" checked /> Emitter Bypass C<sub>e</sub> (100 µF) ON (R<sub>e</sub> = 1 kΩ)
+            </label>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAutoVce" style="flex:1;">⚡ Auto-Tune Vce=6V</button>
+              <button type="button" class="btn btn-emerald btn-sm" id="btnCleanSine" style="flex:1;">✨ Tune Clean Sine</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Readouts, Live SVG & Dual-Channel CRO -->
+        <div>
+          <!-- 6 Live DMM / Measurement Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Theoretical f<sub>theo</sub></div><div class="dmm-val emerald" id="mFtheo">607.0 Hz</div></div>
+            <div class="dmm-card"><div class="dmm-label">Practical f<sub>prac</sub></div><div class="dmm-val" id="mFprac">596.1 Hz</div></div>
+            <div class="dmm-card"><div class="dmm-label">Period (T)</div><div class="dmm-val amber" id="mPeriod">1.68 ms</div></div>
+            <div class="dmm-card"><div class="dmm-label">Delay (T<sub>1</sub>)</div><div class="dmm-val" id="mDelay">279.6 µs</div></div>
+            <div class="dmm-card"><div class="dmm-label">Phase Shift (Φ)</div><div class="dmm-val emerald" id="mPhase">60.0°</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output V<sub>out(pp)</sub></div><div class="dmm-val amber" id="mVpp">6.40 Vpp</div></div>
+          </div>
+
+          <!-- Dual-Channel Live CRO -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Dual-Channel Digital CRO (CH1 Amber: V<sub>out</sub> | CH2 Emerald: RC Node)</div>
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:0.78rem;">
+                <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="chkCursors" checked /> Show T / T<sub>1</sub> Cursors</label>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPauseCro">⏸ Pause</button>
+              </div>
+            </div>
+            <div class="scope-wrap"><canvas id="croCanvas"></canvas></div>
+          </div>
+
+          <!-- Live Node-Voltage SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Live Node-Voltage Oscillator &amp; Glowing CH2 Probe Tap</div>
+              <span class="mono" style="font-size:0.75rem; color:var(--indigo);" id="dcSummary">V_C=7.80V | V_B=2.10V | V_E=1.40V | V_CE=6.40V | I_C=1.91mA</span>
+            </div>
+            <div class="svg-frame" id="liveSvgBox" style="min-height:175px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Observation Table (Matching NITW Manual) -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">Observation Table (Capacitance vs. Frequency &amp; Phase Shift)</div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRecord">+ Record Reading</button>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnSweepAll">Auto-Sweep All 5 C Presets</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearTbl">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:215px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>C (µF)</th><th>f<sub>theo</sub> (kHz)</th><th>f<sub>prac</sub> (kHz)</th><th>Amplitude V<sub>pp</sub> (V)</th><th>Φ (°)</th><th>3Φ (°)</th></tr></thead>
+            <tbody id="obsBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Sweep All 5 C Presets".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: LADDER & TUNING PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: 3-Section RC Ladder Transfer Function — |β(f)| &amp; ∠β(f)</div>
+            <span class="badge badge-info">At f_o: ∠β = 180°, |β| = −29.2 dB</span>
+          </div>
+          <div class="plot-wrap"><canvas id="ladderCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Semi-log plot showing Phase ∠β(f) (0°→270°, Indigo) and Magnitude 20·log₁₀|β(f)| (dB, Emerald) with crosshair at the exact 180° crossing.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Oscillation Frequency vs. Capacitance (Log-Log)</div>
+            <span class="badge badge-ok">f_theo (Solid) vs. f_ideal (Dashed)</span>
+          </div>
+          <div class="plot-wrap"><canvas id="tuningCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Log-log frequency tuning curve across 1 nF to 0.22 µF showing BJT loading shift (√(6+4k) vs √6) and live operating point.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next Fault →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Simulated Fault DMM Readouts -->
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">DMM: V<sub>C</sub></div><div class="dmm-val" id="fVc">7.40 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">DMM: V<sub>E</sub></div><div class="dmm-val" id="fVe">1.40 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">DMM: V<sub>CE</sub></div><div class="dmm-val emerald" id="fVce">6.00 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">CRO: f<sub>prac</sub></div><div class="dmm-val amber" id="fFreq">0.00 Hz</div></div>
+          <div class="dmm-card"><div class="dmm-label">CRO: V<sub>pp</sub></div><div class="dmm-val red" id="fVpp">0.00 Vpp</div></div>
+        </div>
+
+        <div class="scope-wrap mini"><canvas id="faultCroCanvas"></canvas></div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT PHYSICS, CRO, PLOTS & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. CONSTANTS & STATE (MATCHING NITW BE LAB MANUAL)
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp9_theme";
+      const RE_OHM = 1000;     // 1.0 kOhm emitter resistor
+      const CO_F   = 0.01e-6;  // 0.01 uF output coupling cap
+
+      const state = {
+        Vcc: 12.0,
+        Rc_k: 2.2,
+        R1_k: 47.0,
+        R_k: 10.0,
+        C_F: 1e-8,       // Default 10 nF (0.01 uF)
+        hfe: 250,
+        ceOn: true,
+        probeTap: 1,     // 1 (60°), 2 (120°), 3 (180°)
+        showCursors: true,
+        croPaused: false,
+        phaseAnim: 0,
+        obs: [],
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set(),
+        sim: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function formatFreq(f) {
+        if (f >= 1e6) return (f / 1e6).toFixed(2) + " MHz";
+        if (f >= 1e3) return (f / 1e3).toFixed(2) + " kHz";
+        return f.toFixed(1) + " Hz";
+      }
+
+      function formatTime(s) {
+        if (s >= 1e-3) return (s * 1e3).toFixed(2) + " ms";
+        return (s * 1e6).toFixed(1) + " µs";
+      }
+
+      function formatCap(c) {
+        if (c >= 1e-6) return (c * 1e6).toFixed(2) + " µF";
+        return (c * 1e9).toFixed(1) + " nF (" + (c * 1e6).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + " µF)";
+      }
+
+      /** Exact DC Q-Point & Barkhausen Oscillation Physics Solver */
+      function solveOscillator(Vcc, R1_k, Rc_k, R_k, C_F, hfe, ceOn, probeTap) {
+        const R1 = R1_k * 1000, Rc = Rc_k * 1000, R = R_k * 1000;
+
+        // 1. DC Q-Point (3rd R serves as R2 = R)
+        const Vth = Vcc * (R / (R1 + R));
+        const Rth = (R1 * R) / (R1 + R);
+        const Ib = Math.max(0, (Vth - 0.7) / (Rth + (hfe + 1) * RE_OHM));
+        const Ic_sat = Math.max(0, (Vcc - 0.2) / (Rc + RE_OHM));
+        let Ic = hfe * Ib;
+        let region = "ACTIVE";
+        if (Ib <= 1e-8) { Ic = 0; region = "CUTOFF"; }
+        else if (Ic >= Ic_sat) { Ic = Ic_sat; region = "SATURATION"; }
+
+        const Ve = Ic * RE_OHM;
+        const Vc = Vcc - Ic * Rc;
+        const Vce = Math.max(0.2, Vc - Ve);
+        const Vb = region === "CUTOFF" ? Vth : Ve + 0.7;
+
+        // 2. Loading Factor & Barkhausen Criterion
+        const k = Rc / R;
+        const hfe_min = 4 * k + 23 + (29 / k);
+        const f_theo = 1 / (2 * Math.PI * R * C_F * Math.sqrt(6 + 4 * k));
+        const f_ideal = 1 / (2 * Math.PI * R * C_F * Math.sqrt(6));
+        const f_prac = f_theo * 0.982; // ~1.8% parasitic/tolerance shift
+        const T_s = 1 / f_prac;
+
+        const isActive = region === "ACTIVE" && Vce > 0.6 && (Vcc - Vc) > 0.4;
+        const headroom = Math.max(0, Math.min(Vce - 0.3, Vcc - Vc));
+        const activeHeadroomFactor = Math.min(1.0, headroom / 2.2);
+        const loopGain = (ceOn && isActive) ? (hfe / hfe_min) * activeHeadroomFactor : 0.15;
+
+        let regime = "SUSTAINED";
+        if (loopGain < 0.98) regime = "DAMPED";
+        else if (loopGain > 1.45) regime = "CLIPPED";
+
+        let vpp = 0;
+        if (regime === "SUSTAINED") {
+          vpp = Math.min(headroom * 1.75, 3.2 + (loopGain - 0.98) * 6.5);
+        } else if (regime === "CLIPPED") {
+          vpp = headroom * 1.92;
+        }
+
+        // Phase shift for selected CH2 tap
+        const phiDeg = probeTap * 60.0;
+        const T1_s = T_s * (phiDeg / 360.0);
+
+        return {
+          Vth, Rth, Ib_uA: Ib * 1e6, Ic_mA: Ic * 1000, Vb, Ve, Vc, Vce, region,
+          k, hfe_min, f_theo, f_ideal, f_prac, T_s, T1_s, phiDeg,
+          loopGain, regime, vpp, headroom
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+        if (document.getElementById("tab5").classList.contains("active")) requestAnimationFrame(drawFaultMiniCRO);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") requestAnimationFrame(() => requestAnimationFrame(renderFaultScenario));
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 COLLAPSIBLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. State the Barkhausen Criterion for sustained sinusoidal oscillations.", a: "1) The magnitude of the loop gain must be at least unity: |A·β| ≥ 1. 2) The total phase shift around the closed loop must be 0° or an integer multiple of 360°." },
+        { q: "2. Why are 3 RC sections used instead of 2 RC sections?", a: "Each RC section can produce a maximum theoretical phase shift of 90° (only at f = 0 Hz where attenuation is infinite). Two sections can never reach 180° at any finite frequency, whereas 3 sections comfortably produce 180° (~60° each) with manageable attenuation (1/29)." },
+        { q: "3. What is the role of the emitter bypass capacitor C_e (100 µF)?", a: "C_e shorts R_e (1 kΩ) to ground for AC signals so the CE stage achieves high gain. If C_e is open, emitter degeneration drops loop gain below unity (|Aβ| < 1) and oscillations die out." },
+        { q: "4. Why is the minimum current gain given by h_fe,min = 4k + 23 + 29/k?", a: "Because the BC107 collector resistor R_c loads the 3-section RC ladder (k = R_c / R). Solving the exact mesh equations of the loaded BJT oscillator yields both f_theo = 1/(2πRC√(6+4k)) and h_fe,min = 4k + 23 + 29/k." },
+        { q: "5. What happens to the oscillation frequency if C or R is increased?", a: "Since f_theo is inversely proportional to R·C, increasing either R or C decreases the oscillation frequency proportionally (e.g., 10× larger C gives 1/10 the frequency)." },
+        { q: "6. How is the phase shift Φ of an RC section measured on a Dual-Channel CRO?", a: "Display V_out on CH1 and the RC node on CH2. Measure the full period T and the horizontal time delay T_1 between corresponding zero crossings; then Φ = 360° × (T_1 / T)." },
+        { q: "7. Why is the signal at Node 3 (Base) much smaller than at the Collector?", a: "At the oscillation frequency f_o, the 3-section RC ladder attenuates the signal by a factor of β = 1/29 (−29.2 dB), which the CE amplifier then boosts back up by |A_v| ≥ 29." },
+        { q: "8. What happens if |A·β| is made much larger than 1 (e.g., > 1.5)?", a: "Oscillations build up rapidly until the transistor hits its Cutoff and Saturation limits, clipping the peaks of the sine wave and introducing harmonic distortion." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE SVG & DUAL-CHANNEL CRO
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(200, rect.height || 310);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function renderLiveSVG() {
+        const s = state.sim;
+        const p = state.probeTap;
+        document.getElementById("dcSummary").textContent =
+          `V_C=${s.Vc.toFixed(2)}V | V_B=${s.Vb.toFixed(2)}V | V_E=${s.Ve.toFixed(2)}V | V_CE=${s.Vce.toFixed(2)}V | I_C=${s.Ic_mA.toFixed(2)}mA`;
+
+        const tapDot = (cx, num, deg) => {
+          const act = p === num;
+          return `
+            <g class="${act ? 'probe-glow' : ''}">
+              <circle cx="${cx}" cy="96" r="${act ? 8.5 : 5}" fill="${act ? '#10b981' : '#94a3b8'}" stroke="#fff" stroke-width="1.6"/>
+              <text x="${cx}" y="81" text-anchor="middle" fill="${act ? '#059669' : '#475569'}" font-family="monospace" font-size="9.5" font-weight="bold">N${num} (${deg})</text>
+            </g>
+          `;
+        };
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 560 170" width="100%" height="165">
+            <!-- Feedback Loop -->
+            <polyline points="420,44 36,44 36,96 360,96" fill="none" stroke="#dc2626" stroke-width="2"/>
+            ${tapDot(105, 1, "60°")}
+            ${tapDot(190, 2, "120°")}
+            ${tapDot(275, 3, "180°")}
+            <!-- Shunt R legs to GND -->
+            <line x1="105" y1="104" x2="105" y2="152" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="190" y1="104" x2="190" y2="152" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="275" y1="104" x2="275" y2="152" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="36" y1="152" x2="525" y2="152" stroke="#0f172a" stroke-width="2"/>
+            <!-- BC107 Stage Box -->
+            <rect x="355" y="20" width="144" height="114" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="427" y="38" text-anchor="middle" fill="#3730a3" font-size="10.5" font-weight="bold">BC107 CE STAGE</text>
+            <text x="427" y="56" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9.2">V_C = ${s.Vc.toFixed(2)} V</text>
+            <text x="427" y="72" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9.2">V_B = ${s.Vb.toFixed(2)} V</text>
+            <text x="427" y="88" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9.2">V_E = ${s.Ve.toFixed(2)} V</text>
+            <text x="427" y="104" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="9.2" font-weight="bold">V_CE = ${s.Vce.toFixed(2)} V</text>
+            <text x="427" y="122" text-anchor="middle" fill="${state.ceOn ? '#059669' : '#dc2626'}" font-family="monospace" font-size="8.8" font-weight="bold">C_e: ${state.ceOn ? 'ON (100µF)' : 'OFF (OPEN)'}</text>
+            <!-- Output Arrow -->
+            <line x1="499" y1="68" x2="540" y2="68" stroke="#dc2626" stroke-width="2.2"/>
+            <circle cx="542" cy="68" r="4" fill="#dc2626"/>
+            <text x="532" y="56" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="9.5" font-weight="bold">V_out</text>
+          </svg>
+        `;
+      }
+
+      function updateAll() {
+        state.sim = solveOscillator(state.Vcc, state.R1_k, state.Rc_k, state.R_k, state.C_F, state.hfe, state.ceOn, state.probeTap);
+        const s = state.sim;
+
+        document.getElementById("lblC").textContent = formatCap(state.C_F);
+        document.getElementById("lblR").textContent = state.R_k.toFixed(1) + " kΩ";
+        document.getElementById("rngR").value = state.R_k; document.getElementById("numR").value = state.R_k.toFixed(1);
+        document.getElementById("lblRc").textContent = state.Rc_k.toFixed(1) + " kΩ";
+        document.getElementById("rngRc").value = state.Rc_k; document.getElementById("numRc").value = state.Rc_k.toFixed(1);
+        document.getElementById("lblVccR1").textContent = `${state.Vcc.toFixed(1)}V | ${state.R1_k.toFixed(0)}kΩ`;
+        document.getElementById("rngVcc").value = state.Vcc; document.getElementById("numVcc").value = state.Vcc.toFixed(1);
+        document.getElementById("rngR1").value = state.R1_k; document.getElementById("numR1").value = state.R1_k.toFixed(0);
+        document.getElementById("lblHfe").textContent = state.hfe;
+        document.getElementById("rngHfe").value = state.hfe; document.getElementById("numHfe").value = state.hfe;
+
+        // Barkhausen Status Banner
+        const ban = document.getElementById("barkBanner");
+        const bTitle = document.getElementById("barkTitle");
+        const bSub = document.getElementById("barkSub");
+        const bBadge = document.getElementById("barkBadge");
+        ban.className = "barkhausen-banner" + (s.regime === "DAMPED" ? " damped" : (s.regime === "CLIPPED" ? " clipped" : ""));
+        if (s.regime === "SUSTAINED") {
+          bTitle.textContent = "✓ SUSTAINED CLEAN SINE WAVE (Barkhausen Criterion Satisfied)";
+          bBadge.textContent = "SUSTAINED"; bBadge.className = "badge badge-ok";
+        } else if (s.regime === "DAMPED") {
+          bTitle.textContent = "✗ DAMPED / NO OSCILLATION (Loop Gain |A·β| < 1)";
+          bBadge.textContent = "DAMPED"; bBadge.className = "badge badge-danger";
+        } else {
+          bTitle.textContent = "⚠ OVERDRIVEN / CLIPPED OSCILLATION (Loop Gain |A·β| > 1.45)";
+          bBadge.textContent = "CLIPPED"; bBadge.className = "badge badge-warn";
+        }
+        bSub.textContent = `|Aβ| = ${s.loopGain.toFixed(2)} | f_theo = ${formatFreq(s.f_theo)} | f_prac = ${formatFreq(s.f_prac)} | V_CE = ${s.Vce.toFixed(2)} V | h_fe = ${state.hfe} / ${s.hfe_min.toFixed(1)}`;
+
+        // 6 DMM Cards
+        document.getElementById("mFtheo").textContent  = formatFreq(s.f_theo);
+        document.getElementById("mFprac").textContent  = s.regime === "DAMPED" ? "0.0 Hz" : formatFreq(s.f_prac);
+        document.getElementById("mPeriod").textContent = formatTime(s.T_s);
+        document.getElementById("mDelay").textContent  = formatTime(s.T1_s);
+        document.getElementById("mPhase").textContent  = s.phiDeg.toFixed(1) + "°";
+        document.getElementById("mVpp").textContent    = s.vpp.toFixed(2) + " Vpp";
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".tap-btn").forEach(b => b.addEventListener("click", () => {
+        state.probeTap = parseInt(b.dataset.tap, 10);
+        document.querySelectorAll(".tap-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      document.getElementById("rngCLog").addEventListener("input", e => {
+        state.C_F = Math.pow(10, parseFloat(e.target.value));
+        document.querySelectorAll(".c-pre").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        updateAll();
+      });
+      document.querySelectorAll(".c-pre").forEach(b => b.addEventListener("click", () => {
+        state.C_F = parseFloat(b.dataset.c);
+        document.getElementById("rngCLog").value = Math.log10(state.C_F).toFixed(2);
+        document.querySelectorAll(".c-pre").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngR", "numR", "R_k", 4.7, 33.0);
+      bindPair("rngRc", "numRc", "Rc_k", 1.0, 6.8);
+      bindPair("rngVcc", "numVcc", "Vcc", 6, 18);
+      bindPair("rngR1", "numR1", "R1_k", 15, 120);
+      bindPair("rngHfe", "numHfe", "hfe", 100, 400);
+
+      document.getElementById("chkCe").addEventListener("change", e => { state.ceOn = e.target.checked; updateAll(); });
+      document.getElementById("chkCursors").addEventListener("change", e => { state.showCursors = e.target.checked; });
+      document.getElementById("btnPauseCro").addEventListener("click", () => {
+        state.croPaused = !state.croPaused;
+        document.getElementById("btnPauseCro").textContent = state.croPaused ? "▶ Run" : "⏸ Pause";
+      });
+
+      // Auto-Tune R1 for Vce = 6.0 V
+      document.getElementById("btnAutoVce").addEventListener("click", () => {
+        const target = state.Vcc / 2;
+        let lo = 15, hi = 120;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          const s = solveOscillator(state.Vcc, mid, state.Rc_k, state.R_k, state.C_F, state.hfe, state.ceOn, state.probeTap);
+          if (s.Vce < target) lo = mid; else hi = mid;
+        }
+        state.R1_k = Math.round(0.5 * (lo + hi));
+        updateAll();
+        showToast(`Auto-tuned R1 = ${state.R1_k} kΩ for V_CE ≈ ${target.toFixed(1)} V.`);
+      });
+
+      // Tune Clean Sine
+      document.getElementById("btnCleanSine").addEventListener("click", () => {
+        state.ceOn = true; document.getElementById("chkCe").checked = true;
+        state.Vcc = 12.0; state.Rc_k = 2.2; state.R_k = 10.0; state.R1_k = 36; state.hfe = 190;
+        updateAll();
+        showToast("Tuned for clean sustained sine wave (|Aβ| ≈ 1.22, V_CE ≈ 6.0 V).");
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.Vcc = 12.0; state.Rc_k = 2.2; state.R1_k = 47; state.R_k = 10.0; state.C_F = 1e-8;
+        state.hfe = 250; state.ceOn = true; state.probeTap = 1;
+        document.getElementById("chkCe").checked = true;
+        document.querySelector('.c-pre[data-c="1e-8"]').click();
+        document.querySelector('.tap-btn[data-tap="1"]').click();
+        updateAll(); showToast("Reset to NITW Manual Defaults (12V, 47k, 2.2k, 10k, 10nF).");
+      });
+
+      // Dual-Channel Live CRO
+      function drawScope() {
+        const canvas = document.getElementById("croCanvas");
+        if (!canvas || !document.getElementById("tab2").classList.contains("active")) {
+          requestAnimationFrame(drawScope);
+          return;
+        }
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        for (let j = 1; j < 8; j++) { const y = (h/8)*j; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const s = state.sim;
+        const cycles = 3.0;
+        const pxPerCycle = w / cycles;
+        if (!state.croPaused) state.phaseAnim = (state.phaseAnim + 0.032) % (Math.PI * 2);
+
+        // CH1 (Amber): Collector Output V_out
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const t = (px / pxPerCycle) * Math.PI * 2 - state.phaseAnim;
+          let v = 0;
+          if (s.regime === "DAMPED") {
+            v = Math.sin(t) * (h * 0.25) * Math.exp(-px / (w * 0.26));
+          } else if (s.regime === "CLIPPED") {
+            const drive = 1.6 + (s.loopGain - 1.45) * 3.0;
+            v = Math.tanh(Math.sin(t) * drive) * (h * 0.36);
+          } else {
+            v = Math.sin(t) * (h * 0.34);
+          }
+          const py = h / 2 - v;
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // CH2 (Emerald): Selected RC Node (Auto-scaled for visibility, especially Node 3 = 1/29)
+        const ch2ScaleLbl = state.probeTap === 3 ? "50 mV/div (Auto-Zoom)" : (state.probeTap === 2 ? "500 mV/div" : "1.0 V/div");
+        if (s.regime !== "DAMPED") {
+          const shiftRad = (s.phiDeg * Math.PI) / 180;
+          const dispAmp = state.probeTap === 1 ? 0.28 : (state.probeTap === 2 ? 0.24 : 0.22);
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let px = 0; px <= w; px += 2) {
+            const t = (px / pxPerCycle) * Math.PI * 2 - state.phaseAnim;
+            const py = h / 2 - Math.sin(t + shiftRad) * (h * dispAmp);
+            if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Vertical Cursors for T and T1
+          if (state.showCursors) {
+            const x0 = pxPerCycle * 0.5;
+            const xT = x0 + pxPerCycle;
+            const xT1 = x0 + pxPerCycle * (s.phiDeg / 360);
+            ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(x0, 24); ctx.lineTo(x0, h - 22);
+            ctx.moveTo(xT, 24); ctx.lineTo(xT, h - 22);
+            ctx.stroke();
+            ctx.strokeStyle = "#f472b6";
+            ctx.beginPath(); ctx.moveTo(xT1, 24); ctx.lineTo(xT1, h - 22); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = "#38bdf8"; ctx.font = "10.5px monospace";
+            ctx.fillText(`T = ${formatTime(s.T_s)}`, x0 + 6, h - 8);
+            ctx.fillStyle = "#f472b6";
+            ctx.fillText(`T1 = ${formatTime(s.T1_s)}`, xT1 + 4, 36);
+          }
+        }
+
+        // HUD Overlay
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#fbbf24"; ctx.fillText(`CH1 Vout: ${s.vpp.toFixed(2)} Vpp`, 10, 17);
+        ctx.fillStyle = "#34d399"; ctx.fillText(`CH2 N${state.probeTap}: ${ch2ScaleLbl}`, 155, 17);
+        ctx.fillStyle = "#38bdf8"; ctx.fillText(`Φ = 360°×(T1/T) = ${s.phiDeg.toFixed(1)}°`, w - 185, 17);
+
+        requestAnimationFrame(drawScope);
+      }
+
+      // Observation Table & CSV Export
+      function renderObs() {
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="6" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Sweep All 5 C Presets".</td></tr>'
+          : state.obs.map(r => `
+            <tr>
+              <td class="mono">${(r.c * 1e6).toFixed(4)}</td>
+              <td class="mono">${(r.ft / 1000).toFixed(3)}</td>
+              <td class="mono" style="font-weight:700;">${(r.fp / 1000).toFixed(3)}</td>
+              <td class="mono">${r.vpp.toFixed(2)}</td>
+              <td class="mono">${r.phi.toFixed(1)}°</td>
+              <td class="mono" style="font-weight:700;">${(r.phi * 3).toFixed(1)}°</td>
+            </tr>
+          `).join("");
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        const s = state.sim;
+        state.obs.push({ c: state.C_F, ft: s.f_theo, fp: s.f_prac, vpp: s.vpp, phi: 60.0 });
+        renderObs(); showToast("Recorded reading to Observation Table.");
+      });
+
+      document.getElementById("btnSweepAll").addEventListener("click", () => {
+        state.obs = [];
+        [1e-9, 4.7e-9, 1e-8, 4.7e-8, 1e-7].forEach(c => {
+          const s = solveOscillator(state.Vcc, state.R1_k, state.Rc_k, state.R_k, c, state.hfe, state.ceOn, 1);
+          state.obs.push({ c, ft: s.f_theo, fp: s.f_prac, vpp: s.vpp, phi: 60.0 });
+        });
+        renderObs(); showToast("Auto-swept all 5 C presets (1 nF to 0.1 µF).");
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "C (uF),f_theo (kHz),f_prac (kHz),Amplitude Vpp (V),Phi (deg),3*Phi (deg)\n";
+        state.obs.forEach(r => csv += `${(r.c*1e6).toFixed(5)},${(r.ft/1000).toFixed(4)},${(r.fp/1000).toFixed(4)},${r.vpp.toFixed(2)},${r.phi.toFixed(1)},${(r.phi*3).toFixed(1)}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "BE_Exp9_RC_Phase_Shift_Oscillator.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported BE_Exp9_RC_Phase_Shift_Oscillator.csv");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: LADDER TRANSFER FUNCTION & LOG-LOG TUNING PLOTS
+         ----------------------------------------------------------------------- */
+      function rcLadderResponse(f, R, C) {
+        const x = 2 * Math.PI * f * R * C;
+        const re = 1 - 5 / (x * x);
+        const im = -(6 / x - 1 / (x * x * x));
+        const mag = 1 / Math.sqrt(re * re + im * im);
+        const dB = 20 * Math.log10(Math.max(1e-6, mag));
+        const phaseLead = Math.max(0, Math.min(270, 3 * Math.atan(1 / x) * (180 / Math.PI) * (180 / (3 * Math.atan(Math.sqrt(6)) * 180 / Math.PI))));
+        return { mag, dB, phaseDeg: phaseLead };
+      }
+
+      function drawLadderPlot() {
+        const canvas = document.getElementById("ladderCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 52, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const R = state.R_k * 1000, C = state.C_F;
+        const f0 = state.sim.f_ideal;
+        const logMin = Math.log10(f0 / 20), logMax = Math.log10(f0 * 20);
+        const xToPx = lf => padL + ((lf - logMin) / (logMax - logMin)) * pw;
+        const yPhToPx = deg => padT + ph - (deg / 270) * ph;
+        const yDbToPx = db => padT + ph - ((Math.max(-60, Math.min(0, db)) + 60) / 60) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        for (let deg = 0; deg <= 270; deg += 45) {
+          const py = yPhToPx(deg);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillStyle = isDark ? "#818cf8" : "#4f46e5";
+          ctx.fillText(deg + "°", padL - 6, py + 4);
+        }
+        for (let db = -60; db <= 0; db += 15) {
+          const py = yDbToPx(db);
+          ctx.textAlign = "left"; ctx.fillStyle = "#059669";
+          ctx.fillText(db + "dB", w - padR + 6, py + 4);
+        }
+
+        // Phase Curve (Indigo)
+        ctx.strokeStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const lf = logMin + (i / 120) * (logMax - logMin);
+          const r = rcLadderResponse(Math.pow(10, lf), R, C);
+          const px = xToPx(lf), py = yPhToPx(r.phaseDeg);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Magnitude Curve (Emerald)
+        ctx.strokeStyle = "#059669"; ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const lf = logMin + (i / 120) * (logMax - logMin);
+          const r = rcLadderResponse(Math.pow(10, lf), R, C);
+          const px = xToPx(lf), py = yDbToPx(r.dB);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Crosshair at f0 (180° & -29.2 dB)
+        const px0 = xToPx(Math.log10(f0));
+        ctx.strokeStyle = "#dc2626"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px0, padT); ctx.lineTo(px0, h - padB); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px0, yPhToPx(180), 5.5, 0, Math.PI * 2); ctx.fillStyle = "#dc2626"; ctx.fill();
+        ctx.beginPath(); ctx.arc(px0, yDbToPx(-29.25), 5.5, 0, Math.PI * 2); ctx.fillStyle = "#059669"; ctx.fill();
+        ctx.fillStyle = "#dc2626"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+        ctx.fillText(`f_o = ${formatFreq(f0)}`, px0, h - 14);
+      }
+
+      function drawTuningPlot() {
+        const canvas = document.getElementById("tuningCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 56, padR = 22, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        // Log-Log: C from 1nF (-9) to 0.22uF (-6.65), f from 10Hz (1) to 20kHz (4.3)
+        const lcMin = -9.0, lcMax = -6.65, lfMin = 1.0, lfMax = 4.3;
+        const xToPx = lc => padL + ((lc - lcMin) / (lcMax - lcMin)) * pw;
+        const yToPx = lf => padT + ph - ((Math.max(lfMin, Math.min(lfMax, lf)) - lfMin) / (lfMax - lfMin)) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        [1e-9, 1e-8, 1e-7].forEach(c => {
+          const px = xToPx(Math.log10(c));
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(c >= 1e-7 ? "0.1µF" : (c * 1e9).toFixed(0) + "nF", px, h - padB + 15);
+        });
+        [10, 100, 1000, 10000].forEach(f => {
+          const py = yToPx(Math.log10(f));
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(formatFreq(f), padL - 6, py + 4);
+        });
+
+        const R = state.R_k * 1000, k = state.sim.k;
+        // Ideal f_ideal (Dashed Blue)
+        ctx.strokeStyle = "#2563eb"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const lc = lcMin + (i / 80) * (lcMax - lcMin);
+          const f = 1 / (2 * Math.PI * R * Math.pow(10, lc) * Math.sqrt(6));
+          const px = xToPx(lc), py = yToPx(Math.log10(f));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Loaded f_theo (Solid Emerald)
+        ctx.strokeStyle = "#059669"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const lc = lcMin + (i / 80) * (lcMax - lcMin);
+          const f = 1 / (2 * Math.PI * R * Math.pow(10, lc) * Math.sqrt(6 + 4 * k));
+          const px = xToPx(lc), py = yToPx(Math.log10(f));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live Operating Point
+        const curPx = xToPx(Math.log10(state.C_F));
+        const curPy = yToPx(Math.log10(state.sim.f_theo));
+        ctx.beginPath(); ctx.arc(curPx, curPy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.font = "bold 10px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = "#059669"; ctx.fillText("━ f_theo (Loaded)", padL + 6, 16);
+        ctx.fillStyle = "#2563eb"; ctx.fillText("┅ f_ideal (Unloaded)", padL + 135, 16);
+      }
+
+      function drawTab3Plots() { drawLadderPlot(); drawTuningPlot(); }
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab5").classList.contains("active")) drawFaultMiniCRO();
+      });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const s = state.sim;
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 9: RC Phase Shift Oscillator (BC107) — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. DC Biasing &amp; Q-Point (V<sub>CC</sub> = ${state.Vcc.toFixed(1)}V, R<sub>1</sub> = ${state.R1_k}kΩ, R<sub>2</sub> = R = ${state.R_k.toFixed(1)}kΩ, R<sub>c</sub> = ${state.Rc_k.toFixed(1)}kΩ, R<sub>e</sub> = 1kΩ):</div>
+            <div class="nb-eq">
+              V_th = ${s.Vth.toFixed(2)} V,  R_th = ${(s.Rth/1000).toFixed(2)} kΩ  ⇒  I_B = ${s.Ib_uA.toFixed(2)} µA,  I_C = <span class="nb-box">${s.Ic_mA.toFixed(2)} mA</span><br/>
+              V_C = ${s.Vc.toFixed(2)} V,  V_E = ${s.Ve.toFixed(2)} V  ⇒  V_CE = <span class="nb-box ${s.region==='ACTIVE'?'':'warn'}">${s.Vce.toFixed(2)} V (${s.region})</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Loading Factor (k = R<sub>c</sub> / R) &amp; Minimum Transistor Gain (h<sub>fe,min</sub>):</div>
+            <div class="nb-eq">
+              k = ${state.Rc_k.toFixed(1)}k / ${state.R_k.toFixed(1)}k = <strong>${s.k.toFixed(3)}</strong><br/>
+              h_fe,min = 4k + 23 + 29/k = <span class="nb-box">${s.hfe_min.toFixed(1)}</span>  (Active BC107 h_fe = ${state.hfe})
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Barkhausen Check (|A·β| &amp; Oscillation Regime):</div>
+            <div class="nb-eq">
+              C_e Bypass: ${state.ceOn ? 'ON (100 µF)' : 'OFF (Open)'}  ⇒  Loop Gain |A·β| = <span class="nb-box ${s.regime==='SUSTAINED'?'':'warn'}">${s.loopGain.toFixed(2)} (${s.regime})</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. Theoretical vs. Practical Frequency (R = ${state.R_k.toFixed(1)} kΩ, C = ${formatCap(state.C_F)}):</div>
+            <div class="nb-eq">
+              f_ideal = 1 / (2πRC√6) = <strong>${formatFreq(s.f_ideal)}</strong><br/>
+              f_theo  = 1 / (2πRC√(6+4k)) = <span class="nb-box">${formatFreq(s.f_theo)}</span>  |  f_prac = <span class="nb-box">${formatFreq(s.f_prac)}</span>  (T = ${formatTime(s.T_s)})
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">5. CRO Phase Shift Calculation (Active Tap: Node ${state.probeTap}):</div>
+            <div class="nb-eq">
+              T_1 = ${formatTime(s.T1_s)},  T = ${formatTime(s.T_s)}  ⇒  Φ = 360° × (T_1 / T) = <span class="nb-box">${s.phiDeg.toFixed(1)}°</span>  (Total 3Φ = 180.0°)
+            </div>
+            <div class="nb-note">Total closed-loop phase = 180° (CE stage) + 180° (3-section RC ladder) = 360° (0°).</div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. Open Emitter Bypass Capacitor (C_e Open)",
+          symptom: "DC Q-point is healthy (V_CE = 6.00 V), but the CRO shows a dead/damped trace because emitter degeneration drops loop gain |Aβ| < 1.",
+          vc: "7.40 V", ve: "1.40 V", vce: "6.00 V", freq: "0.0 Hz", vpp: "0.00 Vpp", mode: "damped",
+          options: ["Open Emitter Bypass Capacitor (C_e Open)", "Wrong Capacitor Bank (10× higher C)", "Severe Overdrive / Saturation", "Feedback Wire Disconnected"],
+          ans: 0,
+          explain: "Correct! Opening C_e leaves R_e = 1 kΩ unbypassed for AC, dropping CE voltage gain well below 29 so |Aβ| < 1."
+        },
+        {
+          title: "2. One RC Ladder Capacitor Shorted",
+          symptom: "DC bias is completely normal (V_CE = 6.00 V), h_fe = 250 is sufficient, yet no sustained oscillation occurs because only 2 RC sections remain (max phase < 180°).",
+          vc: "7.40 V", ve: "1.40 V", vce: "6.00 V", freq: "0.0 Hz", vpp: "0.00 Vpp", mode: "flat",
+          options: ["Transistor Gain Too Low", "One RC Ladder Capacitor Shorted (Only 2 RC Sections)", "Severe Overdrive / Saturation", "Wrong Capacitor Bank"],
+          ans: 1,
+          explain: "Correct! Two RC sections can never achieve 180° phase shift at any finite frequency, violating the Barkhausen phase criterion."
+        },
+        {
+          title: "3. Transistor Gain Too Low (h_fe < h_fe,min)",
+          symptom: "Healthy DC bias (V_CE = 6.00 V) and k = 0.22 (requiring h_fe,min = 155.7), but this BC107 sample has h_fe = 90, so oscillations decay to zero.",
+          vc: "7.55 V", ve: "1.55 V", vce: "6.00 V", freq: "0.0 Hz", vpp: "0.00 Vpp", mode: "damped",
+          options: ["Feedback Wire Disconnected", "Wrong Capacitor Bank", "Transistor Gain Too Low (h_fe < h_fe,min)", "One RC Ladder Capacitor Shorted"],
+          ans: 2,
+          explain: "Correct! With h_fe = 90 < h_fe,min (155.7), the loop gain |Aβ| < 1 cannot sustain oscillations."
+        },
+        {
+          title: "4. Severe Overdrive / Saturation (R_1 Too Small)",
+          symptom: "R_1 was turned too low, collapsing V_CE to 0.30 V (Saturation). The CRO output is severely clipped and flat-topped.",
+          vc: "3.92 V", ve: "3.62 V", vce: "0.30 V", freq: "5.80 kHz", vpp: "3.10 Vpp (CLIP)", mode: "clipped",
+          options: ["Severe Overdrive / Saturation (R_1 Too Small)", "Open Emitter Bypass Cap (C_e Open)", "Feedback Wire Disconnected", "Transistor Gain Too Low"],
+          ans: 0,
+          explain: "Correct! A very small R_1 drives excessive base current, pushing V_CE down to 0.30 V and heavily clipping the output peaks."
+        },
+        {
+          title: "5. Wrong Capacitor Bank (10× Higher C)",
+          symptom: "A clean, undistorted sine wave appears on the CRO with healthy DC bias, but the measured frequency is 596 Hz instead of the expected 5.96 kHz.",
+          vc: "7.40 V", ve: "1.40 V", vce: "6.00 V", freq: "596 Hz (1/10×)", vpp: "6.40 Vpp", mode: "slow_sine",
+          options: ["One RC Ladder Capacitor Shorted", "Wrong Capacitor Bank (10× Higher C Inserted)", "Open Emitter Bypass Cap", "Severe Overdrive / Saturation"],
+          ans: 1,
+          explain: "Correct! Since f_theo ∝ 1/C, inserting 10× larger capacitors (e.g., 10 nF instead of 1 nF) reduces the frequency by exactly 10×."
+        },
+        {
+          title: "6. Feedback Wire Disconnected",
+          symptom: "The collector sits at a quiet DC voltage V_C = 7.40 V (V_CE = 6.00 V) with zero AC signal on both CH1 and CH2.",
+          vc: "7.40 V", ve: "1.40 V", vce: "6.00 V", freq: "0.0 Hz", vpp: "0.00 Vpp", mode: "flat",
+          options: ["Wrong Capacitor Bank", "Severe Overdrive / Saturation", "Feedback Wire Disconnected (Open Loop)", "Transistor Gain Too Low"],
+          ans: 2,
+          explain: "Correct! Disconnecting the collector-to-ladder feedback wire sets β = 0, leaving the transistor quietly biased at DC with zero oscillation."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function drawFaultMiniCRO() {
+        const canvas = document.getElementById("faultCroCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const q = QUIZ[state.activeFaultIdx];
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          let v = 0;
+          if (q.mode === "damped") v = Math.sin((px / w) * 5 * Math.PI * 2) * (h * 0.30) * Math.exp(-px / (w * 0.24));
+          else if (q.mode === "clipped") v = Math.tanh(Math.sin((px / w) * 4 * Math.PI * 2) * 4.5) * (h * 0.36);
+          else if (q.mode === "slow_sine") v = Math.sin((px / w) * 1.2 * Math.PI * 2) * (h * 0.34);
+          const py = h / 2 - v;
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
+        ctx.fillText("Mini CRO — Observed Collector Output V_out (Solid Amber)", 10, 16);
+      }
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("fVc").textContent   = q.vc;
+        document.getElementById("fVe").textContent   = q.ve;
+        document.getElementById("fVce").textContent  = q.vce;
+        document.getElementById("fFreq").textContent = q.freq;
+        document.getElementById("fVpp").textContent  = q.vpp;
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+        drawFaultMiniCRO();
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check V_C, V_E, V_CE, f_prac, and the Mini CRO trace above."; }
+      }
+
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderObs();
+      renderNotebook();
+      renderFaultScenario();
+      drawScope();
+    });
+  </script>
+</body>
+</html>

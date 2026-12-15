@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 1: P-N Junction Diode Characteristics — Basic Electronics Virtual Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.73rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+    }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & CURVE TRACER
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 74px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .soa-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .soa-bar-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.2s ease, background 0.2s ease; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 430px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.45);
+    }
+    .nb-heading { font-size: 1.3rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.7); color: #065f46; font-weight: 700;
+    }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.7); color: #991b1b; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.active.fault-danger { border-color: var(--red); background: var(--red-soft); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+    .fault-pill.active.fault-danger .fault-radio { border-color: var(--red); }
+    .fault-pill.active.fault-danger .fault-radio::after { background: var(--red); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.selected { border-color: var(--indigo); background: var(--indigo-soft); font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>Experiment 1: P-N Junction Diode Characteristics</h1>
+          <p>Basic Electronics Lab · Department of ECE, NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          1N4007 / 1N4148 (Si) &amp; OA85 (Ge) | Shockley Solver
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual &amp; SVGs</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> V-I Curve Tracer</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> Fault &amp; Diagnostic Quiz</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL & SVGs
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Forward &amp; Reverse Bias V-I Characterization</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          1. To verify the <strong>V-I Characteristics</strong> of a P-N Junction diode in <strong>Forward Bias</strong> and <strong>Reverse Bias</strong>.<br/>
+          2. To calculate the <strong>Cut-in Voltage ($V_\gamma$)</strong>, <strong>Static Resistance ($R_{dc}$)</strong>, <strong>Dynamic Forward Resistance ($r_d$)</strong>, <strong>Dynamic Reverse Resistance ($r_r$)</strong>, and <strong>Reverse Saturation Current ($I_0$)</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Components &amp; Specifications</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>P-N Junction Diodes</td><td class="mono">1N4007 (Si, 1A, 1000V), 1N4148 (Si, 200mA), OA85 / BA185 (Ge, 0.3V)</td><td>1 each</td></tr>
+              <tr><td>2</td><td>Regulated Power Supply (RPS)</td><td class="mono">0 – 30 V DC (0–10 V Forward Bias, 0–30 V Reverse Bias)</td><td>1</td></tr>
+              <tr><td>3</td><td>Current-Limiting Resistors (R1)</td><td class="mono">1 kΩ (1/2 W), 470 Ω, 100 Ω</td><td>1 each</td></tr>
+              <tr><td>4</td><td>DC Ammeters</td><td class="mono">0 – 100 mA (Forward Bias), 0 – 100 µA (Reverse Bias)</td><td>2</td></tr>
+              <tr><td>5</td><td>DC Voltmeters</td><td class="mono">0 – 2 V (Forward Bias), 0 – 30 V (Reverse Bias)</td><td>2</td></tr>
+              <tr><td>6</td><td>Breadboard &amp; Connecting Wires</td><td class="mono">830-tie-point Breadboard + #24 AWG jumpers</td><td>1 Set</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE INLINE SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. Forward Bias Circuit (1N4007 &amp; 1 kΩ)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 430 195" width="100%" height="188" aria-label="Forward Bias Circuit">
+              <!-- Ground rail -->
+              <line x1="45" y1="162" x2="385" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <line x1="215" y1="162" x2="215" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="203" y1="174" x2="227" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="208" y1="180" x2="222" y2="180" stroke="#0f172a" stroke-width="2"/>
+              <!-- RPS 0-10V -->
+              <line x1="45" y1="162" x2="45" y2="118" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="45" cy="100" r="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="45" y="95" text-anchor="middle" fill="#3730a3" font-size="11" font-weight="bold">+</text>
+              <text x="45" y="111" text-anchor="middle" fill="#3730a3" font-size="11" font-weight="bold">−</text>
+              <text x="45" y="72" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">RPS (0–10V)</text>
+              <line x1="45" y1="82" x2="45" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- R1 = 1k -->
+              <line x1="45" y1="44" x2="88" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <rect x="88" y="36" width="48" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="112" y="28" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="bold">R1 = 1 kΩ</text>
+              <line x1="136" y1="44" x2="192" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Diode D1 1N4007 (Anode left, Cathode right) -->
+              <polygon points="192,31 192,57 220,44" fill="#4f46e5" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="220" y1="30" x2="220" y2="58" stroke="#0f172a" stroke-width="2.8"/>
+              <text x="186" y="26" fill="#059669" font-size="10" font-weight="bold">A (+)</text>
+              <text x="218" y="26" fill="#dc2626" font-size="10" font-weight="bold">K (−)</text>
+              <text x="206" y="72" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">D1 (1N4007)</text>
+              <!-- Voltmeter (0-2V) across D1 -->
+              <circle cx="164" cy="44" r="3" fill="#0f172a"/>
+              <circle cx="250" cy="44" r="3" fill="#0f172a"/>
+              <polyline points="164,44 164,114 190,114" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="207" cy="114" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="207" y="118" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="bold">V</text>
+              <text x="207" y="142" text-anchor="middle" fill="#0284c7" font-size="9" font-weight="bold">(0–2 V)</text>
+              <polyline points="223,114 250,114 250,44" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <!-- Ammeter (0-100mA) in series -->
+              <line x1="220" y1="44" x2="310" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="328" cy="44" r="17" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="328" y="48" text-anchor="middle" fill="#065f46" font-size="11" font-weight="bold">mA</text>
+              <text x="328" y="20" text-anchor="middle" fill="#065f46" font-size="9" font-weight="bold">(0–100mA)</text>
+              <polyline points="345,44 385,44 385,162" fill="none" stroke="#0f172a" stroke-width="2"/>
+            </svg>
+            <div class="svg-caption">Forward Bias: RPS (+) to Anode via R1 (1 kΩ); Voltmeter (0–2 V) across D1, Ammeter (0–100 mA) in series.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Reverse Bias Circuit (OA85 &amp; 100 Ω / 1 kΩ)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 430 195" width="100%" height="188" aria-label="Reverse Bias Circuit">
+              <!-- Ground rail -->
+              <line x1="45" y1="162" x2="385" y2="162" stroke="#0f172a" stroke-width="2"/>
+              <line x1="215" y1="162" x2="215" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="203" y1="174" x2="227" y2="174" stroke="#0f172a" stroke-width="2"/>
+              <line x1="208" y1="180" x2="222" y2="180" stroke="#0f172a" stroke-width="2"/>
+              <!-- RPS 0-30V -->
+              <line x1="45" y1="162" x2="45" y2="118" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="45" cy="100" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="45" y="95" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">+</text>
+              <text x="45" y="111" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">−</text>
+              <text x="45" y="72" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="bold">RPS (0–30V)</text>
+              <line x1="45" y1="82" x2="45" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- R1 = 100 Ohm / 1k -->
+              <line x1="45" y1="44" x2="88" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <rect x="88" y="36" width="48" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="112" y="28" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="bold">R1 (100Ω/1k)</text>
+              <line x1="136" y1="44" x2="192" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <!-- Diode D1 OA85 REVERSED (Cathode left, Anode right) -->
+              <line x1="192" y1="30" x2="192" y2="58" stroke="#0f172a" stroke-width="2.8"/>
+              <polygon points="220,31 220,57 192,44" fill="#d97706" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="184" y="26" fill="#dc2626" font-size="10" font-weight="bold">K</text>
+              <text x="218" y="26" fill="#059669" font-size="10" font-weight="bold">A</text>
+              <text x="206" y="72" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="bold">D1 (OA85 Ge)</text>
+              <!-- Voltmeter (0-30V) across D1 -->
+              <circle cx="164" cy="44" r="3" fill="#0f172a"/>
+              <circle cx="250" cy="44" r="3" fill="#0f172a"/>
+              <polyline points="164,44 164,114 190,114" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="207" cy="114" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="207" y="118" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="bold">V</text>
+              <text x="207" y="142" text-anchor="middle" fill="#0284c7" font-size="9" font-weight="bold">(0–30 V)</text>
+              <polyline points="223,114 250,114 250,44" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+              <!-- Microammeter (0-100uA) in series -->
+              <line x1="220" y1="44" x2="310" y2="44" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="328" cy="44" r="17" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="328" y="48" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">µA</text>
+              <text x="328" y="20" text-anchor="middle" fill="#92400e" font-size="9" font-weight="bold">(0–100µA)</text>
+              <polyline points="345,44 385,44 385,162" fill="none" stroke="#0f172a" stroke-width="2"/>
+            </svg>
+            <div class="svg-caption">Reverse Bias: RPS (+) to Cathode (K); Voltmeter (0–30 V) across D1, Microammeter (0–100 µA) in series.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theory -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Theory — Shockley Diode Equation &amp; Parameters</div></div>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+          A <strong>P-N Junction Diode</strong> conducts heavily in <strong>Forward Bias</strong> once the applied voltage exceeds its
+          <strong>Cut-in Voltage ($V_\gamma \approx 0.7\text{ V}$ for Silicon, $\approx 0.3\text{ V}$ for Germanium)</strong>.
+          In <strong>Reverse Bias</strong>, the depletion layer widens and only a tiny thermally generated <strong>Reverse Saturation Current ($I_0$)</strong>
+          flows until reverse breakdown occurs. Because $I_0$ roughly doubles for every $10^\circ\text{C}$ rise in temperature, Ge diodes exhibit much higher leakage than Si diodes.
+        </p>
+        <div class="formula-box">
+          <strong>Shockley Equation:</strong> I<sub>D</sub> = I<sub>0</sub> · ( e<sup>V<sub>D</sub> / (η · V<sub>T</sub>)</sup> − 1 ) &nbsp; where V<sub>T</sub> = kT/q ≈ 25.85 mV @ 25°C<br/>
+          <strong>Static Resistance:</strong> R<sub>dc</sub> = V<sub>F</sub> / I<sub>F</sub> &nbsp;|&nbsp;
+          <strong>Dynamic Resistance:</strong> r<sub>d</sub> = ΔV<sub>F</sub> / ΔI<sub>F</sub> ≈ (η · V<sub>T</sub>) / I<sub>F</sub><br/>
+          <strong>Reverse Dynamic Resistance:</strong> r<sub>r</sub> = ΔV<sub>R</sub> / ΔI<sub>R</sub> &nbsp;|&nbsp;
+          <strong>Power Dissipation:</strong> P<sub>D</sub> = V<sub>D</sub> · I<sub>D</sub>
+        </div>
+      </div>
+
+      <!-- Procedure & Lab Dos and Don'ts -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li><strong>Forward Bias:</strong> Connect RPS (+) to diode Anode (A) via $R_1 = 1\text{ k}\Omega$, and RPS (−) to Cathode (K) via the 0–100 mA ammeter.</li>
+            <li>Increase RPS voltage in small steps from 0 V to 10 V; record $V_F$ and $I_F$ at each step.</li>
+            <li><strong>Reverse Bias:</strong> Reverse the diode (Cathode to RPS +) and switch to the 0–30 V voltmeter and 0–100 µA microammeter.</li>
+            <li>Vary RPS from 0 V to 30 V and record $V_R$ and $I_R$ (µA).</li>
+            <li>Plot $I_F$ vs $V_F$ (Q1) and $I_R$ vs $V_R$ (Q3), and calculate $V_\gamma$, $R_{dc}$, $r_d$, $r_r$, and $I_0$.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">6. Basic Electronics Lab Dos &amp; Don'ts</div></div>
+          <ul class="clean-list">
+            <li>Do not handle any equipment before reading the instruction manual and checking power ratings (230 V / 50 Hz in India).</li>
+            <li>Always keep the RPS voltage knob at 0 V before switching ON.</li>
+            <li>Always connect a current-limiting resistor ($R_1$) in series with the diode in Forward Bias to prevent burnout.</li>
+            <li>Observe correct polarity of ammeters, voltmeters, and diode cathode band before energizing the circuit.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 8 Expandable Viva Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">7. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-workbench">
+        <!-- Left Controls -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Diode &amp; Supply Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Bias Mode</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" id="btnFwd">Forward Bias (0–10V)</button>
+              <button type="button" class="seg-btn" id="btnRev">Reverse Bias (0–30V)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Diode Selection</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active diode-btn" data-d="1N4007">1N4007 (Si)</button>
+              <button type="button" class="seg-btn diode-btn" data-d="1N4148">1N4148 (Si)</button>
+              <button type="button" class="seg-btn diode-btn" data-d="OA85">OA85 (Ge)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>RPS Supply Voltage (V<sub>RPS</sub>)</span>
+              <span class="mono" style="color:var(--indigo);" id="lblVrps">3.00 V</span>
+            </div>
+            <div class="control-input-row">
+              <input type="range" id="rngVrps" min="0" max="10" step="0.1" value="3.0" />
+              <input type="number" id="numVrps" min="0" max="10" step="0.1" value="3.0" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Series Resistor (R<sub>1</sub>)</span><span class="mono" id="lblR1">1000 Ω</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm r1-btn" data-r="100">100 Ω</button>
+              <button type="button" class="btn btn-outline btn-sm r1-btn" data-r="470">470 Ω</button>
+              <button type="button" class="btn btn-primary btn-sm r1-btn" data-r="1000">1 kΩ</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Junction Temperature (T)</span>
+              <span class="mono" style="color:var(--amber);" id="lblTemp">25 °C</span>
+            </div>
+            <div class="control-input-row">
+              <input type="range" id="rngTemp" min="25" max="75" step="1" value="25" />
+            </div>
+          </div>
+
+          <!-- Power Dissipation Bar -->
+          <div style="padding:9px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.79rem; font-weight:600;">
+              <span id="pdLimitLbl">Power P<sub>D</sub> (Limit: 500 mW)</span>
+              <span class="mono" id="pdValLbl">1.5 mW</span>
+            </div>
+            <div class="soa-bar-bg"><div class="soa-bar-fill" id="pdFill"></div></div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnLog" style="flex:1;">+ Log Reading</button>
+            <button type="button" class="btn btn-emerald" id="btnSweep">Auto-Sweep</button>
+            <button type="button" class="btn btn-outline" id="btnExportCsv">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline" id="btnClearTbl">Clear</button>
+          </div>
+        </div>
+
+        <!-- Right Readouts, Live SVG & Observation Tables -->
+        <div>
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Diode Voltage (V<sub>D</sub>)</div><div class="dmm-val" id="mVd">0.648 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Diode Current (I<sub>D</sub>)</div><div class="dmm-val emerald" id="mId">2.35 mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">Static Res (R<sub>dc</sub>)</div><div class="dmm-val amber" id="mRdc">275.5 Ω</div></div>
+            <div class="dmm-card"><div class="dmm-label">Dynamic Res (r<sub>d</sub>)</div><div class="dmm-val" id="mRd">19.8 Ω</div></div>
+            <div class="dmm-card"><div class="dmm-label">Power (P<sub>D</sub>)</div><div class="dmm-val emerald" id="mPd">1.52 mW</div></div>
+          </div>
+
+          <!-- Live Interactive SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Forward Bias Circuit — 1N4007 (Silicon)</div>
+              <span class="badge badge-ok" id="statusBadge">CONDUCTING</span>
+            </div>
+            <div class="svg-frame" id="liveSvgBox" style="min-height:200px;"></div>
+          </div>
+
+          <!-- Dual Observation Tables -->
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.9rem;">Forward Bias Table</div>
+                <span class="mono" style="font-size:0.74rem; color:var(--text-light);" id="fwdCount">0 rows</span>
+              </div>
+              <div class="table-wrap" style="max-height:200px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>V<sub>RPS</sub>(V)</th><th>V<sub>F</sub>(V)</th><th>I<sub>F</sub>(mA)</th><th>R<sub>dc</sub>(Ω)</th></tr></thead>
+                  <tbody id="tbFwd"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Log Reading" or "Auto-Sweep"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.9rem;">Reverse Bias Table</div>
+                <span class="mono" style="font-size:0.74rem; color:var(--text-light);" id="revCount">0 rows</span>
+              </div>
+              <div class="table-wrap" style="max-height:200px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>V<sub>RPS</sub>(V)</th><th>V<sub>R</sub>(V)</th><th>I<sub>R</sub>(µA)</th><th>r<sub>r</sub>(MΩ)</th></tr></thead>
+                  <tbody id="tbRev"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Log Reading" or "Auto-Sweep"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: V-I CURVE TRACER
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Full Q1 (Forward Bias) &amp; Q3 (Reverse Bias) V-I Curve Tracer</div>
+          <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="chkOverlaySiGe" checked /> Overlay Silicon (1N4007) vs Germanium (OA85)
+          </label>
+        </div>
+        <div class="plot-wrap"><canvas id="viCanvas"></canvas></div>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; font-size:0.79rem; color:var(--text-muted);">
+          <span><strong style="color:#4f46e5;">━ Silicon (1N4007, V<sub>γ</sub> ≈ 0.7V)</strong></span>
+          <span><strong style="color:#d97706;">━ Germanium (OA85, V<sub>γ</sub> ≈ 0.3V)</strong></span>
+          <span><strong style="color:#dc2626;">┅ Cut-in V<sub>γ</sub> &amp; r<sub>d</sub> Tangent</strong></span>
+          <span><strong style="color:#10b981;">● Live Operating Point</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-amber btn-sm" id="btnRandomFault">🎲 Inject Random Fault (Quiz Mode)</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">Supply V<sub>RPS</sub></div><div class="dmm-val" id="fVrps">5.00 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: V<sub>D</sub></div><div class="dmm-val amber" id="fVd">0.680 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: I<sub>D</sub></div><div class="dmm-val emerald" id="fId">4.32 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Static R<sub>dc</sub></div><div class="dmm-val" id="fRdc">157.4 Ω</div></div>
+        </div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:8px;">
+            Inspect the live DMM readings above (Reference: Forward Bias 1N4007, V<sub>RPS</sub> = 5.00 V, R<sub>1</sub> = 1 kΩ) and select the root cause:
+          </div>
+          <div id="quizOptions"></div>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnCheckQuiz">Submit Diagnosis</button>
+            <span id="quizFeedback" style="font-size:0.86rem; font-weight:600;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT SHOCKLEY SOLVER, CURVE TRACER & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. DIODE MODELS & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp1_theme";
+      const DIODES = {
+        "1N4007": { name: "1N4007 (Silicon)", mat: "Si", Is25: 1e-11, eta: 1.8, Vg: 0.70, Vbr: 1000, Rs: 0.6, Pmax: 500, IrBase_uA: 0.05 },
+        "1N4148": { name: "1N4148 (Silicon)", mat: "Si", Is25: 5e-12, eta: 1.75, Vg: 0.68, Vbr: 100, Rs: 1.2, Pmax: 500, IrBase_uA: 0.025 },
+        "OA85":   { name: "OA85 (Germanium)", mat: "Ge", Is25: 3e-6,  eta: 1.2, Vg: 0.30, Vbr: 45,  Rs: 2.5, Pmax: 30,  IrBase_uA: 12.0 }
+      };
+
+      const state = {
+        bias: "fwd",          // "fwd" | "rev"
+        diodeKey: "1N4007",
+        vrpsFwd: 3.0,
+        vrpsRev: 10.0,
+        R1: 1000,
+        tempC: 25,
+        overlaySiGe: true,
+        fwdRows: [],
+        revRows: [],
+        activeFault: 0,
+        hiddenQuiz: false,
+        selectedDiag: null,
+        solvedSet: new Set(),
+        sim: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function getVT(tempC) { return (tempC + 273.15) * 8.61733e-5; }
+      function getIs(d, tempC) { return d.Is25 * Math.pow(2, (tempC - 25) / 10); }
+
+      /** Exact Shockley Diode + Series Resistor KVL Solver */
+      function solveDiode(diodeKey, bias, Vrps, R1, tempC) {
+        const d = DIODES[diodeKey];
+        const VT = getVT(tempC);
+        const Is = getIs(d, tempC);
+
+        if (bias === "fwd") {
+          if (Vrps <= 1e-6) {
+            return { Vd: 0, Id_mA: 0, Id_uA: 0, Rdc: Infinity, rd: Infinity, Pd_mW: 0, I0_uA: d.IrBase_uA * Math.pow(2, (tempC - 25) / 10), status: "OFF (0 V)" };
+          }
+          // Bisection on Vj: Vj + Id(Vj)*(R1 + Rs) = Vrps
+          let lo = 0, hi = Math.min(Vrps, 1.5);
+          for (let i = 0; i < 65; i++) {
+            const mid = 0.5 * (lo + hi);
+            const id = Is * (Math.exp(Math.min(45, mid / (d.eta * VT))) - 1);
+            if (mid + id * (R1 + d.Rs) < Vrps) lo = mid; else hi = mid;
+          }
+          const Vj = 0.5 * (lo + hi);
+          const Id_A = Math.max(0, (Vrps - Vj) / (R1 + d.Rs));
+          const Vd = Vj + Id_A * d.Rs;
+          const Id_mA = Id_A * 1000;
+          const Rdc = Id_A > 1e-9 ? Vd / Id_A : Infinity;
+          const rd = Id_A > 1e-9 ? (d.eta * VT) / Id_A + d.Rs : Infinity;
+          const Pd_mW = Vd * Id_mA;
+          const status = Vd >= d.Vg * 0.85 ? "CONDUCTING" : "BELOW CUT-IN";
+          return { Vd, Id_mA, Id_uA: Id_mA * 1000, Rdc, rd, Pd_mW, I0_uA: d.IrBase_uA * Math.pow(2, (tempC - 25) / 10), status };
+        } else {
+          // Reverse bias: I0 doubles every 10°C + slight ohmic slope + soft breakdown near Vbr
+          const tempFactor = Math.pow(2, (tempC - 25) / 10);
+          const I0_uA = d.IrBase_uA * tempFactor;
+          let Ir_uA = 0;
+          if (Vrps > 0.01) {
+            const leak = I0_uA * (1 - Math.exp(-Vrps / 0.15)) * (1 + 0.015 * Vrps);
+            const br = Vrps > d.Vbr * 0.8 ? 0.5 * Math.exp((Vrps - d.Vbr * 0.8) / 1.8) : 0;
+            Ir_uA = Math.min(100, leak + br);
+          }
+          const Ir_A = Ir_uA * 1e-6;
+          const Vd = Math.max(0, Vrps - Ir_A * R1);
+          const Rdc = Ir_A > 1e-12 ? Vd / Ir_A : Infinity;
+          const rr = Ir_uA > 0.001 ? 1 / (I0_uA * 0.015 * 1e-6) : Infinity;
+          const Pd_mW = Vd * Ir_A * 1000;
+          return { Vd, Id_mA: Ir_uA / 1000, Id_uA: Ir_uA, Rdc, rd: rr, Pd_mW, I0_uA, status: "REVERSE BLOCKING" };
+        }
+      }
+
+      function fmtOhm(r) {
+        if (!isFinite(r) || r > 1e10) return "∞ Ω";
+        if (r >= 1e6) return (r / 1e6).toFixed(2) + " MΩ";
+        if (r >= 1e3) return (r / 1e3).toFixed(2) + " kΩ";
+        return r.toFixed(1) + " Ω";
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawVIPlot);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawVIPlot));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") updateFaultBench();
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 EXPANDABLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the cut-in (knee) voltage of Silicon and Germanium diodes?", a: "Silicon (1N4007 / 1N4148) has a cut-in voltage V_γ ≈ 0.7 V, while Germanium (OA85) has V_γ ≈ 0.3 V due to its smaller energy bandgap." },
+        { q: "2. What is the difference between static resistance and dynamic resistance of a diode?", a: "Static (DC) resistance is the ratio R_dc = V_F / I_F at a single DC operating point. Dynamic (AC) resistance is the inverse slope of the tangent r_d = ΔV_F / ΔI_F ≈ (η·V_T)/I_F." },
+        { q: "3. Why is a series resistor R1 (1 kΩ) connected in the forward bias circuit?", a: "Once V_F exceeds V_γ, diode current rises exponentially. R1 limits the forward current to a safe value so the diode does not burn out." },
+        { q: "4. Why do we use a microammeter (0–100 µA) in reverse bias and a milliammeter (0–100 mA) in forward bias?", a: "In forward bias, majority carriers produce milliampere currents. In reverse bias, only minority carriers flow, producing tiny microampere (or nanoampere) leakage currents." },
+        { q: "5. How does temperature affect a P-N junction diode?", a: "As temperature increases, reverse saturation current I_0 roughly doubles every 10°C, and the forward cut-in voltage decreases by about 2 mV/°C." },
+        { q: "6. What causes reverse breakdown in a P-N junction diode?", a: "Avalanche breakdown (impact ionization by high-energy carriers in lightly doped junctions) or Zener breakdown (quantum tunneling in heavily doped junctions)." },
+        { q: "7. What is the ideality factor (η) in the Shockley diode equation?", a: "η is an empirical constant (1 for Ge, ~1.5–2 for Si at low currents) that accounts for carrier recombination in the depletion region." },
+        { q: "8. Why is Silicon preferred over Germanium for most practical diodes?", a: "Silicon has a much smaller reverse leakage current (nA vs µA), higher breakdown voltage (up to 1000 V for 1N4007), and higher operating temperature limit." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE SVG & OBSERVATION TABLES
+         ----------------------------------------------------------------------- */
+      function renderLiveSVG() {
+        const d = DIODES[state.diodeKey];
+        const s = state.sim;
+        const isFwd = state.bias === "fwd";
+        const vrps = isFwd ? state.vrpsFwd : state.vrpsRev;
+        document.getElementById("liveSvgTitle").textContent = `Live ${isFwd ? "Forward" : "Reverse"} Bias Circuit — ${d.name}`;
+        const sb = document.getElementById("statusBadge");
+        sb.textContent = s.status;
+        sb.className = "badge " + (s.status === "CONDUCTING" ? "badge-ok" : (isFwd ? "badge-warn" : "badge-info"));
+
+        const iStr = isFwd ? `${s.Id_mA.toFixed(2)} mA` : `${s.Id_uA.toFixed(2)} µA`;
+        const diodeSvg = isFwd
+          ? `<polygon points="196,35 196,61 224,48" fill="#4f46e5" stroke="#0f172a" stroke-width="1.6"/>
+             <line x1="224" y1="34" x2="224" y2="62" stroke="#0f172a" stroke-width="2.8"/>`
+          : `<line x1="196" y1="34" x2="196" y2="62" stroke="#0f172a" stroke-width="2.8"/>
+             <polygon points="224,35 224,61 196,48" fill="#d97706" stroke="#0f172a" stroke-width="1.6"/>`;
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 460 195" width="100%" height="190">
+            <line x1="48" y1="166" x2="410" y2="166" stroke="#0f172a" stroke-width="2"/>
+            <!-- RPS -->
+            <line x1="48" y1="166" x2="48" y2="48" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="48" cy="108" r="22" fill="${isFwd ? '#eef2ff' : '#fffbeb'}" stroke="${isFwd ? '#4f46e5' : '#d97706'}" stroke-width="2"/>
+            <text x="48" y="105" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="bold">V_RPS</text>
+            <text x="48" y="119" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="10" font-weight="bold">${vrps.toFixed(1)}V</text>
+            <!-- Top Wire & R1 -->
+            <line x1="48" y1="48" x2="96" y2="48" stroke="#0f172a" stroke-width="2"/>
+            <rect x="96" y="40" width="52" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="122" y="32" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9.5" font-weight="bold">R1=${state.R1}Ω</text>
+            <line x1="148" y1="48" x2="196" y2="48" stroke="#0f172a" stroke-width="2"/>
+            <!-- Diode -->
+            ${diodeSvg}
+            <text x="210" y="76" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="9.5" font-weight="bold">${state.diodeKey}</text>
+            <!-- Live Voltmeter across Diode -->
+            <polyline points="170,48 170,122 192,122" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+            <rect x="192" y="108" width="76" height="28" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="230" y="126" text-anchor="middle" fill="#0284c7" font-family="monospace" font-size="10.5" font-weight="bold">${s.Vd.toFixed(3)}V</text>
+            <polyline points="268,122 282,122 282,48" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+            <!-- Live Ammeter in Series -->
+            <line x1="224" y1="48" x2="316" y2="48" stroke="#0f172a" stroke-width="2"/>
+            <rect x="316" y="34" width="78" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="355" y="52" text-anchor="middle" fill="#065f46" font-family="monospace" font-size="10.5" font-weight="bold">${iStr}</text>
+            <polyline points="394,48 410,48 410,166" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <!-- Current Flow Arrow -->
+            <text x="355" y="25" text-anchor="middle" fill="#059669" font-family="monospace" font-size="9.5" font-weight="bold">I_D →</text>
+          </svg>
+        `;
+      }
+
+      function updateAll() {
+        const isFwd = state.bias === "fwd";
+        const vrps = isFwd ? state.vrpsFwd : state.vrpsRev;
+        const d = DIODES[state.diodeKey];
+        state.sim = solveDiode(state.diodeKey, state.bias, vrps, state.R1, state.tempC);
+        const s = state.sim;
+
+        const rngV = document.getElementById("rngVrps"), numV = document.getElementById("numVrps");
+        rngV.max = isFwd ? 10 : 30; numV.max = isFwd ? 10 : 30;
+        rngV.step = isFwd ? 0.1 : 0.5; numV.step = isFwd ? 0.1 : 0.5;
+        rngV.value = vrps; numV.value = vrps.toFixed(1);
+        document.getElementById("lblVrps").textContent = vrps.toFixed(2) + " V";
+        document.getElementById("lblR1").textContent = state.R1 + " Ω";
+        document.getElementById("lblTemp").textContent = state.tempC + " °C";
+
+        // DMM Cards
+        document.getElementById("mVd").textContent  = s.Vd.toFixed(3) + " V";
+        document.getElementById("mId").textContent  = isFwd ? s.Id_mA.toFixed(2) + " mA" : s.Id_uA.toFixed(2) + " µA";
+        document.getElementById("mRdc").textContent = fmtOhm(s.Rdc);
+        document.getElementById("mRd").textContent  = fmtOhm(s.rd);
+        document.getElementById("mPd").textContent  = s.Pd_mW.toFixed(2) + " mW";
+
+        // Power Bar
+        document.getElementById("pdLimitLbl").innerHTML = `Power P<sub>D</sub> (Limit: ${d.Pmax} mW)`;
+        document.getElementById("pdValLbl").textContent = s.Pd_mW.toFixed(2) + " mW";
+        const pct = Math.min(100, (s.Pd_mW / d.Pmax) * 100);
+        const fill = document.getElementById("pdFill");
+        fill.style.width = pct + "%";
+        fill.style.background = s.Pd_mW > d.Pmax ? "var(--red)" : (pct > 70 ? "var(--amber)" : "var(--emerald)");
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawVIPlot();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.getElementById("btnFwd").addEventListener("click", () => {
+        state.bias = "fwd";
+        document.getElementById("btnFwd").classList.add("active");
+        document.getElementById("btnRev").classList.remove("active");
+        updateAll();
+      });
+      document.getElementById("btnRev").addEventListener("click", () => {
+        state.bias = "rev";
+        document.getElementById("btnRev").classList.add("active");
+        document.getElementById("btnFwd").classList.remove("active");
+        updateAll();
+      });
+
+      document.querySelectorAll(".diode-btn").forEach(b => b.addEventListener("click", () => {
+        state.diodeKey = b.dataset.d;
+        document.querySelectorAll(".diode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      document.getElementById("rngVrps").addEventListener("input", e => {
+        const v = parseFloat(e.target.value);
+        if (state.bias === "fwd") state.vrpsFwd = v; else state.vrpsRev = v;
+        updateAll();
+      });
+      document.getElementById("numVrps").addEventListener("change", e => {
+        const max = state.bias === "fwd" ? 10 : 30;
+        const v = Math.min(max, Math.max(0, parseFloat(e.target.value) || 0));
+        if (state.bias === "fwd") state.vrpsFwd = v; else state.vrpsRev = v;
+        updateAll();
+      });
+
+      document.querySelectorAll(".r1-btn").forEach(b => b.addEventListener("click", () => {
+        state.R1 = parseInt(b.dataset.r, 10);
+        document.querySelectorAll(".r1-btn").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+
+      document.getElementById("rngTemp").addEventListener("input", e => { state.tempC = parseInt(e.target.value, 10); updateAll(); });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.bias = "fwd"; state.diodeKey = "1N4007"; state.vrpsFwd = 3.0; state.vrpsRev = 10.0; state.R1 = 1000; state.tempC = 25;
+        document.getElementById("btnFwd").click();
+        document.querySelector('.diode-btn[data-d="1N4007"]').click();
+        document.querySelector('.r1-btn[data-r="1000"]').click();
+        document.getElementById("rngTemp").value = 25;
+        updateAll(); showToast("Reset to default Forward Bias (1N4007, 3.0 V, 1 kΩ, 25°C).");
+      });
+
+      // Observation Tables & CSV Export
+      function renderTables() {
+        document.getElementById("fwdCount").textContent = state.fwdRows.length + " rows";
+        document.getElementById("revCount").textContent = state.revRows.length + " rows";
+        document.getElementById("tbFwd").innerHTML = state.fwdRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Log Reading" or "Auto-Sweep"</td></tr>'
+          : state.fwdRows.map(r => `<tr><td class="mono">${r.vrps.toFixed(1)}</td><td class="mono">${r.vd.toFixed(3)}</td><td class="mono" style="font-weight:700;">${r.id.toFixed(2)}</td><td class="mono">${fmtOhm(r.rdc)}</td></tr>`).join("");
+        document.getElementById("tbRev").innerHTML = state.revRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Log Reading" or "Auto-Sweep"</td></tr>'
+          : state.revRows.map(r => `<tr><td class="mono">${r.vrps.toFixed(1)}</td><td class="mono">${r.vd.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.id.toFixed(2)}</td><td class="mono">${fmtOhm(r.rr)}</td></tr>`).join("");
+      }
+
+      document.getElementById("btnLog").addEventListener("click", () => {
+        const s = state.sim;
+        if (state.bias === "fwd") state.fwdRows.push({ vrps: state.vrpsFwd, vd: s.Vd, id: s.Id_mA, rdc: s.Rdc });
+        else state.revRows.push({ vrps: state.vrpsRev, vd: s.Vd, id: s.Id_uA, rr: s.rd });
+        renderTables(); showToast("Logged reading to Observation Table.");
+      });
+
+      document.getElementById("btnSweep").addEventListener("click", () => {
+        if (state.bias === "fwd") {
+          state.fwdRows = [];
+          [0, 0.3, 0.5, 0.7, 1.0, 2.0, 4.0, 6.0, 8.0, 10.0].forEach(v => {
+            const s = solveDiode(state.diodeKey, "fwd", v, state.R1, state.tempC);
+            state.fwdRows.push({ vrps: v, vd: s.Vd, id: s.Id_mA, rdc: s.Rdc });
+          });
+          showToast("Auto-swept 10 Forward Bias points (0–10 V).");
+        } else {
+          state.revRows = [];
+          [0, 5, 10, 15, 20, 25, 30].forEach(v => {
+            const s = solveDiode(state.diodeKey, "rev", v, state.R1, state.tempC);
+            state.revRows.push({ vrps: v, vd: s.Vd, id: s.Id_uA, rr: s.rd });
+          });
+          showToast("Auto-swept 7 Reverse Bias points (0–30 V).");
+        }
+        renderTables();
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.fwdRows = []; state.revRows = []; renderTables(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "Forward Bias\nVRPS (V),VF (V),IF (mA),Rdc (Ohm)\n";
+        state.fwdRows.forEach(r => csv += `${r.vrps},${r.vd.toFixed(4)},${r.id.toFixed(3)},${isFinite(r.rdc)?r.rdc.toFixed(1):"Inf"}\n`);
+        csv += "\nReverse Bias\nVRPS (V),VR (V),IR (uA),rr (Ohm)\n";
+        state.revRows.forEach(r => csv += `${r.vrps},${r.vd.toFixed(3)},${r.id.toFixed(3)},${isFinite(r.rr)?r.rr.toFixed(0):"Inf"}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "BE_Exp1_PN_Junction_Diode.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported BE_Exp1_PN_Junction_Diode.csv");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: HIGH-DPI Q1 & Q3 V-I CURVE TRACER
+         ----------------------------------------------------------------------- */
+      function drawVIPlot() {
+        const canvas = document.getElementById("viCanvas");
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 700), h = Math.max(280, rect.height || 420);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", axisCol = isDark ? "#64748b" : "#334155", textCol = isDark ? "#cbd5e1" : "#475569";
+
+        const ox = w * 0.44, oy = h * 0.56;
+        const pad = 28;
+        const fwdW = w - ox - pad, revW = ox - pad;
+        const fwdH = oy - pad, revH = h - oy - pad;
+
+        // Scales: Forward V: 0..1.0V, I: 0..25mA | Reverse V: 0..-30V, I: 0..-60uA
+        const vfToPx = v => ox + (Math.min(1.0, Math.max(0, v)) / 1.0) * fwdW;
+        const ifToPx = im => oy - (Math.min(25, Math.max(0, im)) / 25) * fwdH;
+        const vrToPx = v => ox - (Math.min(30, Math.max(0, v)) / 30) * revW;
+        const irToPx = iu => oy + (Math.min(60, Math.max(0, iu)) / 60) * revH;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Grid & Axes
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        [0.2, 0.4, 0.6, 0.8, 1.0].forEach(v => {
+          const px = vfToPx(v);
+          ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, oy); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v.toFixed(1) + "V", px, oy + 14);
+        });
+        [5, 10, 15, 20, 25].forEach(im => {
+          const py = ifToPx(im);
+          ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(w - pad, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", ox - 6, py + 4);
+        });
+        [10, 20, 30].forEach(vr => {
+          const px = vrToPx(vr);
+          ctx.beginPath(); ctx.moveTo(px, oy); ctx.lineTo(px, h - pad); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText("-" + vr + "V", px, oy - 6);
+        });
+        [20, 40, 60].forEach(iu => {
+          const py = irToPx(iu);
+          ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(ox, py); ctx.stroke();
+          ctx.textAlign = "left"; ctx.fillText("-" + iu + "µA", ox + 6, py + 4);
+        });
+
+        ctx.strokeStyle = axisCol; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pad, oy); ctx.lineTo(w - pad, oy);
+        ctx.moveTo(ox, pad); ctx.lineTo(ox, h - pad);
+        ctx.stroke();
+
+        const plotDiode = (key, col) => {
+          const d = DIODES[key];
+          const VT = getVT(state.tempC), Is = getIs(d, state.tempC);
+          // Q1 Forward
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let v = 0; v <= 1.0; v += 0.008) {
+            const id_mA = Is * (Math.exp(Math.min(45, v / (d.eta * VT))) - 1) * 1000;
+            if (id_mA > 26) break;
+            const px = vfToPx(v), py = ifToPx(id_mA);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          // Q3 Reverse
+          ctx.beginPath();
+          for (let vr = 0; vr <= 30; vr += 0.5) {
+            const s = solveDiode(key, "rev", vr, 100, state.tempC);
+            const px = vrToPx(vr), py = irToPx(s.Id_uA);
+            if (vr === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        };
+
+        if (state.overlaySiGe) {
+          plotDiode("1N4007", "#4f46e5");
+          plotDiode("OA85", "#d97706");
+        } else {
+          plotDiode(state.diodeKey, state.diodeKey === "OA85" ? "#d97706" : "#4f46e5");
+        }
+
+        // Cut-in Voltage Vgamma dashed drop-line for active diode
+        const activeD = DIODES[state.diodeKey];
+        const pxVg = vfToPx(activeD.Vg);
+        ctx.strokeStyle = "#dc2626"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pxVg, pad); ctx.lineTo(pxVg, oy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#dc2626"; ctx.font = "bold 10.5px monospace"; ctx.textAlign = "left";
+        ctx.fillText(`Vγ=${activeD.Vg.toFixed(1)}V`, pxVg + 4, pad + 14);
+
+        // Live Operating Point Marker + Tangent in Forward Bias
+        const s = state.sim;
+        const qx = state.bias === "fwd" ? vfToPx(s.Vd) : vrToPx(s.Vd);
+        const qy = state.bias === "fwd" ? ifToPx(s.Id_mA) : irToPx(s.Id_uA);
+
+        if (state.bias === "fwd" && isFinite(s.rd) && s.Id_mA > 0.2) {
+          const dv = 0.08;
+          const di_mA = (dv / s.rd) * 1000;
+          ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(vfToPx(s.Vd - dv), ifToPx(s.Id_mA - di_mA));
+          ctx.lineTo(vfToPx(s.Vd + dv), ifToPx(s.Id_mA + di_mA));
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        ctx.beginPath(); ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#10b981"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      document.getElementById("chkOverlaySiGe").addEventListener("change", e => { state.overlaySiGe = e.target.checked; drawVIPlot(); });
+      window.addEventListener("resize", () => { if (document.getElementById("tab3").classList.contains("active")) drawVIPlot(); });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const d = DIODES[state.diodeKey];
+        const s = state.sim;
+        const ref20 = solveDiode(state.diodeKey, "fwd", 20.7, 1000, state.tempC); // ~20 mA reference
+        const rev15 = solveDiode(state.diodeKey, "rev", 15, state.R1, state.tempC);
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 1: ${d.name} — Calculations (T = ${state.tempC}°C)</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Cut-in Voltage (V<sub>γ</sub>) &amp; Thermal Voltage (V<sub>T</sub>):</div>
+            <div class="nb-eq">
+              Cut-in Voltage V<sub>γ</sub> = <span class="nb-box">${d.Vg.toFixed(2)} V</span> &nbsp;|&nbsp;
+              V<sub>T</sub> = kT/q = <strong>${(getVT(state.tempC)*1000).toFixed(2)} mV</strong>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Static Resistance (R<sub>dc</sub> = V<sub>F</sub> / I<sub>F</sub>):</div>
+            <div class="nb-eq">
+              At Live Q-Point (V<sub>D</sub> = ${s.Vd.toFixed(3)} V, I<sub>D</sub> = ${state.bias==='fwd' ? s.Id_mA.toFixed(2)+' mA' : s.Id_uA.toFixed(2)+' µA'}):
+              R<sub>dc</sub> = <span class="nb-box">${fmtOhm(s.Rdc)}</span><br/>
+              Reference @ I<sub>F</sub> ≈ 20 mA: R<sub>dc(20mA)</sub> = ${ref20.Vd.toFixed(3)} V / ${ref20.Id_mA.toFixed(2)} mA = <strong>${fmtOhm(ref20.Rdc)}</strong>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Dynamic Forward Resistance (r<sub>d</sub> = ΔV<sub>F</sub> / ΔI<sub>F</sub>):</div>
+            <div class="nb-eq">
+              r<sub>d</sub> = (η · V<sub>T</sub>) / I<sub>F</sub> + R<sub>s</sub> = <span class="nb-box">${state.bias==='fwd' ? fmtOhm(s.rd) : fmtOhm(ref20.rd) + ' (@20mA)'}</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. Reverse Saturation Current (I<sub>0</sub>), Reverse Resistance (r<sub>r</sub>) &amp; Power (P<sub>D</sub>):</div>
+            <div class="nb-eq">
+              Reverse Saturation Current I<sub>0</sub>(${state.tempC}°C) = <span class="nb-box">${s.I0_uA.toFixed(3)} µA</span> &nbsp;|&nbsp;
+              Dynamic Reverse r<sub>r</sub> = <span class="nb-box">${fmtOhm(rev15.rd)}</span><br/>
+              Power Dissipation: P<sub>D</sub> = V<sub>D</sub> × I<sub>D</sub> = <span class="nb-box ${s.Pd_mW > d.Pmax ? 'warn' : ''}">${s.Pd_mW.toFixed(2)} mW (Limit: ${d.Pmax} mW)</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const FAULTS = [
+        { id: 0, name: "1. Normal Operation", sub: "Healthy Forward-Biased 1N4007", danger: false, vd: "0.680 V", idVal: "4.32 mA", rdc: "157.4 Ω", explain: "Correct! V_D ≈ 0.68 V and I_D = (5 - 0.68)/1k = 4.32 mA confirm normal forward conduction." },
+        { id: 1, name: "2. Diode Connected in Reverse", sub: "Blocking current, full 5V across D1", danger: true, vd: "5.000 V", idVal: "0.05 µA", rdc: "100.0 MΩ", explain: "Correct! Reversing the diode blocks forward current (I_D ≈ 0.05 µA) so full V_RPS = 5.00 V drops across D1." },
+        { id: 2, name: "3. Open-Circuited Diode", sub: "Zero current, full 5V across open", danger: true, vd: "5.000 V", idVal: "0.00 µA", rdc: "∞ Ω", explain: "Correct! An open-circuited diode reads exactly 0.00 µA with the entire 5.00 V supply across its terminals." },
+        { id: 3, name: "4. Short-Circuited Diode", sub: "V_D = 0 V, max current = V_RPS / R1", danger: true, vd: "0.000 V", idVal: "5.00 mA", rdc: "0.0 Ω", explain: "Correct! A shorted diode drops 0.000 V, allowing full resistor-limited current I_D = 5 V / 1 kΩ = 5.00 mA." },
+        { id: 4, name: "5. Open Series Resistor (R1)", sub: "Broken loop: V_D = 0 V, I_D = 0 mA", danger: true, vd: "0.000 V", idVal: "0.00 mA", rdc: "∞ Ω", explain: "Correct! An open R1 disconnects the supply from the diode, making both V_D and I_D drop to zero." },
+        { id: 5, name: "6. Leaky / Damaged PN Junction", sub: "Ohmic low-V drop, abnormal current", danger: false, vd: "0.210 V", idVal: "4.79 mA", rdc: "43.8 Ω", explain: "Correct! A damaged/leaky Si junction loses its 0.7 V barrier and behaves like a low-value resistor (~44 Ω)." }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      FAULTS.forEach(f => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fault-pill" + (f.id === 0 ? " active" : "") + (f.danger ? " fault-danger" : "");
+        btn.dataset.fid = f.id;
+        btn.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.83rem;">${f.name}</div><div style="font-size:0.74rem; color:var(--text-light);">${f.sub}</div></div>`;
+        btn.addEventListener("click", () => { state.hiddenQuiz = false; state.activeFault = f.id; state.selectedDiag = null; updateFaultBench(); });
+        faultSel.appendChild(btn);
+      });
+
+      document.getElementById("btnRandomFault").addEventListener("click", () => {
+        state.activeFault = Math.floor(Math.random() * FAULTS.length);
+        state.hiddenQuiz = true; state.selectedDiag = null;
+        updateFaultBench();
+        showToast("Random hidden fault injected! Inspect DMM readings.");
+      });
+
+      function updateFaultBench() {
+        const f = FAULTS[state.activeFault] || FAULTS[0];
+        document.querySelectorAll(".fault-pill").forEach(p => p.classList.toggle("active", !state.hiddenQuiz && parseInt(p.dataset.fid, 10) === state.activeFault));
+        document.getElementById("fVd").textContent  = f.vd;
+        document.getElementById("fId").textContent  = f.idVal;
+        document.getElementById("fRdc").textContent = f.rdc;
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        FAULTS.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt" + (state.selectedDiag === opt.id ? " selected" : "");
+          b.textContent = opt.name + " — " + opt.sub;
+          b.addEventListener("click", () => {
+            state.selectedDiag = opt.id;
+            optWrap.querySelectorAll(".quiz-opt").forEach(o => o.classList.remove("selected"));
+            b.classList.add("selected");
+          });
+          optWrap.appendChild(b);
+        });
+        document.getElementById("quizFeedback").textContent = "";
+      }
+
+      document.getElementById("btnCheckQuiz").addEventListener("click", () => {
+        const f = FAULTS[state.activeFault] || FAULTS[0];
+        const fb = document.getElementById("quizFeedback");
+        if (state.selectedDiag === null) { fb.style.color = "var(--amber)"; fb.textContent = "Please select a diagnosis first."; return; }
+        if (state.selectedDiag === f.id) {
+          fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + f.explain;
+          state.solvedSet.add(f.id);
+          document.getElementById("quizScoreBadge").textContent = `Score: ${state.solvedSet.size} / 6`;
+        } else {
+          fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check V_D, I_D, and R_dc readings above.";
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderTables();
+      renderNotebook();
+      updateFaultBench();
+    });
+  </script>
+</body>
+</html>

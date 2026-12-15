@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BE Lab — Exp 6: JFET Characteristics (BFW11) — Virtual Electronics Lab</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-workbench { display: grid; grid-template-columns: 395px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-workbench { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 5px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    select.styled-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .status-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border-radius: var(--radius-md);
+      margin-bottom: 14px; border: 1.5px solid var(--emerald); background: var(--emerald-soft);
+      font-size: 0.84rem; font-weight: 700; color: var(--emerald);
+    }
+    .status-banner.ohmic { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .status-banner.cutoff { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo-dark); }
+    .status-banner.danger { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & CURVE TRACER
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 1.04rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .soa-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .soa-bar-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.2s ease, background 0.2s ease; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 400px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap.mini { height: 225px; margin-bottom: 14px; }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 1rem; padding-left: 12px; }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.72); color: #991b1b; }
+    [data-theme="dark"] .nb-box.warn { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: #ef4444; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>BE Lab — Exp 6: JFET Characteristics (BFW11)</h1>
+          <p>Department of ECE · NIT Warangal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          N-Channel JFET | Shockley &amp; Pinch-Off Solver | r_d, g_m, μ
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual &amp; Viva</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Drain &amp; Transfer Curves</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Notebook Calculations</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL & VIVA
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Drain Characteristics, Transfer Curve &amp; JFET Parameters</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          1. To draw the <strong>Drain Characteristics</strong> ($I_D$ vs. $V_{DS}$ at constant $V_{GS}$) and <strong>Transfer Characteristics</strong> ($I_D$ vs. $V_{GS}$ at constant $V_{DS}$) of an N-Channel JFET (<strong>BFW11</strong>).<br/>
+          2. To compute the dynamic drain resistance ($r_d$), transconductance ($g_m$), amplification factor ($\mu = r_d \cdot g_m$), and pinch-off voltage ($V_p$) from the characteristics.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">2A. Components &amp; Equipment Required</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>N-Channel JFET</td><td class="mono">BFW11 (or 2N5457)</td><td>1</td></tr>
+                <tr><td>2</td><td>Dual DC Power Supply (RPS)</td><td class="mono">0 – 30 V (V_GG &amp; V_DD)</td><td>1</td></tr>
+                <tr><td>3</td><td>Digital Voltmeters (DVM)</td><td class="mono">0 – 10 V / 20 V</td><td>2</td></tr>
+                <tr><td>4</td><td>DC Milliammeter</td><td class="mono">0 – 25 mA</td><td>1</td></tr>
+                <tr><td>5</td><td>Resistors</td><td class="mono">470 Ω, 1 kΩ (R_D), 68 kΩ (R_G)</td><td>1 Set</td></tr>
+                <tr><td>6</td><td>Breadboard &amp; Patch Cords</td><td class="mono">Standard Lab Kit</td><td>1 Set</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">2B. BFW11 JFET Specifications</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Parameter</th><th>Symbol</th><th>Typical / Max Rating</th></tr></thead>
+              <tbody>
+                <tr><td>Max Drain Current / IDSS</td><td class="mono">I_D(max) / I_DSS</td><td class="mono">20 mA</td></tr>
+                <tr><td>Max Drain-Source Voltage</td><td class="mono">V_DS(max)</td><td class="mono">30 V</td></tr>
+                <tr><td>Pinch-Off Voltage</td><td class="mono">V_p (V_GS(off))</td><td class="mono">−3.5 V</td></tr>
+                <tr><td>Dynamic Drain Resistance</td><td class="mono">r_d</td><td class="mono">~10 kΩ (Saturation)</td></tr>
+                <tr><td>Transconductance</td><td class="mono">g_m</td><td class="mono">~3.5 – 11.4 mS (millimhos)</td></tr>
+                <tr><td>Total Power Dissipation</td><td class="mono">P_D(max)</td><td class="mono">300 mW</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO CRISP SIDE-BY-SIDE EMBEDDED SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. JFET Characteristics Test Circuit (BFW11)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 470 215" width="100%" height="205" aria-label="JFET Test Circuit">
+              <!-- Ground rail -->
+              <line x1="34" y1="184" x2="436" y2="184" stroke="#0f172a" stroke-width="2"/>
+              <line x1="235" y1="184" x2="235" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="222" y1="196" x2="248" y2="196" stroke="#0f172a" stroke-width="2"/>
+              <line x1="227" y1="202" x2="243" y2="202" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- Left: V_GG (- on top for reverse gate bias) -->
+              <line x1="34" y1="184" x2="34" y2="130" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="34" cy="112" r="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="34" y="108" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="bold">−</text>
+              <text x="34" y="123" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold">+</text>
+              <text x="34" y="86" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="bold">V_GG</text>
+              <line x1="34" y1="94" x2="34" y2="62" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- R_G (470 / 68k) -->
+              <line x1="34" y1="62" x2="74" y2="62" stroke="#0f172a" stroke-width="2"/>
+              <rect x="74" y="54" width="48" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="98" y="46" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">R_G 470Ω/68k</text>
+              <line x1="122" y1="62" x2="220" y2="62" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- DVM1 across G-S -->
+              <circle cx="164" cy="62" r="3" fill="#0f172a"/>
+              <line x1="164" y1="62" x2="164" y2="106" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="164" cy="122" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="164" y="126" text-anchor="middle" fill="#0284c7" font-size="9" font-weight="bold">DVM1</text>
+              <text x="136" y="126" text-anchor="end" fill="#0284c7" font-size="8.5" font-weight="bold">V_GS</text>
+              <line x1="164" y1="138" x2="164" y2="184" stroke="#0284c7" stroke-width="1.6"/>
+
+              <!-- N-Channel JFET BFW11 -->
+              <circle cx="236" cy="96" r="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="230" y1="78" x2="230" y2="114" stroke="#0f172a" stroke-width="2.8"/>
+              <line x1="220" y1="62" x2="220" y2="96" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="220" y1="96" x2="230" y2="96" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Arrow pointing INTO channel (N-channel) -->
+              <polygon points="230,96 221,91 221,101" fill="#0f172a"/>
+              <!-- Drain & Source leads -->
+              <line x1="230" y1="84" x2="248" y2="84" stroke="#0f172a" stroke-width="2"/>
+              <line x1="248" y1="84" x2="248" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <line x1="230" y1="108" x2="248" y2="108" stroke="#0f172a" stroke-width="2"/>
+              <line x1="248" y1="108" x2="248" y2="184" stroke="#0f172a" stroke-width="2"/>
+              <text x="236" y="136" text-anchor="middle" fill="#4f46e5" font-size="9" font-weight="bold">BFW11</text>
+              <text x="256" y="79" fill="#0f172a" font-size="8.5" font-weight="bold">D</text>
+              <text x="256" y="114" fill="#0f172a" font-size="8.5" font-weight="bold">S</text>
+              <text x="214" y="92" text-anchor="end" fill="#0f172a" font-size="8.5" font-weight="bold">G</text>
+
+              <!-- Drain Loop -> DVM2 -> mA -> R_D -> V_DD -->
+              <line x1="248" y1="42" x2="310" y2="42" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="284" cy="42" r="3" fill="#0f172a"/>
+              <line x1="284" y1="42" x2="284" y2="106" stroke="#0284c7" stroke-width="1.6"/>
+              <circle cx="284" cy="122" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+              <text x="284" y="126" text-anchor="middle" fill="#0284c7" font-size="9" font-weight="bold">DVM2</text>
+              <text x="306" y="126" fill="#0284c7" font-size="8.5" font-weight="bold">V_DS</text>
+              <line x1="284" y1="138" x2="284" y2="184" stroke="#0284c7" stroke-width="1.6"/>
+
+              <circle cx="326" cy="42" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="326" y="46" text-anchor="middle" fill="#065f46" font-size="9.5" font-weight="bold">mA</text>
+              <text x="326" y="20" text-anchor="middle" fill="#065f46" font-size="8.5" font-weight="bold">I_D</text>
+              <line x1="342" y1="42" x2="364" y2="42" stroke="#0f172a" stroke-width="2"/>
+
+              <rect x="364" y="34" width="44" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="386" y="26" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">R_D 470Ω</text>
+              <polyline points="408,42 436,42 436,94" fill="none" stroke="#0f172a" stroke-width="2"/>
+
+              <!-- Right: V_DD -->
+              <circle cx="436" cy="112" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+              <text x="436" y="108" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold">+</text>
+              <text x="436" y="123" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">−</text>
+              <text x="412" y="116" text-anchor="end" fill="#92400e" font-size="9.5" font-weight="bold">V_DD</text>
+              <line x1="436" y1="130" x2="436" y2="184" stroke="#0f172a" stroke-width="2"/>
+            </svg>
+            <div class="svg-caption">JFET Test Circuit: V<sub>GG</sub> reverse-biases Gate-Source; V<sub>DD</sub> drives Drain-Source current I<sub>D</sub>.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. N-Channel JFET Physical Channel &amp; Pinch-Off Wedge</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 470 215" width="100%" height="205" aria-label="JFET Physical Channel Cross Section">
+              <!-- N-Type Semiconductor Bar -->
+              <rect x="140" y="34" width="190" height="148" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+              <!-- P+ Gate Regions (Left & Right) -->
+              <path d="M 140 60 L 184 60 Q 198 108 184 156 L 140 156 Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.8"/>
+              <path d="M 330 60 L 286 60 Q 272 108 286 156 L 330 156 Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.8"/>
+              <text x="163" y="112" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="bold">P+</text>
+              <text x="307" y="112" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="bold">P+</text>
+              <!-- Depletion Wedge (Wider near Drain at top, narrower near Source at bottom) -->
+              <path d="M 184 60 L 228 66 Q 214 114 196 156 L 184 156 Z" fill="rgba(245, 158, 11, 0.38)" stroke="#d97706" stroke-dasharray="3,2"/>
+              <path d="M 286 60 L 242 66 Q 256 114 274 156 L 286 156 Z" fill="rgba(245, 158, 11, 0.38)" stroke="#d97706" stroke-dasharray="3,2"/>
+              <!-- Labels & Terminals -->
+              <line x1="235" y1="34" x2="235" y2="14" stroke="#0f172a" stroke-width="2.4"/>
+              <text x="235" y="11" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="bold">Drain (D) +V_DS</text>
+              <line x1="235" y1="182" x2="235" y2="202" stroke="#0f172a" stroke-width="2.4"/>
+              <text x="235" y="212" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="bold">Source (S) GND</text>
+              <line x1="140" y1="108" x2="72" y2="108" stroke="#dc2626" stroke-width="2.2"/>
+              <text x="66" y="104" text-anchor="end" fill="#dc2626" font-size="10" font-weight="bold">Gate (G)</text>
+              <text x="66" y="118" text-anchor="end" fill="#64748b" font-size="9">−V_GS</text>
+              <text x="235" y="128" text-anchor="middle" fill="#1e40af" font-size="9.5" font-weight="bold">N-Channel</text>
+              <text x="398" y="80" text-anchor="middle" fill="#b45309" font-size="9" font-weight="bold">Pinch-Off</text>
+              <text x="398" y="92" text-anchor="middle" fill="#b45309" font-size="9">Wedge</text>
+              <line x1="364" y1="84" x2="262" y2="74" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2"/>
+            </svg>
+            <div class="svg-caption">Reverse bias widens the P+ depletion wedge near the Drain, pinching the N-channel at V<sub>DS</sub> = V<sub>GS</sub> − V<sub>p</sub>.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedure & Theory -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">4. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li><strong>Drain Characteristics:</strong> For $V_{GS} = 0\text{ V}$, disconnect $V_{GG}$ and short Gate to Source. Gradually increase $V_{DS}$ from 0 V to 10 V in 1 V steps and record $I_D$ (mA).</li>
+            <li>Reconnect $V_{GG}$, set $V_{GS} = -1\text{ V}$ (then $-2\text{ V}, -3\text{ V}$), sweep $V_{DS}$ from 0 V to 10 V, and tabulate $I_D$.</li>
+            <li><strong>Transfer Characteristics:</strong> Set $V_{DS} = 2\text{ V}$ (manual default; also compare with $V_{DS} = 8\text{ V}$ in Saturation). Vary $V_{GS}$ from 0 V to $-5\text{ V}$ in $-0.5\text{ V}$ steps and record $I_D$.</li>
+            <li>Plot both curves and compute $r_d = \Delta V_{DS}/\Delta I_D$, $g_m = \Delta I_D/\Delta V_{GS}$, and verify $\mu = r_d \cdot g_m$.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Shockley's Equation &amp; Small-Signal Parameters</div></div>
+          <div class="formula-box" style="margin-top:0;">
+            <strong>Saturation (V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>p</sub>):</strong> I<sub>D</sub> = I<sub>DSS</sub> · (1 − V<sub>GS</sub>/V<sub>p</sub>)² · (1 + λV<sub>DS</sub>)<br/>
+            <strong>Ohmic (V<sub>DS</sub> &lt; V<sub>GS</sub> − V<sub>p</sub>):</strong> I<sub>D</sub> = I<sub>DSS</sub> [2(1 − V<sub>GS</sub>/V<sub>p</sub>)(V<sub>DS</sub>/|V<sub>p</sub>|) − (V<sub>DS</sub>/V<sub>p</sub>)²]<br/>
+            <strong>Parameters:</strong> r<sub>d</sub> = ΔV<sub>DS</sub> / ΔI<sub>D</sub> |<sub>V_GS</sub>, &nbsp; g<sub>m</sub> = ΔI<sub>D</sub> / ΔV<sub>GS</sub> |<sub>V_DS</sub>, &nbsp; μ = r<sub>d</sub> · g<sub>m</sub>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">6. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-workbench">
+        <!-- Left Controls Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">JFET Test Bench Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Workbench Mode</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active mode-btn" data-m="drain">Drain Char</button>
+              <button type="button" class="seg-btn mode-btn" data-m="transfer">Transfer Char</button>
+              <button type="button" class="seg-btn mode-btn" data-m="free">Free Dual-RPS</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>JFET Model</span></div>
+            <select id="selModel" class="styled-select" style="margin-bottom:8px;">
+              <option value="BFW11_MAN">BFW11 (Manual Default: IDSS=20mA, Vp=−3.5V)</option>
+              <option value="BFW11_TYP">BFW11 (Typical Sample: IDSS=12mA, Vp=−3.5V)</option>
+              <option value="2N5457">2N5457 (Low Current: IDSS=5mA, Vp=−3.0V)</option>
+            </select>
+            <div class="control-label"><span>Drain Resistor R<sub>D</sub></span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active rd-btn" data-rd="470">R_D = 470 Ω</button>
+              <button type="button" class="seg-btn rd-btn" data-rd="1000">R_D = 1 kΩ</button>
+            </div>
+          </div>
+
+          <!-- Direct VGS / VDS Controls (Drain & Transfer Modes) -->
+          <div class="control-group" id="grpDirect">
+            <div class="control-label"><span>Gate-Source Voltage V<sub>GS</sub> (−5.0 to +0.5 V)</span><span class="mono" style="color:var(--indigo);" id="lblVgs">-1.0 V</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVgs" min="-5.0" max="0.5" step="0.1" value="-1.0" />
+              <input type="number" id="numVgs" min="-5.0" max="0.5" step="0.1" value="-1.0" />
+            </div>
+            <div class="btn-group" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-outline btn-sm vgs-pre" data-v="0">0V (Short G-S)</button>
+              <button type="button" class="btn btn-primary btn-sm vgs-pre" data-v="-1">-1V</button>
+              <button type="button" class="btn btn-outline btn-sm vgs-pre" data-v="-2">-2V</button>
+              <button type="button" class="btn btn-outline btn-sm vgs-pre" data-v="-3">-3V</button>
+            </div>
+
+            <div class="control-label"><span>Drain-Source Voltage V<sub>DS</sub> (0.0 to 15.0 V)</span><span class="mono" style="color:var(--emerald);" id="lblVds">6.0 V</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVds" min="0" max="15" step="0.1" value="6.0" />
+              <input type="number" id="numVds" min="0" max="15" step="0.1" value="6.0" />
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm vds-pre" data-v="2">2V</button>
+              <button type="button" class="btn btn-outline btn-sm vds-pre" data-v="5">5V</button>
+              <button type="button" class="btn btn-outline btn-sm vds-pre" data-v="8">8V</button>
+              <button type="button" class="btn btn-outline btn-sm vds-pre" data-v="10">10V</button>
+            </div>
+          </div>
+
+          <!-- Free Dual-RPS Controls -->
+          <div class="control-group" id="grpFree" style="display:none;">
+            <div class="control-label"><span>Gate Supply V<sub>GG</sub> (0–10 V, sets −V<sub>GS</sub>)</span><span class="mono" id="lblVgg">1.0 V</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVgg" min="0" max="10" step="0.1" value="1.0" />
+              <input type="number" id="numVgg" min="0" max="10" step="0.1" value="1.0" />
+            </div>
+            <div class="control-label"><span>Drain Supply V<sub>DD</sub> (0–20 V)</span><span class="mono" id="lblVdd">12.0 V</span></div>
+            <div class="control-input-row" style="margin-bottom:8px;">
+              <input type="range" id="rngVdd" min="0" max="20" step="0.2" value="12.0" />
+              <input type="number" id="numVdd" min="0" max="20" step="0.2" value="12.0" />
+            </div>
+            <div class="control-label"><span>Gate Resistor R<sub>G</sub></span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active rg-btn" data-rg="470">470 Ω</button>
+              <button type="button" class="seg-btn rg-btn" data-rg="68000">68 kΩ</button>
+            </div>
+          </div>
+
+          <!-- Power Dissipation Safety Bar -->
+          <div style="padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md);">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600;">
+              <span id="pdLimLbl">Power P<sub>D</sub> (Max 300 mW)</span>
+              <span class="mono" id="pdValLbl">66.7 mW (22.2%)</span>
+            </div>
+            <div class="soa-bar-bg"><div class="soa-bar-fill" id="pdFill"></div></div>
+          </div>
+        </div>
+
+        <!-- Right Readouts, Status Banner, Live Dynamic SVG & Dual Observation Tables -->
+        <div>
+          <div class="status-banner" id="regionBanner">
+            <span id="regionText">● SATURATION / PINCH-OFF REGION (V_DS ≥ V_GS − V_p)</span>
+            <span class="mono" id="pinchText">V_DS(sat) = 2.50 V</span>
+          </div>
+
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Gate-Source V<sub>GS</sub></div><div class="dmm-val" id="mVgs">-1.00 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Drain-Source V<sub>DS</sub></div><div class="dmm-val amber" id="mVds">6.00 V</div></div>
+            <div class="dmm-card"><div class="dmm-label">Drain Current I<sub>D</sub></div><div class="dmm-val emerald" id="mId">11.12 mA</div></div>
+            <div class="dmm-card"><div class="dmm-label">Drain Res (r<sub>d</sub>)</div><div class="dmm-val" id="mRd">6.53 kΩ</div></div>
+            <div class="dmm-card"><div class="dmm-label">Transcond (g<sub>m</sub>)</div><div class="dmm-val emerald" id="mGm">8.89 mS</div></div>
+            <div class="dmm-card"><div class="dmm-label">Amp Factor (μ)</div><div class="dmm-val amber" id="mMu">58.1</div></div>
+          </div>
+
+          <!-- Live Dynamic SVG + Inset Pinch-Off Channel Cross-Section -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Live JFET Circuit &amp; Real-Time Depletion Channel Cross-Section</div>
+              <span class="badge badge-ok" id="liveModelBadge">BFW11 (20 mA)</span>
+            </div>
+            <div class="svg-frame" id="liveSvgBox" style="min-height:208px;"></div>
+          </div>
+
+          <!-- Dual Observation Tables -->
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.87rem;">Drain Table (V<sub>GS</sub>=0,−1,−3V)</div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnRecDr">+ Rec</button>
+                  <button type="button" class="btn btn-emerald btn-sm" id="btnAutoDr">Auto-Sweep</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCsvDr">CSV</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btnClrDr">Clr</button>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:195px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>V<sub>GS</sub></th><th>V<sub>DS</sub>(V)</th><th>I<sub>D</sub>(mA)</th><th>Region</th></tr></thead>
+                  <tbody id="tbDrain"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Auto-Sweep"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div class="card-title" style="font-size:0.87rem;">Transfer Table (V<sub>DS</sub>=2V)</div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnRecTr">+ Rec</button>
+                  <button type="button" class="btn btn-emerald btn-sm" id="btnAutoTr">Auto-Sweep</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnCsvTr">CSV</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btnClrTr">Clr</button>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:195px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>V<sub>DS</sub></th><th>V<sub>GS</sub>(V)</th><th>I<sub>D</sub>(mA)</th><th>g<sub>m</sub>(mS)</th></tr></thead>
+                  <tbody id="tbTrans"><tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Auto-Sweep"</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: DRAIN & TRANSFER CURVES
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Drain Characteristics (I<sub>D</sub> vs V<sub>DS</sub>)</div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chkLoadLine" checked /> Show DC Load Line
+            </label>
+          </div>
+          <div class="plot-wrap"><canvas id="drainCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Curves for V<sub>GS</sub> = 0V, −1V, −2V, −3V with shaded Ohmic zone, dashed Pinch-Off locus (V<sub>DS</sub> = V<sub>GS</sub> − V<sub>p</sub>), DC Load Line, and ΔV<sub>DS</sub>/ΔI<sub>D</sub> slope for r<sub>d</sub>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Transfer Characteristics (I<sub>D</sub> vs V<sub>GS</sub>)</div>
+            <span class="badge badge-info">V_DS = 8V (Sat) &amp; V_DS = 2V (Manual)</span>
+          </div>
+          <div class="plot-wrap"><canvas id="transferCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Shockley parabola showing I<sub>DSS</sub> and V<sub>p</sub>, comparing V<sub>DS</sub> = 8V (indigo) vs. V<sub>DS</sub> = 2V (emerald), with tangent slope illustrating g<sub>m</sub> = dI<sub>D</sub>/dV<sub>GS</sub>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Readout Bar below plots -->
+      <div class="dmm-grid">
+        <div class="dmm-card"><div class="dmm-label">Live Q-Point</div><div class="dmm-val" id="pQpt">V_GS=-1.0V, V_DS=6.0V</div></div>
+        <div class="dmm-card"><div class="dmm-label">Graphical r<sub>d</sub></div><div class="dmm-val emerald" id="pRd">6.53 kΩ</div></div>
+        <div class="dmm-card"><div class="dmm-label">Graphical g<sub>m</sub></div><div class="dmm-val amber" id="pGm">8.89 mS</div></div>
+        <div class="dmm-card"><div class="dmm-label">Verified μ = r<sub>d</sub>·g<sub>m</sub></div><div class="dmm-val emerald" id="pMu">58.1</div></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ (6 MODES)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next Fault →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <!-- Live Fault Meter Panel -->
+        <div class="dmm-grid">
+          <div class="dmm-card"><div class="dmm-label">Meter: V<sub>GS</sub></div><div class="dmm-val" id="fVgs">+0.70 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: V<sub>DS</sub></div><div class="dmm-val amber" id="fVds">4.20 V</div></div>
+          <div class="dmm-card"><div class="dmm-label">Meter: I<sub>D</sub></div><div class="dmm-val emerald" id="fId">24.8 mA</div></div>
+          <div class="dmm-card"><div class="dmm-label">Operating State</div><div class="dmm-val red" id="fState" style="font-size:0.88rem;">GATE FWD BIASED</div></div>
+        </div>
+
+        <div class="plot-wrap mini"><canvas id="faultCanvas"></canvas></div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Fault 1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT JFET PHYSICS, CURVES & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. JFET MODELS & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp6_jfet_theme";
+      const MODELS = {
+        "BFW11_MAN": { name: "BFW11 (Manual)", IDSS: 20.0, Vp: -3.5, lambda: 0.015, PdMax: 300, VdsMax: 30 },
+        "BFW11_TYP": { name: "BFW11 (Typical)", IDSS: 12.0, Vp: -3.5, lambda: 0.012, PdMax: 300, VdsMax: 30 },
+        "2N5457":    { name: "2N5457 (Low I)",  IDSS: 5.0,  Vp: -3.0, lambda: 0.010, PdMax: 310, VdsMax: 25 }
+      };
+
+      const state = {
+        mode: "drain",        // "drain" | "transfer" | "free"
+        modelKey: "BFW11_MAN",
+        RD: 470,              // 470 or 1000 Ohm
+        RG: 470,              // 470 or 68000 Ohm
+        vgs: -1.0,
+        vds: 6.0,
+        vgg: 1.0,
+        vdd: 12.0,
+        showLoadLine: true,
+        drainRows: [],
+        transRows: [],
+        flowOffset: 0,
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set(),
+        sim: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      /** Exact N-Channel JFET Drain Current I_D (in mA) */
+      function calcJfetId_mA(m, vgs, vds) {
+        if (vds <= 0) return 0;
+        if (vgs <= m.Vp) return 0.001; // Cutoff tiny leakage
+
+        // Accidental forward gate bias (vgs > 0): channel widens slightly above IDSS
+        const vgsEff = Math.min(0.65, vgs);
+        const vdsSat = vgsEff - m.Vp;
+        const clm = 1 + m.lambda * vds;
+
+        if (vds < vdsSat) {
+          const term = 2 * (1 - vgsEff / m.Vp) * (vds / Math.abs(m.Vp)) - Math.pow(vds / m.Vp, 2);
+          return Math.max(0.001, m.IDSS * term * clm);
+        } else {
+          return Math.max(0.001, m.IDSS * Math.pow(1 - vgsEff / m.Vp, 2) * clm);
+        }
+      }
+
+      /** Solve Full Operating Point & Finite-Difference Small-Signal Parameters */
+      function solveWorkbench() {
+        const m = MODELS[state.modelKey];
+        let vgs = state.vgs, vds = state.vds, vdd = 12.0;
+
+        if (state.mode === "free") {
+          vgs = -state.vgg;
+          vdd = state.vdd;
+          // Exact nonlinear KVL loop: V_DD = I_D(V_GS, V_DS) * R_D + V_DS via bisection
+          let lo = 0, hi = vdd;
+          for (let i = 0; i < 65; i++) {
+            const mid = 0.5 * (lo + hi);
+            const id_A = calcJfetId_mA(m, vgs, mid) * 1e-3;
+            if (mid + id_A * state.RD < vdd) lo = mid; else hi = mid;
+          }
+          vds = 0.5 * (lo + hi);
+        } else {
+          const id_A_tmp = calcJfetId_mA(m, vgs, vds) * 1e-3;
+          vdd = vds + id_A_tmp * state.RD;
+        }
+
+        const id_mA = calcJfetId_mA(m, vgs, vds);
+        const vdsSat = Math.max(0, vgs - m.Vp);
+
+        // Operating Region
+        let region = "SATURATION / PINCH-OFF";
+        let regionType = "sat";
+        if (vgs > 0.05) {
+          region = "GATE-CHANNEL FORWARD BIASED!";
+          regionType = "danger";
+        } else if (vgs <= m.Vp) {
+          region = "CUT-OFF REGION";
+          regionType = "cutoff";
+        } else if (vds < vdsSat) {
+          region = "OHMIC / TRIODE REGION";
+          regionType = "ohmic";
+        }
+
+        // Exact Finite-Difference Small-Signal Parameters
+        const dVds = 0.05;
+        const dVgs = 0.02;
+        const idPlusVds = calcJfetId_mA(m, vgs, vds + dVds);
+        const idMinusVds = calcJfetId_mA(m, vgs, Math.max(0, vds - dVds));
+        const dId_dVds_A = ((idPlusVds - idMinusVds) * 1e-3) / ((vds + dVds) - Math.max(0, vds - dVds));
+        const rd_ohm = dId_dVds_A > 1e-9 ? 1 / dId_dVds_A : 2e6;
+
+        const idPlusVgs = calcJfetId_mA(m, vgs + dVgs, vds);
+        const idMinusVgs = calcJfetId_mA(m, vgs - dVgs, vds);
+        const gm_S = Math.max(0, ((idPlusVgs - idMinusVgs) * 1e-3) / (2 * dVgs));
+        const gm_mS = gm_S * 1000;
+        const mu = regionType === "cutoff" ? 0 : rd_ohm * gm_S;
+        const pd_mW = vds * id_mA;
+        const ig_mA = vgs > 0.05 ? Math.max(0, (vgs - 0.05) * 12) : 0;
+
+        return {
+          m, vgs, vds, vdd, id_mA, vdsSat, region, regionType,
+          rd_ohm, gm_mS, mu, pd_mW, ig_mA
+        };
+      }
+
+      function fmtRd(ohm) {
+        if (ohm >= 1e6) return "> 1 MΩ";
+        if (ohm >= 1000) return (ohm / 1000).toFixed(2) + " kΩ";
+        return ohm.toFixed(0) + " Ω";
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+        if (document.getElementById("tab5").classList.contains("active")) requestAnimationFrame(drawFaultCanvas);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") requestAnimationFrame(() => requestAnimationFrame(renderFaultScenario));
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 EXPANDABLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. What is the Pinch-Off Voltage (V_p) of a JFET?", a: "It is the gate-to-source voltage V_GS(off) at which the depletion regions meet and completely close the conducting channel, reducing drain current I_D to essentially zero." },
+        { q: "2. Why is a JFET called a voltage-controlled, unipolar device?", a: "The drain current I_D is controlled by the electric field of the reverse-biased gate voltage V_GS (with ~zero gate current), and conduction uses only one type of majority carrier (electrons in N-channel)." },
+        { q: "3. Why must the Gate-Source junction of a JFET always be reverse-biased?", a: "Reverse bias maintains a depletion region that modulates channel width and provides ultra-high input impedance (>10 MΩ). Forward bias destroys this isolation and causes heavy gate current." },
+        { q: "4. Write Shockley's equation for a JFET in the Saturation region.", a: "I_D = I_DSS · (1 − V_GS / V_p)², where I_DSS is the maximum drain-to-source saturation current at V_GS = 0 V." },
+        { q: "5. State the relationship between μ, r_d, and g_m.", a: "μ = r_d × g_m, where r_d = ΔV_DS/ΔI_D (at constant V_GS) is dynamic drain resistance and g_m = ΔI_D/ΔV_GS (at constant V_DS) is transconductance." },
+        { q: "6. Distinguish between the Ohmic (Triode) and Saturation (Pinch-Off) regions.", a: "In the Ohmic region (V_DS < V_GS − V_p), the JFET acts as a voltage-controlled resistor. In the Saturation region (V_DS ≥ V_GS − V_p), I_D becomes nearly constant and the JFET operates as a linear amplifier." },
+        { q: "7. Why does a JFET have a much higher input impedance than a BJT?", a: "Because the JFET's input Gate-Source P-N junction is reverse-biased (drawing only nanoamperes), whereas a BJT's Base-Emitter junction is forward-biased (drawing microamperes)." },
+        { q: "8. List two key differences between a JFET and a BJT.", a: "1) JFET is voltage-controlled & unipolar with very high input impedance and low noise; 2) BJT is current-controlled & bipolar with higher transconductance (g_m) and lower input impedance." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE SVG + DYNAMIC CHANNEL & TABLES
+         ----------------------------------------------------------------------- */
+      function renderLiveSVG() {
+        const s = state.sim;
+        const m = s.m;
+        const col = s.regionType === "sat" ? "#059669" : (s.regionType === "ohmic" ? "#d97706" : (s.regionType === "danger" ? "#dc2626" : "#4f46e5"));
+
+        // Dynamic depletion wall calculation for inset cross-section (box x=375..465, y=38..162)
+        // Channel center is x=420, half-width = 30px
+        const vgsFrac = Math.min(1, Math.max(0, s.vgs / m.Vp)); // 0 at Vgs=0, 1 at Vgs<=Vp
+        const vdsFrac = Math.min(1, Math.max(0, s.vds / Math.abs(m.Vp)));
+        const baseWall = 8 + vgsFrac * 22;                 // bottom (Source) depletion width (8..30)
+        const topWall = Math.min(30, baseWall + vdsFrac * (30 - baseWall) * 0.92); // top (Drain) wedge
+
+        const lxBot = 390 + baseWall, lxTop = 390 + topWall;
+        const rxBot = 450 - baseWall, rxTop = 450 - topWall;
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 500 198" width="100%" height="196">
+            <!-- Animated Drain Current Path -->
+            <path id="flowId" d="M 326 172 L 326 42 L 188 42 L 188 172 L 326 172" fill="none" stroke="${col}" stroke-width="3.8" stroke-dasharray="6 10" opacity="${s.id_mA > 0.05 ? 0.85 : 0.12}"/>
+
+            <!-- Ground Rail -->
+            <line x1="34" y1="172" x2="326" y2="172" stroke="#0f172a" stroke-width="2"/>
+            <!-- V_GS Source -->
+            <line x1="34" y1="172" x2="34" y2="68" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="34" cy="120" r="19" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+            <text x="34" y="116" text-anchor="middle" fill="#3730a3" font-size="8.5" font-weight="bold">V_GS</text>
+            <text x="34" y="129" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="8.5" font-weight="bold">${s.vgs.toFixed(1)}V</text>
+
+            <!-- Gate Wire -->
+            <line x1="34" y1="68" x2="164" y2="68" stroke="#0f172a" stroke-width="2"/>
+            <rect x="74" y="60" width="42" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="95" y="53" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="8">R_G</text>
+
+            <!-- JFET Symbol -->
+            <circle cx="178" cy="100" r="21" fill="#f8fafc" stroke="${col}" stroke-width="2"/>
+            <line x1="172" y1="84" x2="172" y2="116" stroke="#0f172a" stroke-width="2.8"/>
+            <line x1="164" y1="68" x2="164" y2="100" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="164" y1="100" x2="172" y2="100" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="172,100 163,95 163,105" fill="#0f172a"/>
+            <line x1="172" y1="89" x2="188" y2="89" stroke="#0f172a" stroke-width="2"/>
+            <line x1="188" y1="89" x2="188" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <line x1="172" y1="111" x2="188" y2="111" stroke="#0f172a" stroke-width="2"/>
+            <line x1="188" y1="111" x2="188" y2="172" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- Drain Loop + Live Meter Badges -->
+            <line x1="188" y1="42" x2="326" y2="42" stroke="#0f172a" stroke-width="2"/>
+            <line x1="326" y1="42" x2="326" y2="172" stroke="#0f172a" stroke-width="2"/>
+            <rect x="205" y="31" width="66" height="22" rx="5" fill="#ecfdf5" stroke="#059669"/>
+            <text x="238" y="46" text-anchor="middle" fill="#065f46" font-family="monospace" font-size="9" font-weight="bold">${s.id_mA.toFixed(2)}mA</text>
+            <rect x="278" y="34" width="38" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="297" y="27" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="8">${state.RD}Ω</text>
+            <rect x="210" y="114" width="76" height="22" rx="5" fill="#fffbeb" stroke="#d97706"/>
+            <text x="248" y="129" text-anchor="middle" fill="#92400e" font-family="monospace" font-size="9" font-weight="bold">VDS:${s.vds.toFixed(1)}V</text>
+
+            <circle cx="326" cy="116" r="19" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+            <text x="326" y="112" text-anchor="middle" fill="#92400e" font-size="8.5" font-weight="bold">V_DD</text>
+            <text x="326" y="125" text-anchor="middle" fill="#92400e" font-family="monospace" font-size="8.5" font-weight="bold">${s.vdd.toFixed(1)}V</text>
+
+            <!-- INSET: LIVE DYNAMIC N-CHANNEL PINCH-OFF CROSS-SECTION -->
+            <rect x="366" y="14" width="122" height="172" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+            <text x="427" y="29" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="bold">LIVE CHANNEL</text>
+            <!-- N-Channel Bar -->
+            <rect x="390" y="42" width="60" height="120" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+            <!-- Left & Right Dynamic P+ Depletion Wedges -->
+            <polygon points="390,52 ${lxTop.toFixed(1)},56 ${lxBot.toFixed(1)},152 390,152" fill="rgba(220,38,38,0.42)" stroke="#dc2626" stroke-width="1.3"/>
+            <polygon points="450,52 ${rxTop.toFixed(1)},56 ${rxBot.toFixed(1)},152 450,152" fill="rgba(220,38,38,0.42)" stroke="#dc2626" stroke-width="1.3"/>
+            <text x="420" y="40" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">D (+)</text>
+            <text x="420" y="174" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">S (0V)</text>
+            <text x="378" y="106" text-anchor="middle" fill="#dc2626" font-size="8" font-weight="bold">P+</text>
+            <text x="462" y="106" text-anchor="middle" fill="#dc2626" font-size="8" font-weight="bold">P+</text>
+          </svg>
+        `;
+      }
+
+      function animateFlow() {
+        const speed = Math.min(2.2, 0.25 + (state.sim.id_mA || 0) * 0.08);
+        state.flowOffset = (state.flowOffset + speed) % 16;
+        const el = document.getElementById("flowId");
+        if (el) el.setAttribute("stroke-dashoffset", (-state.flowOffset).toFixed(2));
+        requestAnimationFrame(animateFlow);
+      }
+
+      function updateAll() {
+        const isFree = state.mode === "free";
+        document.getElementById("grpDirect").style.display = isFree ? "none" : "block";
+        document.getElementById("grpFree").style.display = isFree ? "block" : "none";
+
+        document.getElementById("lblVgs").textContent = state.vgs.toFixed(1) + " V";
+        document.getElementById("rngVgs").value = state.vgs; document.getElementById("numVgs").value = state.vgs.toFixed(1);
+        document.getElementById("lblVds").textContent = state.vds.toFixed(1) + " V";
+        document.getElementById("rngVds").value = state.vds; document.getElementById("numVds").value = state.vds.toFixed(1);
+        document.getElementById("lblVgg").textContent = state.vgg.toFixed(1) + " V";
+        document.getElementById("rngVgg").value = state.vgg; document.getElementById("numVgg").value = state.vgg.toFixed(1);
+        document.getElementById("lblVdd").textContent = state.vdd.toFixed(1) + " V";
+        document.getElementById("rngVdd").value = state.vdd; document.getElementById("numVdd").value = state.vdd.toFixed(1);
+
+        state.sim = solveWorkbench();
+        const s = state.sim;
+        const m = s.m;
+
+        // Status Banner
+        const ban = document.getElementById("regionBanner");
+        ban.className = "status-banner" + (s.regionType === "ohmic" ? " ohmic" : (s.regionType === "cutoff" ? " cutoff" : (s.regionType === "danger" ? " danger" : "")));
+        document.getElementById("regionText").textContent = `● ${s.region}`;
+        document.getElementById("pinchText").textContent = s.regionType === "danger"
+          ? `I_G ≈ ${s.ig_mA.toFixed(1)} mA!`
+          : `V_DS(sat) = ${s.vdsSat.toFixed(2)} V`;
+
+        // 6 DMM Cards
+        document.getElementById("mVgs").textContent = s.vgs.toFixed(2) + " V";
+        document.getElementById("mVds").textContent = s.vds.toFixed(2) + " V";
+        document.getElementById("mId").textContent  = s.id_mA.toFixed(2) + " mA";
+        document.getElementById("mRd").textContent  = fmtRd(s.rd_ohm);
+        document.getElementById("mGm").textContent  = s.gm_mS.toFixed(2) + " mS";
+        document.getElementById("mMu").textContent  = s.mu.toFixed(1);
+
+        // Power Dissipation Bar
+        const pdPct = (s.pd_mW / m.PdMax) * 100;
+        document.getElementById("pdLimLbl").innerHTML = `Power P<sub>D</sub> (Max ${m.PdMax} mW)`;
+        document.getElementById("pdValLbl").textContent = `${s.pd_mW.toFixed(1)} mW (${pdPct.toFixed(1)}%)`;
+        const pf = document.getElementById("pdFill");
+        pf.style.width = Math.min(100, pdPct) + "%";
+        pf.style.background = pdPct > 100 ? "var(--red)" : (pdPct > 75 ? "var(--amber)" : "var(--emerald)");
+
+        document.getElementById("liveModelBadge").textContent = `${m.name} (${m.IDSS}mA)`;
+
+        // Tab 3 Readout Bar
+        document.getElementById("pQpt").textContent = `V_GS=${s.vgs.toFixed(1)}V, V_DS=${s.vds.toFixed(1)}V`;
+        document.getElementById("pRd").textContent  = fmtRd(s.rd_ohm);
+        document.getElementById("pGm").textContent  = s.gm_mS.toFixed(2) + " mS";
+        document.getElementById("pMu").textContent  = s.mu.toFixed(1);
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+        state.mode = b.dataset.m;
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        if (state.mode === "transfer") { state.vds = 2.0; }
+        updateAll();
+      }));
+
+      document.getElementById("selModel").addEventListener("change", e => { state.modelKey = e.target.value; updateAll(); });
+      document.querySelectorAll(".rd-btn").forEach(b => b.addEventListener("click", () => {
+        state.RD = parseInt(b.dataset.rd, 10);
+        document.querySelectorAll(".rd-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+      document.querySelectorAll(".rg-btn").forEach(b => b.addEventListener("click", () => {
+        state.RG = parseInt(b.dataset.rg, 10);
+        document.querySelectorAll(".rg-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      document.querySelectorAll(".vgs-pre").forEach(b => b.addEventListener("click", () => {
+        state.vgs = parseFloat(b.dataset.v);
+        document.querySelectorAll(".vgs-pre").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+        updateAll();
+      }));
+      document.querySelectorAll(".vds-pre").forEach(b => b.addEventListener("click", () => {
+        state.vds = parseFloat(b.dataset.v);
+        updateAll();
+      }));
+
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngVgs", "numVgs", "vgs", -5.0, 0.5);
+      bindPair("rngVds", "numVds", "vds", 0, 15);
+      bindPair("rngVgg", "numVgg", "vgg", 0, 10);
+      bindPair("rngVdd", "numVdd", "vdd", 0, 20);
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.mode = "drain"; state.modelKey = "BFW11_MAN"; state.RD = 470; state.RG = 470;
+        state.vgs = -1.0; state.vds = 6.0; state.vgg = 1.0; state.vdd = 12.0;
+        document.getElementById("selModel").value = "BFW11_MAN";
+        document.querySelector('.mode-btn[data-m="drain"]').click();
+        document.querySelector('.rd-btn[data-rd="470"]').click();
+        document.querySelector('.vgs-pre[data-v="-1"]').click();
+        updateAll(); showToast("Reset to BFW11 Default (V_GS = −1.0 V, V_DS = 6.0 V).");
+      });
+
+      // Dual Observation Tables & CSV Exports
+      function renderTables() {
+        document.getElementById("tbDrain").innerHTML = state.drainRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Auto-Sweep"</td></tr>'
+          : state.drainRows.map(r => `<tr><td class="mono">${r.vgs.toFixed(1)}V</td><td class="mono">${r.vds.toFixed(1)}</td><td class="mono" style="font-weight:700;">${r.id.toFixed(2)}</td><td><span class="badge ${r.reg==='SAT'?'badge-ok':'badge-warn'}">${r.reg}</span></td></tr>`).join("");
+        document.getElementById("tbTrans").innerHTML = state.transRows.length === 0
+          ? '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Click "+ Rec" or "Auto-Sweep"</td></tr>'
+          : state.transRows.map(r => `<tr><td class="mono">${r.vds.toFixed(1)}V</td><td class="mono">${r.vgs.toFixed(1)}</td><td class="mono" style="font-weight:700;">${r.id.toFixed(2)}</td><td class="mono">${r.gm.toFixed(2)}</td></tr>`).join("");
+      }
+
+      document.getElementById("btnRecDr").addEventListener("click", () => {
+        const s = state.sim;
+        state.drainRows.push({ vgs: s.vgs, vds: s.vds, id: s.id_mA, reg: s.regionType === "sat" ? "SAT" : (s.regionType === "ohmic" ? "OHM" : "CUT") });
+        renderTables(); showToast("Recorded Drain Characteristics point.");
+      });
+      document.getElementById("btnAutoDr").addEventListener("click", () => {
+        const m = MODELS[state.modelKey];
+        state.drainRows = [];
+        [0, -1, -3].forEach(vgs => {
+          [0, 1, 2, 4, 6, 8, 10].forEach(vds => {
+            const id = calcJfetId_mA(m, vgs, vds);
+            const reg = vgs <= m.Vp ? "CUT" : (vds < vgs - m.Vp ? "OHM" : "SAT");
+            state.drainRows.push({ vgs, vds, id, reg });
+          });
+        });
+        renderTables(); showToast("Auto-swept Drain Table (V_GS = 0, −1, −3 V across 0–10 V).");
+      });
+      document.getElementById("btnClrDr").addEventListener("click", () => { state.drainRows = []; renderTables(); });
+      document.getElementById("btnCsvDr").addEventListener("click", () => {
+        let csv = "VGS (V),VDS (V),ID (mA),Region\n";
+        state.drainRows.forEach(r => csv += `${r.vgs.toFixed(2)},${r.vds.toFixed(2)},${r.id.toFixed(3)},${r.reg}\n`);
+        downloadCsv(csv, "BE_Exp6_JFET_Drain_Characteristics.csv");
+      });
+
+      document.getElementById("btnRecTr").addEventListener("click", () => {
+        const s = state.sim;
+        state.transRows.push({ vds: s.vds, vgs: s.vgs, id: s.id_mA, gm: s.gm_mS });
+        renderTables(); showToast("Recorded Transfer Characteristics point.");
+      });
+      document.getElementById("btnAutoTr").addEventListener("click", () => {
+        const m = MODELS[state.modelKey];
+        state.transRows = [];
+        for (let vgs = 0; vgs >= -5.01; vgs -= 0.5) {
+          const id = calcJfetId_mA(m, vgs, 2.0);
+          const gm = Math.max(0, (calcJfetId_mA(m, vgs + 0.02, 2.0) - calcJfetId_mA(m, vgs - 0.02, 2.0)) / 0.04);
+          state.transRows.push({ vds: 2.0, vgs, id, gm });
+        }
+        renderTables(); showToast("Auto-swept Transfer Table (V_DS = 2 V, V_GS = 0 to −5 V).");
+      });
+      document.getElementById("btnClrTr").addEventListener("click", () => { state.transRows = []; renderTables(); });
+      document.getElementById("btnCsvTr").addEventListener("click", () => {
+        let csv = "VDS (V),VGS (V),ID (mA),gm (mS)\n";
+        state.transRows.forEach(r => csv += `${r.vds.toFixed(2)},${r.vgs.toFixed(2)},${r.id.toFixed(3)},${r.gm.toFixed(3)}\n`);
+        downloadCsv(csv, "BE_Exp6_JFET_Transfer_Characteristics.csv");
+      });
+
+      function downloadCsv(csv, filename) {
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported " + filename);
+      }
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: HIGH-DPI DRAIN & TRANSFER CURVE TRACERS
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(220, rect.height || 390);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawDrainPlot() {
+        const canvas = document.getElementById("drainCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 26, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const m = MODELS[state.modelKey];
+        const vMax = 12, iMax = Math.ceil(m.IDSS * 1.25);
+        const xToPx = v => padL + (Math.min(vMax, Math.max(0, v)) / vMax) * pw;
+        const yToPx = im => padT + ph - (Math.min(iMax, Math.max(0, im)) / iMax) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Shaded Ohmic Region (left of pinch-off locus)
+        ctx.fillStyle = isDark ? "rgba(245, 158, 11, 0.10)" : "rgba(245, 158, 11, 0.12)";
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(0));
+        for (let v = 0; v <= Math.abs(m.Vp); v += 0.1) {
+          const idSat = m.IDSS * Math.pow(v / Math.abs(m.Vp), 2) * (1 + m.lambda * v);
+          ctx.lineTo(xToPx(v), yToPx(idSat));
+        }
+        ctx.lineTo(xToPx(0), padT);
+        ctx.closePath();
+        ctx.fill();
+
+        // Grid
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        for (let v = 0; v <= vMax; v += 2) {
+          const px = xToPx(v);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - padB + 16);
+        }
+        const iStep = iMax > 15 ? 5 : 2;
+        for (let im = 0; im <= iMax; im += iStep) {
+          const py = yToPx(im);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", padL - 6, py + 4);
+        }
+
+        // Dashed Pinch-Off Locus (VDS = VGS - Vp)
+        ctx.strokeStyle = "#d97706"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let v = 0; v <= Math.abs(m.Vp); v += 0.1) {
+          const idSat = m.IDSS * Math.pow(v / Math.abs(m.Vp), 2) * (1 + m.lambda * v);
+          const px = xToPx(v), py = yToPx(idSat);
+          if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Drain Curves for VGS = 0, -1, -2, -3V
+        const vgsList = [
+          { v: 0,  col: isDark ? "#818cf8" : "#4f46e5" },
+          { v: -1, col: "#059669" },
+          { v: -2, col: "#0284c7" },
+          { v: -3, col: "#d97706" }
+        ];
+        vgsList.forEach(c => {
+          ctx.strokeStyle = c.col; ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          for (let v = 0; v <= vMax; v += 0.1) {
+            const id = calcJfetId_mA(m, c.v, v);
+            const px = xToPx(v), py = yToPx(id);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          const idEnd = calcJfetId_mA(m, c.v, vMax);
+          ctx.fillStyle = c.col; ctx.font = "bold 9.5px monospace"; ctx.textAlign = "right";
+          ctx.fillText(c.v + "V", w - padR - 2, yToPx(idEnd) - 4);
+        });
+
+        // Toggleable DC Load Line
+        if (state.showLoadLine) {
+          const vddLL = state.mode === "free" ? state.vdd : Math.min(vMax, Math.max(10, state.sim.vdd));
+          const idMaxLL = (vddLL / state.RD) * 1000;
+          ctx.strokeStyle = "#dc2626"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(xToPx(0), yToPx(idMaxLL));
+          ctx.lineTo(xToPx(vddLL), yToPx(0));
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Live Q-point + Projection Lines
+        const s = state.sim;
+        const qx = xToPx(s.vds), qy = yToPx(s.id_mA);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.55)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx, h - padB); ctx.moveTo(qx, qy); ctx.lineTo(padL, qy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath(); ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#10b981"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      function drawTransferPlot() {
+        const canvas = document.getElementById("transferCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 24, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const m = MODELS[state.modelKey];
+        const vMin = -5.0, vMax = 0.0, iMax = Math.ceil(m.IDSS * 1.25);
+        const xToPx = v => padL + ((Math.max(vMin, Math.min(vMax, v)) - vMin) / (vMax - vMin)) * pw;
+        const yToPx = im => padT + ph - (Math.min(iMax, Math.max(0, im)) / iMax) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10.5px monospace"; ctx.fillStyle = textCol;
+        [-5, -4, -3, -2, -1, 0].forEach(v => {
+          const px = xToPx(v);
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - padB + 16);
+        });
+        const iStep = iMax > 15 ? 5 : 2;
+        for (let im = 0; im <= iMax; im += iStep) {
+          const py = yToPx(im);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", padL - 6, py + 4);
+        }
+
+        // Shockley Curve at VDS = 8V (Saturation) & VDS = 2V (Manual)
+        const plotTr = (vds, col, dashed) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          for (let v = vMin; v <= vMax; v += 0.05) {
+            const id = calcJfetId_mA(m, v, vds);
+            const px = xToPx(v), py = yToPx(id);
+            if (v === vMin) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        };
+        plotTr(8.0, isDark ? "#818cf8" : "#4f46e5", false);
+        plotTr(2.0, "#059669", true);
+
+        // Mark Vp and IDSS
+        const pxVp = xToPx(m.Vp);
+        ctx.fillStyle = "#dc2626"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+        ctx.fillText(`Vp=${m.Vp}V`, pxVp, h - padB - 8);
+        ctx.beginPath(); ctx.arc(pxVp, yToPx(0), 4.5, 0, Math.PI * 2); ctx.fill();
+
+        // Live Q-point + gm Tangent Line
+        const s = state.sim;
+        if (s.vgs >= vMin && s.vgs <= vMax) {
+          const qx = xToPx(s.vgs), qy = yToPx(s.id_mA);
+          if (s.gm_mS > 0.1) {
+            const dv = 0.55;
+            const di = s.gm_mS * dv;
+            ctx.strokeStyle = "#dc2626"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xToPx(s.vgs - dv), yToPx(s.id_mA - di));
+            ctx.lineTo(xToPx(s.vgs + dv), yToPx(s.id_mA + di));
+            ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.beginPath(); ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#10b981"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        ctx.font = "bold 10px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.fillText("━ V_DS = 8V (Sat)", padL + 6, 16);
+        ctx.fillStyle = "#059669"; ctx.fillText("┅ V_DS = 2V (Manual)", padL + 135, 16);
+      }
+
+      document.getElementById("chkLoadLine").addEventListener("change", e => { state.showLoadLine = e.target.checked; drawDrainPlot(); });
+      function drawTab3Plots() { drawDrainPlot(); drawTransferPlot(); }
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab5").classList.contains("active")) drawFaultCanvas();
+      });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const s = state.sim, m = s.m;
+        const gm0 = (2 * m.IDSS) / Math.abs(m.Vp);
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 6: ${m.name} JFET Characteristics — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Operating Region Check (I<sub>DSS</sub> = ${m.IDSS} mA, V<sub>p</sub> = ${m.Vp} V):</div>
+            <div class="nb-eq">
+              V<sub>GS</sub> = <strong>${s.vgs.toFixed(2)} V</strong>, &nbsp; V<sub>DS</sub> = <strong>${s.vds.toFixed(2)} V</strong> &nbsp;|&nbsp;
+              Pinch-Off Boundary: V<sub>DS(sat)</sub> = V<sub>GS</sub> − V<sub>p</sub> = <strong>${s.vdsSat.toFixed(2)} V</strong><br/>
+              Operating Region: <span class="nb-box ${s.regionType === 'sat' ? '' : 'warn'}">${s.region}</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Shockley's Equation Substitution for Drain Current (I<sub>D</sub>):</div>
+            <div class="nb-eq">
+              I<sub>D</sub> = ${m.IDSS} × (1 − (${s.vgs.toFixed(2)})/(${m.Vp}))² × (1 + ${m.lambda}×${s.vds.toFixed(1)}) = <span class="nb-box">${s.id_mA.toFixed(2)} mA</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Dynamic Drain Resistance (r<sub>d</sub> = ΔV<sub>DS</sub> / ΔI<sub>D</sub> at constant V<sub>GS</sub>):</div>
+            <div class="nb-eq">
+              r<sub>d</sub> = <span class="nb-box">${fmtRd(s.rd_ohm)}</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">4. Transconductance (g<sub>m</sub> = ΔI<sub>D</sub> / ΔV<sub>GS</sub>) &amp; Theoretical g<sub>m0</sub>:</div>
+            <div class="nb-eq">
+              Theoretical g<sub>m0</sub> = 2·I<sub>DSS</sub> / |V<sub>p</sub>| = (2 × ${m.IDSS}) / ${Math.abs(m.Vp)} = <strong>${gm0.toFixed(2)} mS</strong><br/>
+              Live Transconductance g<sub>m</sub> = <span class="nb-box">${s.gm_mS.toFixed(2)} mS</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">5. Amplification Factor Verification (μ = r<sub>d</sub> × g<sub>m</sub>):</div>
+            <div class="nb-eq">
+              μ = r<sub>d</sub> × g<sub>m</sub> = <span class="nb-box">${s.mu.toFixed(1)}</span>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">6. Power Dissipation Safety Check (P<sub>D</sub> = V<sub>DS</sub> × I<sub>D</sub> ≤ ${m.PdMax} mW):</div>
+            <div class="nb-eq">
+              P<sub>D</sub> = ${s.vds.toFixed(2)} V × ${s.id_mA.toFixed(2)} mA = <span class="nb-box ${s.pd_mW > m.PdMax ? 'warn' : ''}">${s.pd_mW.toFixed(1)} mW (${s.pd_mW <= m.PdMax ? 'SAFE' : 'OVERLIMIT!'})</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. V_GG Polarity Reversed (Gate Forward Biased)",
+          symptom: "DVM1 reads V_GS = +0.70 V instead of −1.0 V, heavy gate current flows, and I_D climbs above I_DSS (24.8 mA) with a distorted drain curve.",
+          vgs: "+0.70 V", vds: "4.20 V", id: "24.8 mA", st: "GATE FWD BIASED", mode: "fwd",
+          options: ["V_GG Polarity Reversed (Gate-Source Forward Biased)", "Drain Resistor R_D Open-Circuited", "Source Lead Disconnected", "Drain-Source Shorted"],
+          ans: 0,
+          explain: "Correct! Reversing V_GG forward-biases the Gate-Channel P-N junction, causing excessive gate current and I_D > I_DSS."
+        },
+        {
+          title: "2. Drain Resistor R_D Open-Circuited",
+          symptom: "V_DD = 12 V and V_GS = −1.0 V, yet both I_D = 0.00 mA and V_DS = 0.00 V across all V_GS settings.",
+          vgs: "-1.00 V", vds: "0.00 V", id: "0.00 mA", st: "OPEN DRAIN PATH", mode: "flat0",
+          options: ["Gate Terminal Floating", "Drain Resistor R_D Open-Circuited", "V_GG Polarity Reversed", "Ohmic Region Measurement"],
+          ans: 1,
+          explain: "Correct! An open R_D disconnects the Drain from V_DD, forcing both I_D and V_DS to 0."
+        },
+        {
+          title: "3. Gate Terminal Open / Floating",
+          symptom: "Adjusting the V_GG / V_GS knob has zero effect on I_D; the drain current fluctuates erratically near I_DSS (~19–20 mA).",
+          vgs: "FLOATING", vds: "6.00 V", id: "19.8 mA", st: "NO GATE CONTROL", mode: "float",
+          options: ["Drain-Source Shorted", "Source Lead Disconnected", "Gate Terminal Open / Floating", "Drain Resistor R_D Open"],
+          ans: 2,
+          explain: "Correct! A floating gate cannot establish a reverse bias field, so V_GS has no control and I_D drifts near I_DSS."
+        },
+        {
+          title: "4. Source Lead Disconnected from Ground",
+          symptom: "V_DD = 12 V, V_GS = −1.0 V. The mA meter reads 0.00 mA, while DVM2 across Drain-to-Ground reads the full 12.00 V supply.",
+          vgs: "-1.00 V", vds: "12.00 V", id: "0.00 mA", st: "OPEN SOURCE", mode: "flat0",
+          options: ["Source Lead Disconnected from Ground", "Drain-Source Shorted Internally", "V_GG Polarity Reversed", "Ohmic Region Measurement"],
+          ans: 0,
+          explain: "Correct! Opening the Source ground return stops all drain current (I_D = 0 mA) and pulls the Drain up to full V_DD = 12 V."
+        },
+        {
+          title: "5. Measuring r_d & g_m in Ohmic Region (V_DS = 0.8 V)",
+          symptom: "At V_GS = −1.0 V and V_DS = 0.8 V, the measured r_d is only ~220 Ω (instead of ~6.5 kΩ) and g_m is artificially low.",
+          vgs: "-1.00 V", vds: "0.80 V", id: "6.25 mA", st: "OHMIC REGION", mode: "ohmic",
+          options: ["Drain Resistor R_D Open", "Gate Terminal Floating", "Measuring r_d & g_m in Ohmic Region (V_DS < V_GS − V_p)", "Drain-Source Shorted"],
+          ans: 2,
+          explain: "Correct! Below pinch-off (V_DS = 0.8 V < 2.5 V), the JFET is in the Ohmic region where slope ΔI_D/ΔV_DS is steep (low r_d)."
+        },
+        {
+          title: "6. Drain-Source Shorted Internally",
+          symptom: "With V_DD = 12 V and R_D = 470 Ω, V_DS reads 0.00 V regardless of V_GS, and I_D is clamped at 25.5 mA (= V_DD / R_D).",
+          vgs: "-2.00 V", vds: "0.00 V", id: "25.5 mA", st: "D-S SHORTED!", mode: "short",
+          options: ["V_GG Polarity Reversed", "Drain-Source Shorted Internally", "Source Lead Disconnected", "Drain Resistor R_D Open"],
+          ans: 1,
+          explain: "Correct! An internal D-S short clamps V_DS to 0 V and lets full resistor-limited current (12V / 470Ω = 25.5 mA) flow."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function drawFaultCanvas() {
+        const canvas = document.getElementById("faultCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 48, padR = 20, padT = 22, padB = 34;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const xToPx = v => padL + (v / 12) * pw;
+        const yToPx = im => padT + ph - (Math.min(28, im) / 28) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        [0, 4, 8, 12].forEach(v => {
+          const px = xToPx(v); ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(v + "V", px, h - padB + 14);
+        });
+        [0, 10, 20].forEach(im => {
+          const py = yToPx(im); ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(im + "mA", padL - 6, py + 4);
+        });
+
+        // Normal Reference Curve at VGS = -1V (Dashed Emerald)
+        const m = MODELS.BFW11_MAN;
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.7)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let v = 0; v <= 12; v += 0.2) {
+          const id = calcJfetId_mA(m, -1.0, v);
+          const px = xToPx(v), py = yToPx(id);
+          if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Faulty Trace (Solid Orange)
+        const q = QUIZ[state.activeFaultIdx];
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        if (q.mode === "flat0") {
+          ctx.moveTo(xToPx(0), yToPx(0.1)); ctx.lineTo(xToPx(12), yToPx(0.1));
+        } else if (q.mode === "short") {
+          ctx.moveTo(xToPx(0.1), yToPx(0)); ctx.lineTo(xToPx(0.1), yToPx(25.5));
+        } else if (q.mode === "fwd") {
+          for (let v = 0; v <= 12; v += 0.2) {
+            const id = calcJfetId_mA(m, 0.5, v);
+            const px = xToPx(v), py = yToPx(id);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+        } else if (q.mode === "float") {
+          for (let v = 0; v <= 12; v += 0.2) {
+            const id = calcJfetId_mA(m, 0, v) + Math.sin(v * 3) * 0.8;
+            const px = xToPx(v), py = yToPx(id);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+        } else if (q.mode === "ohmic") {
+          for (let v = 0; v <= 12; v += 0.2) {
+            const id = calcJfetId_mA(m, -1.0, v);
+            const px = xToPx(v), py = yToPx(id);
+            if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(xToPx(0.8), yToPx(calcJfetId_mA(m, -1.0, 0.8)), 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#f97316"; ctx.fill();
+        }
+        ctx.stroke();
+
+        ctx.font = "10.5px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = "#059669"; ctx.fillText("┅ Normal (V_GS = −1V)", padL + 6, 14);
+        ctx.fillStyle = "#f97316"; ctx.fillText("━ Observed Faulty Trace", padL + 175, 14);
+      }
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("fVgs").textContent   = q.vgs;
+        document.getElementById("fVds").textContent   = q.vds;
+        document.getElementById("fId").textContent    = q.id;
+        document.getElementById("fState").textContent = q.st;
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+        drawFaultCanvas();
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check V_GS, V_DS, I_D, and the curve above."; }
+      }
+
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderTables();
+      renderNotebook();
+      renderFaultScenario();
+      animateFlow();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 11: Integrator &amp; Differentiator (μA741) — NIT Warangal</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME SYSTEM (100% OFFLINE / ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --cyan: #0284c7;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-dark: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= */
+    .lab-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+
+    .sk-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.34);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-block h1 { font-size: 1.08rem; font-weight: 700; line-height: 1.25; }
+    .title-block p { font-size: 0.79rem; color: var(--text-light); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .device-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .theme-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .tab-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--indigo); background: var(--bg-subtle); }
+    .tab-btn.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
+    }
+
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border); color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tab-btn.active .tab-num { background: var(--indigo); color: #fff; }
+
+    /* =========================================================================
+       LAYOUT & COMMON UI
+       ========================================================================= */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 20px 20px 50px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-workbench { display: grid; grid-template-columns: 395px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid-2, .grid-workbench { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+    .btn-danger-outline { background: var(--bg-card); color: var(--red); border-color: var(--red); }
+    .btn-danger-outline:hover { background: var(--red-soft); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .seg-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .badge-info { background: var(--indigo-soft); color: var(--indigo-dark); border: 1px solid var(--indigo); }
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+
+    .mono { font-family: var(--font-mono); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .status-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 16px; border-radius: var(--radius-md);
+      margin-bottom: 16px; border: 1.5px solid var(--emerald); background: var(--emerald-soft);
+    }
+    .status-banner.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .status-banner.danger { border-color: var(--red); background: var(--red-soft); }
+
+    .svg-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-caption { font-size: 0.76rem; color: #475569; margin-top: 8px; text-align: center; }
+
+    ul.clean-list, ol.clean-list { padding-left: 20px; color: var(--text-muted); font-size: 0.88rem; }
+    ul.clean-list li, ol.clean-list li { margin-bottom: 5px; }
+
+    /* =========================================================================
+       NATIVE <details> VIVA ACCORDION
+       ========================================================================= */
+    details.viva-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    details.viva-details summary {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.viva-details summary::-webkit-details-marker { display: none; }
+    details.viva-details summary::after {
+      content: "▼";
+      font-size: 0.74rem;
+      color: var(--indigo);
+      transition: transform 0.2s ease;
+    }
+    details.viva-details[open] summary::after { transform: rotate(180deg); }
+    .viva-body {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       WORKBENCH CONTROLS, DMM CARDS & OSCILLOSCOPE
+       ========================================================================= */
+    .control-group {
+      margin-bottom: 11px; padding: 10px 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .control-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.81rem; font-weight: 600; }
+    .control-input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--indigo); cursor: pointer; }
+    input[type="number"] {
+      width: 78px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main);
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; text-align: right;
+    }
+
+    .dmm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    .dmm-card {
+      background: #0f172a; color: #f8fafc; border-radius: var(--radius-md);
+      padding: 9px 11px; border: 1px solid #334155;
+    }
+    .dmm-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 2px; }
+    .dmm-val { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 700; color: #38bdf8; }
+    .dmm-val.emerald { color: #34d399; }
+    .dmm-val.amber { color: #fbbf24; }
+    .dmm-val.red { color: #f87171; }
+
+    .scope-wrap {
+      position: relative; width: 100%; height: 325px;
+      background: #090f1a; border: 2px solid #334155; border-radius: var(--radius-md); overflow: hidden;
+    }
+    .scope-wrap.mini { height: 215px; margin-bottom: 14px; }
+    .scope-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .plot-wrap {
+      position: relative; width: 100%; height: 390px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .plot-wrap canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* =========================================================================
+       TAB 4: RULED HANDWRITTEN NOTEBOOK (LIGHT PAPER / DARK BLUEPRINT)
+       ========================================================================= */
+    .notebook-page {
+      background-color: #fdfbf3;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(147, 197, 253, 0.45) 31px, rgba(147, 197, 253, 0.45) 32px
+      );
+      border: 1px solid #e5dcc5; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      position: relative; padding: 26px 26px 34px 74px;
+      font-family: var(--font-hand); color: #1e3a8a; line-height: 32px; overflow-x: auto;
+    }
+    .notebook-page::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 54px; width: 2px;
+      background: rgba(220, 38, 38, 0.48);
+    }
+    [data-theme="dark"] .notebook-page {
+      background-color: #0f1b2d;
+      background-image: repeating-linear-gradient(
+        to bottom, transparent 0px, transparent 31px,
+        rgba(56, 189, 248, 0.16) 31px, rgba(56, 189, 248, 0.16) 32px
+      );
+      border-color: #263b57;
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .notebook-page::before { background: rgba(248, 113, 113, 0.45); }
+    .nb-heading { font-size: 1.28rem; font-weight: 700; color: #0f172a; text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.5); margin-bottom: 14px; }
+    [data-theme="dark"] .nb-heading { color: #f8fafc; }
+    .nb-step { margin-bottom: 14px; }
+    .nb-step-title { font-weight: 700; color: #0f172a; font-size: 1.04rem; }
+    [data-theme="dark"] .nb-step-title { color: #38bdf8; }
+    .nb-eq { color: #1d4ed8; font-size: 0.98rem; padding-left: 12px; font-family: var(--font-mono); }
+    [data-theme="dark"] .nb-eq { color: #e2e8f0; }
+    .nb-note { font-family: var(--font-hand); color: #475569; font-size: 0.96rem; padding-left: 12px; }
+    [data-theme="dark"] .nb-note { color: #94a3b8; }
+    .nb-box {
+      display: inline-block; border: 2px solid #059669; border-radius: 6px;
+      padding: 1px 10px; background: rgba(236, 253, 245, 0.72); color: #065f46; font-weight: 700;
+    }
+    [data-theme="dark"] .nb-box { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: #10b981; }
+    .nb-box.warn { border-color: #dc2626; background: rgba(254, 242, 242, 0.72); color: #991b1b; }
+    [data-theme="dark"] .nb-box.warn { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: #ef4444; }
+
+    /* =========================================================================
+       TAB 5: FAULT INJECTION & DIAGNOSTIC QUIZ
+       ========================================================================= */
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .fault-pill {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--bg-card); cursor: pointer; text-align: left; color: var(--text-main);
+    }
+    .fault-pill.active { border-color: var(--indigo); background: var(--indigo-soft); }
+    .fault-pill.solved { border-color: var(--emerald); }
+    .fault-radio {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong);
+      margin-top: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .fault-pill.active .fault-radio { border-color: var(--indigo); }
+    .fault-pill.active .fault-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--indigo); }
+
+    .quiz-box {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-top: 14px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 8px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-main); cursor: pointer; font-size: 0.85rem;
+    }
+    .quiz-opt:hover { border-color: var(--indigo); }
+    .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: var(--radius-md); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.22s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER & 5-TAB NAVIGATION
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <div class="sk-badge" title="Virtual Electronics Lab">Sk</div>
+        <div class="title-block">
+          <h1>Experiment 11: Integrator &amp; Differentiator (μA741)</h1>
+          <p>Department of ECE · NIT Warangal · Basic Electronics Virtual Lab</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="device-badge">
+          <span class="device-dot"></span>
+          IC μA741 | ±15V | Exact RC ODE + Slew-Rate Solver
+        </div>
+        <button class="theme-btn" id="btnTheme" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-num">1</span> Lab Manual</button>
+      <button class="tab-btn" data-tab="tab2" type="button"><span class="tab-num">2</span> Interactive Workbench</button>
+      <button class="tab-btn" data-tab="tab3" type="button"><span class="tab-num">3</span> Bode &amp; Phase Plots</button>
+      <button class="tab-btn" data-tab="tab4" type="button"><span class="tab-num">4</span> Ruled Notebook</button>
+      <button class="tab-btn" data-tab="tab5" type="button"><span class="tab-num">5</span> <span id="tabQuizLbl">Fault Quiz (0/6)</span></button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: LAB MANUAL
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Aim</div>
+          <span class="badge badge-ok">Analog Calculus Circuits using IC μA741</span>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          1. To design, construct, and verify the operation of a <strong>Practical Inverting Integrator</strong> and a <strong>Practical Inverting Differentiator</strong> using IC <strong>μA741</strong>.<br/>
+          2. To observe waveform transformations (Square → Triangle, Triangle → Square, Square → Spikes, Sine → ±90° Cosine) on a Dual-Channel CRO and obtain their frequency responses.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">2A. Components &amp; Equipment Required</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>S.No.</th><th>Component / Equipment</th><th>Specification</th><th>Qty</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Operational Amplifier IC</td><td class="mono">IC μA741 (8-Pin DIP)</td><td>1</td></tr>
+                <tr><td>2</td><td>Resistors</td><td class="mono">1 kΩ, 10 kΩ, 100 kΩ (1/4 W)</td><td>1 Set</td></tr>
+                <tr><td>3</td><td>Capacitors</td><td class="mono">0.001 µF (1 nF), 0.01 µF (10 nF), 0.1 µF</td><td>1 Set</td></tr>
+                <tr><td>4</td><td>Dual Regulated Power Supply</td><td class="mono">±15 V DC (+V_CC &amp; −V_EE)</td><td>1</td></tr>
+                <tr><td>5</td><td>Function Generator &amp; CRO</td><td class="mono">Square/Triangle/Sine (20 Hz–100 kHz), Dual-Trace CRO</td><td>1 Set</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">2B. IC μA741 Specifications</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Parameter</th><th>Symbol</th><th>Typical Value</th></tr></thead>
+              <tbody>
+                <tr><td>Dual Supply Voltage</td><td class="mono">±V_CC</td><td class="mono">±15 V (V_sat ≈ ±13.5 V)</td></tr>
+                <tr><td>Unity-Gain Bandwidth</td><td class="mono">GBWP</td><td class="mono">1.0 MHz</td></tr>
+                <tr><td>Slew Rate</td><td class="mono">SR</td><td class="mono">0.6 V/µs</td></tr>
+                <tr><td>Input Offset Voltage</td><td class="mono">V_os</td><td class="mono">2 – 6 mV</td></tr>
+                <tr><td>Open-Loop DC Gain</td><td class="mono">A_OL</td><td class="mono">200,000 (106 dB)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 CRISP SIDE-BY-SIDE INLINE SVGs -->
+      <div class="grid-3">
+        <!-- SVG 1: 8-Pin DIP μA741 -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3A. IC μA741 (8-Pin DIP)</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 280 205" width="100%" height="196" aria-label="IC uA741 8-Pin DIP">
+              <rect x="92" y="20" width="96" height="165" rx="6" fill="#eef2ff" stroke="#3730a3" stroke-width="2.2"/>
+              <path d="M 126 20 A 14 14 0 0 0 154 20" fill="#fff" stroke="#3730a3" stroke-width="2"/>
+              <text x="140" y="96" text-anchor="middle" fill="#3730a3" font-size="13" font-weight="bold">IC μA741</text>
+              <text x="140" y="114" text-anchor="middle" fill="#64748b" font-size="9.5">8-Pin DIP</text>
+              <line x1="72" y1="45" x2="92" y2="45" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="100" y="49" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">1</text>
+              <text x="68" y="49" text-anchor="end" fill="#475569" font-size="9" font-weight="bold">OFFSET</text>
+              <line x1="72" y1="84" x2="92" y2="84" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="100" y="88" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">2</text>
+              <text x="68" y="88" text-anchor="end" fill="#dc2626" font-size="9.5" font-weight="bold">INV (−)</text>
+              <line x1="72" y1="123" x2="92" y2="123" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="100" y="127" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">3</text>
+              <text x="68" y="127" text-anchor="end" fill="#059669" font-size="9.5" font-weight="bold">NON-INV (+)</text>
+              <line x1="72" y1="162" x2="92" y2="162" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="100" y="166" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">4</text>
+              <text x="68" y="166" text-anchor="end" fill="#dc2626" font-size="9.5" font-weight="bold">−V_EE</text>
+              <line x1="188" y1="45" x2="208" y2="45" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="180" y="49" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">8</text>
+              <text x="212" y="49" fill="#64748b" font-size="9" font-weight="bold">N.C.</text>
+              <line x1="188" y1="84" x2="208" y2="84" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="180" y="88" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">7</text>
+              <text x="212" y="88" fill="#d97706" font-size="9.5" font-weight="bold">+V_CC</text>
+              <line x1="188" y1="123" x2="208" y2="123" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="180" y="127" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">6</text>
+              <text x="212" y="127" fill="#0284c7" font-size="9.5" font-weight="bold">V_out</text>
+              <line x1="188" y1="162" x2="208" y2="162" stroke="#0f172a" stroke-width="2.2"/>
+              <text x="180" y="166" text-anchor="end" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">5</text>
+              <text x="212" y="166" fill="#475569" font-size="9" font-weight="bold">OFFSET</text>
+            </svg>
+            <div class="svg-caption">8-Pin DIP μA741 Pinout (+15 V Pin 7, −15 V Pin 4).</div>
+          </div>
+        </div>
+
+        <!-- SVG 2: Practical Integrator -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3B. Practical Integrator</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 320 205" width="100%" height="196" aria-label="Practical Inverting Integrator">
+              <polygon points="155,78 155,154 230,116" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+              <text x="164" y="104" fill="#dc2626" font-size="13" font-weight="bold">−</text>
+              <text x="164" y="139" fill="#059669" font-size="13" font-weight="bold">+</text>
+              <!-- Input Vin -> R1=10k -> Pin 2 -->
+              <circle cx="30" cy="148" r="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+              <text x="30" y="152" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">V_in</text>
+              <line x1="30" y1="162" x2="30" y2="182" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="20" y1="182" x2="40" y2="182" stroke="#0f172a" stroke-width="2"/>
+              <polyline points="30,134 30,99 58,99" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="58" y="91" width="42" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="79" y="84" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">R1 10k</text>
+              <line x1="100" y1="99" x2="155" y2="99" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Feedback Cf (0.01uF) || Rf (100k) -->
+              <circle cx="122" cy="99" r="3" fill="#059669"/>
+              <polyline points="122,99 122,52 178,52" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <line x1="178" y1="42" x2="178" y2="62" stroke="#059669" stroke-width="2.4"/>
+              <line x1="185" y1="42" x2="185" y2="62" stroke="#059669" stroke-width="2.4"/>
+              <text x="182" y="74" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="bold">Cf .01µF</text>
+              <polyline points="185,52 256,52 256,116" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <!-- Parallel Rf = 100k -->
+              <polyline points="122,52 122,22 158,22" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <rect x="158" y="14" width="46" height="16" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <text x="181" y="11" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="bold">Rf 100kΩ</text>
+              <polyline points="204,22 256,22 256,52" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <circle cx="256" cy="116" r="3" fill="#059669"/>
+              <!-- Pin 3 GND -->
+              <polyline points="155,134 122,134 122,182" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="112" y1="182" x2="132" y2="182" stroke="#0f172a" stroke-width="2"/>
+              <!-- Output -->
+              <line x1="230" y1="116" x2="294" y2="116" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="294" cy="116" r="3.5" fill="#0284c7"/>
+              <text x="294" y="106" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="bold">V_o</text>
+              <text x="215" y="196" text-anchor="middle" fill="#3730a3" font-family="monospace" font-size="9" font-weight="bold">V_o = −(1/R1Cf)∫V_in dt</text>
+            </svg>
+            <div class="svg-caption">R<sub>f</sub> limits DC gain (−R<sub>f</sub>/R<sub>1</sub>) to prevent offset saturation.</div>
+          </div>
+        </div>
+
+        <!-- SVG 3: Practical Differentiator -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">3C. Practical Differentiator</div></div>
+          <div class="svg-frame">
+            <svg viewBox="0 0 320 205" width="100%" height="196" aria-label="Practical Inverting Differentiator">
+              <polygon points="155,78 155,154 230,116" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+              <text x="164" y="104" fill="#dc2626" font-size="13" font-weight="bold">−</text>
+              <text x="164" y="139" fill="#059669" font-size="13" font-weight="bold">+</text>
+              <!-- Input Vin -> R1=1k -> C1=0.01uF -> Pin 2 -->
+              <circle cx="26" cy="148" r="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+              <text x="26" y="152" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">V_in</text>
+              <line x1="26" y1="162" x2="26" y2="182" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="16" y1="182" x2="36" y2="182" stroke="#0f172a" stroke-width="2"/>
+              <polyline points="26,134 26,99 44,99" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="44" y="91" width="32" height="16" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <text x="60" y="84" text-anchor="middle" fill="#b45309" font-size="8" font-weight="bold">R1 1k</text>
+              <line x1="76" y1="99" x2="94" y2="99" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="94" y1="89" x2="94" y2="109" stroke="#059669" stroke-width="2.4"/>
+              <line x1="101" y1="89" x2="101" y2="109" stroke="#059669" stroke-width="2.4"/>
+              <text x="98" y="82" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="bold">C1 .01µ</text>
+              <line x1="101" y1="99" x2="155" y2="99" stroke="#0f172a" stroke-width="1.8"/>
+              <!-- Feedback Rf (10k) || Cf (1nF) -->
+              <circle cx="122" cy="99" r="3" fill="#059669"/>
+              <polyline points="122,99 122,52 158,52" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <rect x="158" y="44" width="46" height="16" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+              <text x="181" y="71" text-anchor="middle" fill="#059669" font-size="8.5" font-weight="bold">Rf 10kΩ</text>
+              <polyline points="204,52 256,52 256,116" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <!-- Parallel Cf = 1nF -->
+              <polyline points="122,52 122,22 178,22" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <line x1="178" y1="13" x2="178" y2="31" stroke="#d97706" stroke-width="2.2"/>
+              <line x1="185" y1="13" x2="185" y2="31" stroke="#d97706" stroke-width="2.2"/>
+              <text x="182" y="10" text-anchor="middle" fill="#b45309" font-size="8" font-weight="bold">Cf 1nF</text>
+              <polyline points="185,22 256,22 256,52" fill="none" stroke="#d97706" stroke-width="1.6"/>
+              <circle cx="256" cy="116" r="3" fill="#059669"/>
+              <!-- Pin 3 GND -->
+              <polyline points="155,134 122,134 122,182" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="112" y1="182" x2="132" y2="182" stroke="#0f172a" stroke-width="2"/>
+              <!-- Output -->
+              <line x1="230" y1="116" x2="294" y2="116" stroke="#0284c7" stroke-width="2"/>
+              <circle cx="294" cy="116" r="3.5" fill="#0284c7"/>
+              <text x="294" y="106" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="bold">V_o</text>
+              <text x="215" y="196" text-anchor="middle" fill="#059669" font-family="monospace" font-size="9" font-weight="bold">V_o = −Rf·C1·(dV_in/dt)</text>
+            </svg>
+            <div class="svg-caption">R<sub>1</sub> &amp; C<sub>f</sub> suppress high-frequency noise and instability.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waveform Transformation Summary & Procedure -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">4. Waveform Transformation Summary</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input Waveform</th><th>Integrator Output (f ≫ f_a)</th><th>Differentiator Output (f ≤ f_b/2)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Square Wave</strong></td><td>Inverted Triangular Wave</td><td>Sharp Alternating Spikes (±)</td></tr>
+                <tr><td><strong>Triangular Wave</strong></td><td>Parabolic / Near-Sine Wave</td><td>Inverted Square Wave</td></tr>
+                <tr><td><strong>Sine Wave</strong></td><td>+90° Shifted Cosine Wave</td><td>−90° Shifted Cosine Wave</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">5. Step-by-Step Procedure</div></div>
+          <ol class="clean-list">
+            <li>Connect ±15 V supplies to Pin 7 (+15 V) and Pin 4 (−15 V) of IC μA741.</li>
+            <li><strong>Integrator:</strong> Wire $R_1 = 10\text{ k}\Omega$, $C_f = 0.01\ \mu\text{F}$, and $R_f = 100\text{ k}\Omega$. Apply a $2\text{ V}_p$, $1.5\text{ kHz}$ square wave and verify triangular output on the CRO.</li>
+            <li>Switch to sine input and sweep frequency from $100\text{ Hz}$ to $100\text{ kHz}$ to verify the $-20\text{ dB/decade}$ integration slope above $f_a$.</li>
+            <li><strong>Differentiator:</strong> Wire $C_1 = 0.01\ \mu\text{F}$, $R_1 = 1\text{ k}\Omega$, $R_f = 10\text{ k}\Omega$, and $C_f = 1\text{ nF}$. Apply a $1\text{ V}_p$, $1\text{ kHz}$ triangular wave and verify square wave output.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 8 COLLAPSIBLE VIVA Q&As -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">6. Viva-Voce Questions &amp; Answers (8 Questions — Click to Expand)</div></div>
+        <div id="vivaList"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: INTERACTIVE WORKBENCH
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <!-- Live Status Banner -->
+      <div class="status-banner" id="statusBanner">
+        <div>
+          <div style="font-weight:800; font-size:0.9rem;" id="statusTitle">✓ VALID INTEGRATION ZONE (f ≥ 10·f_a)</div>
+          <div class="mono" style="font-size:0.76rem;" id="statusSub">f_a = 159.2 Hz | f_b = 1.59 kHz | τ = 100 µs | Square → Triangle</div>
+        </div>
+        <span class="badge badge-ok" id="statusBadge">INTEGRATING</span>
+      </div>
+
+      <div class="grid-workbench">
+        <!-- Left Controls Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Circuit &amp; Signal Controls</div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Circuit Topology</span></div>
+            <div class="seg-group" style="margin-bottom:8px;">
+              <button type="button" class="seg-btn active mode-btn" data-m="int">Practical Integrator</button>
+              <button type="button" class="seg-btn mode-btn" data-m="diff">Practical Differentiator</button>
+            </div>
+            <div class="control-label"><span>Input Waveform</span></div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active wave-btn" data-w="square">Square</button>
+              <button type="button" class="seg-btn wave-btn" data-w="triangle">Triangle</button>
+              <button type="button" class="seg-btn wave-btn" data-w="sine">Sine</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Quick Lab Presets</span></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline btn-sm" id="preIntSq">Int: Square→Triangle</button>
+              <button type="button" class="btn btn-outline btn-sm" id="preIntSin">Int: Sine→Cosine</button>
+              <button type="button" class="btn btn-outline btn-sm" id="preDiffTri">Diff: Triangle→Square</button>
+              <button type="button" class="btn btn-outline btn-sm" id="preDiffSq">Diff: Square→Spikes</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Input Peak V<sub>in</sub> (0.2 – 5.0 V)</span><span class="mono" style="color:var(--indigo);" id="lblVin">2.0 Vp</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngVin" min="0.2" max="5.0" step="0.1" value="2.0" />
+              <input type="number" id="numVin" min="0.2" max="5.0" step="0.1" value="2.0" />
+            </div>
+            <div class="control-label"><span>Frequency f (20 Hz – 100 kHz Log)</span><span class="mono" style="color:var(--emerald);" id="lblFreq">1.50 kHz</span></div>
+            <div class="control-input-row">
+              <input type="range" id="rngFreqLog" min="1.301" max="5.0" step="0.02" value="3.176" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Resistor R<sub>1</sub> (0.5 – 50 kΩ)</span><span class="mono" id="lblR1">10.0 kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngR1" min="0.5" max="50" step="0.5" value="10.0" />
+              <input type="number" id="numR1" min="0.5" max="50" step="0.5" value="10.0" />
+            </div>
+            <div class="control-label"><span>Feedback R<sub>f</sub> (1 – 200 kΩ)</span><span class="mono" id="lblRf">100.0 kΩ</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngRf" min="1" max="200" step="1" value="100" />
+              <input type="number" id="numRf" min="1" max="200" step="1" value="100" />
+            </div>
+            <div class="control-label"><span>Capacitor C (0.001 – 0.1 µF)</span><span class="mono" style="color:var(--emerald);" id="lblC">0.010 µF (10 nF)</span></div>
+            <div class="control-input-row" style="margin-bottom:6px;">
+              <input type="range" id="rngCLog" min="-9.0" max="-7.0" step="0.04" value="-8.0" />
+            </div>
+            <div class="control-label"><span>Dual Supply ±V<sub>CC</sub> (±5 to ±18 V)</span><span class="mono" style="color:var(--amber);" id="lblVcc">±15.0 V</span></div>
+            <div class="control-input-row" style="margin-bottom:8px;">
+              <input type="range" id="rngVcc" min="5" max="18" step="1" value="15" />
+              <input type="number" id="numVcc" min="5" max="18" step="1" value="15" />
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chkComp" checked /> <span id="lblComp">Practical R<sub>f</sub> Connected (Limit DC Offset)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right Readouts, CRO & Live Interactive SVG -->
+        <div>
+          <!-- 6 Live Readout Cards -->
+          <div class="dmm-grid">
+            <div class="dmm-card"><div class="dmm-label">Input V<sub>in,pp</sub></div><div class="dmm-val" id="mVinPP">4.00 Vpp</div></div>
+            <div class="dmm-card"><div class="dmm-label">Output V<sub>out,pp</sub></div><div class="dmm-val emerald" id="mVoutPP">6.65 Vpp</div></div>
+            <div class="dmm-card"><div class="dmm-label">Gain |A<sub>v</sub>| &amp; dB</div><div class="dmm-val amber" id="mGain">1.06× (0.5dB)</div></div>
+            <div class="dmm-card"><div class="dmm-label">Break f<sub>a</sub> / f<sub>b</sub></div><div class="dmm-val" id="mFafb">159Hz / 1.59k</div></div>
+            <div class="dmm-card"><div class="dmm-label">Time Const τ</div><div class="dmm-val emerald" id="mTau">100.0 µs</div></div>
+            <div class="dmm-card"><div class="dmm-label">Operating Regime</div><div class="dmm-val amber" id="mRegime">Integrating</div></div>
+          </div>
+
+          <!-- Dual-Channel High-DPI CRO -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Dual-Channel Digital CRO (CH1 Cyan: V<sub>in</sub> | CH2 Emerald: V<sub>out</sub>)</div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.78rem;">
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkCh1" checked /> CH1</label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkCh2" checked /> CH2</label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="chkAutoCh2" checked /> Auto-Scale CH2</label>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPauseCro">⏸ Pause</button>
+              </div>
+            </div>
+            <div class="scope-wrap"><canvas id="croCanvas"></canvas></div>
+          </div>
+
+          <!-- Live Dynamic SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="liveSvgTitle">Live Topology: Practical Inverting Integrator</div>
+              <span class="badge badge-info" id="liveSvgBadge">VIRTUAL GND: Pin 2 ≈ 0V</span>
+            </div>
+            <div class="svg-frame" id="liveSvgBox" style="min-height:185px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation Table -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">Observation Table (Frequency Response &amp; Waveform Measurements)</div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRecord">+ Record Reading</button>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnSweep">Auto-Sweep (100Hz–100kHz)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearTbl">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:215px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>Mode</th><th>Wave</th><th>Freq</th><th>V<sub>in,pp</sub></th><th>V<sub>out,pp</sub></th><th>|A<sub>v</sub>|</th><th>Gain (dB)</th></tr></thead>
+            <tbody id="obsBody">
+              <tr><td colspan="7" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Sweep (100Hz–100kHz)".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: BODE & PHASE PLOTS
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 1: Semi-Log Bode Magnitude (10 Hz – 1 MHz)</div>
+            <span class="badge badge-info">Solid: Practical | Dashed: Ideal</span>
+          </div>
+          <div class="plot-wrap"><canvas id="bodeCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Shows the Practical transfer curve (indigo), Ideal theoretical slope (dashed amber), break frequencies f<sub>a</sub> &amp; f<sub>b</sub>, shaded valid operating zone, and live glowing operating dot.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plot 2: Semi-Log Bode Phase (10 Hz – 1 MHz)</div>
+            <span class="badge badge-ok">Exact Phase Shift ∠H(jω)</span>
+          </div>
+          <div class="plot-wrap"><canvas id="phaseCanvas"></canvas></div>
+          <p style="font-size:0.77rem; color:var(--text-light); margin-top:8px;">
+            Tracks exact closed-loop phase shift across frequency (Integrator: 180° → +90°; Differentiator: −90° → −180°/−270°) with live operating dot.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: RULED NOTEBOOK
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="notebook-page" id="notebookContent"></div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: FAULT QUIZ (0/6)
+         ======================================================================= -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">6-Mode Fault Injection &amp; Diagnostic Quiz</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-info" id="quizScoreBadge">Score: 0 / 6</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevFault">← Prev</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextFault">Next →</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetQuiz">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="fault-grid" id="faultSelector"></div>
+
+        <div class="scope-wrap mini"><canvas id="faultCroCanvas"></canvas></div>
+
+        <div class="quiz-box">
+          <div style="font-weight:700; font-size:0.93rem; margin-bottom:6px;" id="quizTitle">Scenario 1</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="quizSymptom"></p>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="font-size:0.86rem; font-weight:600; margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================================
+       COMPLETE VANILLA JAVASCRIPT PHYSICS, ODE SOLVER, CRO, BODE & QUIZ ENGINE
+       ========================================================================= -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         1. CONSTANTS & STATE
+         ----------------------------------------------------------------------- */
+      const STORAGE_THEME = "be_exp11_theme";
+      const OP = {
+        GBWP: 1.0e6,    // 1 MHz
+        SR: 6.0e5,      // 0.6 V/us
+        Vos: 0.002      // 2 mV input offset voltage
+      };
+
+      const state = {
+        mode: "int",        // "int" | "diff"
+        wave: "square",     // "square" | "triangle" | "sine"
+        vinPk: 2.0,
+        freqHz: 1500,
+        R1_k: 10.0,         // Integrator: 10k, Differentiator: 1k
+        Rf_k: 100.0,        // Integrator: 100k, Differentiator: 10k
+        C_F: 1e-8,          // 0.01 uF (10 nF)
+        Cf_diff: 1e-9,      // 1 nF high-freq compensation cap in Differentiator
+        Vcc: 15.0,
+        compOn: true,       // Practical Rf (Int) or Practical R1 & Cf (Diff)
+        showCh1: true,
+        showCh2: true,
+        autoCh2: true,
+        croPaused: false,
+        phaseAnim: 0,
+        obs: [],
+        activeFaultIdx: 0,
+        quizAnswers: {},
+        solvedSet: new Set(),
+        sim: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function formatFreq(f) {
+        if (f >= 1e6) return (f / 1e6).toFixed(2) + " MHz";
+        if (f >= 1e3) return (f / 1e3).toFixed(2) + " kHz";
+        return f.toFixed(1) + " Hz";
+      }
+
+      function formatTau(s) {
+        if (s >= 1e-3) return (s * 1e3).toFixed(2) + " ms";
+        return (s * 1e6).toFixed(1) + " µs";
+      }
+
+      /** Input Waveform Generator (phase in [0, 1)) */
+      function evalInputWave(wave, phaseFrac, amp) {
+        if (wave === "sine") return amp * Math.sin(2 * Math.PI * phaseFrac);
+        if (wave === "square") return phaseFrac < 0.5 ? amp : -amp;
+        // Triangle wave: -amp -> +amp -> -amp
+        if (phaseFrac < 0.25) return amp * (4 * phaseFrac);
+        if (phaseFrac < 0.75) return amp * (2 - 4 * phaseFrac);
+        return amp * (4 * phaseFrac - 4);
+      }
+
+      /** Exact Frequency-Domain Transfer Function H(jw) */
+      function evalTransfer(mode, f, R1_k, Rf_k, C_F, compOn) {
+        const R1 = R1_k * 1000, Rf = Rf_k * 1000;
+        if (mode === "int") {
+          const fa = 1 / (2 * Math.PI * Rf * C_F);
+          const fb = 1 / (2 * Math.PI * R1 * C_F);
+          const fuOp = OP.GBWP;
+          const dcGain = compOn ? (Rf / R1) : 200000;
+          const faEff = compOn ? fa : (fb / 200000);
+          const mag1 = dcGain / Math.sqrt(1 + Math.pow(f / faEff, 2));
+          const magOp = 1 / Math.sqrt(1 + Math.pow(f / fuOp, 2));
+          const mag = mag1 * magOp;
+          const dB = 20 * Math.log10(Math.max(1e-6, mag));
+          const phaseDeg = 180 - Math.atan(f / faEff) * (180 / Math.PI) - Math.atan(f / fuOp) * (180 / Math.PI);
+          return { mag, dB, phaseDeg, fa, fb };
+        } else {
+          const fa = 1 / (2 * Math.PI * Rf * C_F);
+          const fb = 1 / (2 * Math.PI * R1 * C_F);
+          const fc = compOn ? 1 / (2 * Math.PI * Rf * state.Cf_diff) : OP.GBWP;
+          const fbEff = compOn ? fb : OP.GBWP;
+          const mag = (f / fa) / (Math.sqrt(1 + Math.pow(f / fbEff, 2)) * Math.sqrt(1 + Math.pow(f / fc, 2)));
+          const dB = 20 * Math.log10(Math.max(1e-6, mag));
+          const phaseDeg = -90 - Math.atan(f / fbEff) * (180 / Math.PI) - Math.atan(f / fc) * (180 / Math.PI);
+          return { mag, dB, phaseDeg, fa, fb, fc };
+        }
+      }
+
+      /** Exact Unconditionally Stable Discrete-Time ODE Solver (6 Cycles, 400 pts/cycle) */
+      function solveTimeDomain() {
+        const R1 = state.R1_k * 1000, Rf = state.Rf_k * 1000, C = state.C_F;
+        const Vsat = Math.max(1.0, state.Vcc - 1.5);
+        const stepsPerCycle = 400;
+        const totalCycles = 6;
+        const dispCycles = 2;
+        const totalN = totalCycles * stepsPerCycle;
+        const dispN = dispCycles * stepsPerCycle;
+        const T = 1 / state.freqHz;
+        const dt = T / stepsPerCycle;
+        const maxDv = OP.SR * dt;
+
+        const vinArr = new Float64Array(dispN);
+        const voutArr = new Float64Array(dispN);
+        const startIdx = totalN - dispN;
+
+        let vo = 0, vc = 0;
+        let railClipped = false, slewLimited = false;
+
+        if (state.mode === "int") {
+          const RfEff = state.compOn ? Rf : 1e12;
+          const vos = state.compOn ? 0 : OP.Vos * 25; // Visible offset drift when Rf open
+          for (let i = 0; i < totalN; i++) {
+            const ph = (i % stepsPerCycle) / stepsPerCycle;
+            const vi = evalInputWave(state.wave, ph, state.vinPk);
+            const vTarget = (vo - (dt / (R1 * C)) * (vi + vos)) / (1 + dt / (RfEff * C));
+            // Slew-rate limiting
+            let vNext = vTarget;
+            if (vNext - vo > maxDv) { vNext = vo + maxDv; if (i >= startIdx) slewLimited = true; }
+            else if (vNext - vo < -maxDv) { vNext = vo - maxDv; if (i >= startIdx) slewLimited = true; }
+            // Rail saturation
+            if (vNext > Vsat) { vNext = Vsat; if (i >= startIdx) railClipped = true; }
+            if (vNext < -Vsat) { vNext = -Vsat; if (i >= startIdx) railClipped = true; }
+            vo = vNext;
+
+            if (i >= startIdx) {
+              const k = i - startIdx;
+              vinArr[k] = vi;
+              voutArr[k] = vo;
+            }
+          }
+        } else {
+          // Practical Differentiator: R1 in series with C1; Rf || Cf in feedback
+          const R1Eff = state.compOn ? R1 : 60.0;
+          const CfEff = state.compOn ? state.Cf_diff : 1e-12;
+          for (let i = 0; i < totalN; i++) {
+            const ph = (i % stepsPerCycle) / stepsPerCycle;
+            const vi = evalInputWave(state.wave, ph, state.vinPk);
+            const iIn = (vi - vc) / (R1Eff + dt / C);
+            vc = vc + (dt / C) * iIn;
+            const vTarget = (vo - (dt / CfEff) * iIn) / (1 + dt / (Rf * CfEff));
+
+            let vNext = vTarget;
+            if (vNext - vo > maxDv) { vNext = vo + maxDv; if (i >= startIdx) slewLimited = true; }
+            else if (vNext - vo < -maxDv) { vNext = vo - maxDv; if (i >= startIdx) slewLimited = true; }
+            if (vNext > Vsat) { vNext = Vsat; if (i >= startIdx) railClipped = true; }
+            if (vNext < -Vsat) { vNext = -Vsat; if (i >= startIdx) railClipped = true; }
+            vo = vNext;
+
+            if (i >= startIdx) {
+              const k = i - startIdx;
+              vinArr[k] = vi;
+              voutArr[k] = vo;
+            }
+          }
+        }
+
+        let vMax = -1e9, vMin = 1e9;
+        for (let i = 0; i < dispN; i++) {
+          if (voutArr[i] > vMax) vMax = voutArr[i];
+          if (voutArr[i] < vMin) vMin = voutArr[i];
+        }
+        const voutPP = vMax - vMin;
+        const tf = evalTransfer(state.mode, state.freqHz, state.R1_k, state.Rf_k, state.C_F, state.compOn);
+        const tau = state.mode === "int" ? R1 * C : Rf * C;
+
+        let regime = "Valid Zone", regType = "ok";
+        if (railClipped && !state.compOn && state.mode === "int") {
+          regime = "DC Offset Sat"; regType = "danger";
+        } else if (railClipped) {
+          regime = "Rail Clipped"; regType = "danger";
+        } else if (slewLimited) {
+          regime = "Slew Limited"; regType = "warn";
+        } else if (state.mode === "int") {
+          if (state.freqHz >= 5 * tf.fa) { regime = "Integrating"; regType = "ok"; }
+          else { regime = "Inverting Amp"; regType = "warn"; }
+        } else {
+          if (state.freqHz <= tf.fb * 0.5) { regime = "Differentiating"; regType = "ok"; }
+          else { regime = "HF Roll-Off"; regType = "warn"; }
+        }
+
+        return { vinArr, voutArr, vMax, vMin, voutPP, Vsat, tf, tau, railClipped, slewLimited, regime, regType };
+      }
+
+      /* -----------------------------------------------------------------------
+         2. THEME PERSISTENCE & TAB NAVIGATION
+         ----------------------------------------------------------------------- */
+      function applyTheme(t, save) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btnTheme").textContent = t === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (save) { try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {} }
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "dark" || saved === "light") applyTheme(saved, false);
+      } catch (e) {}
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark", true);
+        if (document.getElementById("tab3").classList.contains("active")) requestAnimationFrame(drawTab3Plots);
+        if (document.getElementById("tab5").classList.contains("active")) requestAnimationFrame(drawFaultMiniCRO);
+      });
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "tab3") requestAnimationFrame(() => requestAnimationFrame(drawTab3Plots));
+          if (target === "tab4") renderNotebook();
+          if (target === "tab5") requestAnimationFrame(() => requestAnimationFrame(renderFaultScenario));
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TAB 1: 8 COLLAPSIBLE VIVA Q&As
+         ----------------------------------------------------------------------- */
+      const vivaData = [
+        { q: "1. Why is a parallel feedback resistor R_f connected across C_f in a Practical Integrator?", a: "At DC (f = 0 Hz), an ideal capacitor is an open circuit, giving infinite DC gain. Even a 2 mV input offset voltage integrates until the output saturates at ±V_sat. R_f limits DC gain to −R_f/R_1." },
+        { q: "2. What is the valid frequency range for a Practical Integrator?", a: "The input frequency must be much greater than the lower break frequency f_a = 1/(2πR_f C_f) — typically f ≥ 10·f_a — where the gain rolls off at −20 dB/decade." },
+        { q: "3. What happens when a Square wave is applied to an Integrator?", a: "The constant positive and negative levels of the square wave integrate into linear negative and positive ramps, producing an inverted Triangular wave." },
+        { q: "4. Why are series resistor R_1 and feedback capacitor C_f added to a Practical Differentiator?", a: "An ideal differentiator's gain increases indefinitely with frequency (+20 dB/dec), amplifying high-frequency noise and causing instability. R_1 and C_f limit high-frequency gain above f_b = 1/(2πR_1 C_1)." },
+        { q: "5. What happens when a Triangular wave is applied to a Differentiator?", a: "The constant positive and negative slopes of the triangle wave differentiate into constant negative and positive DC levels, producing an inverted Square wave." },
+        { q: "6. What output is obtained when a Square wave is fed into a Differentiator?", a: "Sharp alternating positive and negative exponential spikes occur at the falling and rising edges of the square wave, where dV_in/dt is momentarily very large." },
+        { q: "7. What is the phase shift of an Integrator and a Differentiator for a Sine wave input?", a: "An Inverting Integrator shifts a sine wave by +90° (inverted lag), while an Inverting Differentiator shifts a sine wave by −90° (inverted lead)." },
+        { q: "8. How does Slew Rate affect a Differentiator with Square wave input?", a: "Because the μA741 output can only change at 0.6 V/µs, infinitely fast ideal edges are limited to finite-slope triangular spikes." }
+      ];
+      const vivaList = document.getElementById("vivaList");
+      vivaData.forEach(v => {
+        const d = document.createElement("details");
+        d.className = "viva-details";
+        d.innerHTML = `<summary>${v.q}</summary><div class="viva-body">${v.a}</div>`;
+        vivaList.appendChild(d);
+      });
+
+      /* -----------------------------------------------------------------------
+         4. TAB 2: WORKBENCH UPDATES, LIVE SVG & DUAL-CHANNEL CRO
+         ----------------------------------------------------------------------- */
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 580), h = Math.max(200, rect.height || 315);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function renderLiveSVG() {
+        const isInt = state.mode === "int";
+        const cStr = (state.C_F * 1e6).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + "µF";
+        document.getElementById("liveSvgTitle").textContent = `Live Topology: ${state.compOn ? "Practical" : "Ideal"} Inverting ${isInt ? "Integrator" : "Differentiator"}`;
+
+        const inputBranch = isInt
+          ? `<rect x="84" y="71" width="48" height="16" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+             <text x="108" y="63" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="9" font-weight="bold">R1=${state.R1_k.toFixed(1)}k</text>
+             <line x1="132" y1="79" x2="205" y2="79" stroke="#0f172a" stroke-width="2"/>`
+          : `${state.compOn ? `<rect x="66" y="71" width="36" height="16" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+             <text x="84" y="63" text-anchor="middle" fill="#b45309" font-family="monospace" font-size="8.5" font-weight="bold">R1=${state.R1_k.toFixed(1)}k</text>` : `<line x1="66" y1="79" x2="102" y2="79" stroke="#0f172a" stroke-width="2"/>`}
+             <line x1="102" y1="79" x2="122" y2="79" stroke="#0f172a" stroke-width="2"/>
+             <line x1="122" y1="68" x2="122" y2="90" stroke="#059669" stroke-width="2.6"/>
+             <line x1="130" y1="68" x2="130" y2="90" stroke="#059669" stroke-width="2.6"/>
+             <text x="126" y="61" text-anchor="middle" fill="#059669" font-family="monospace" font-size="8.5" font-weight="bold">C1=${cStr}</text>
+             <line x1="130" y1="79" x2="205" y2="79" stroke="#0f172a" stroke-width="2"/>`;
+
+        const fbBranch = isInt
+          ? `<polyline points="164,79 164,42 228,42" fill="none" stroke="#059669" stroke-width="2"/>
+             <line x1="228" y1="32" x2="228" y2="52" stroke="#059669" stroke-width="2.6"/>
+             <line x1="236" y1="32" x2="236" y2="52" stroke="#059669" stroke-width="2.6"/>
+             <text x="232" y="65" text-anchor="middle" fill="#059669" font-family="monospace" font-size="8.5" font-weight="bold">Cf=${cStr}</text>
+             <polyline points="236,42 318,42 318,98" fill="none" stroke="#059669" stroke-width="2"/>
+             ${state.compOn ? `<polyline points="164,42 164,16 205,16" fill="none" stroke="#d97706" stroke-width="1.6"/>
+             <rect x="205" y="8" width="54" height="16" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+             <text x="232" y="20" text-anchor="middle" fill="#b45309" font-family="monospace" font-size="8.5" font-weight="bold">Rf=${state.Rf_k.toFixed(0)}k</text>
+             <polyline points="259,16 318,16 318,42" fill="none" stroke="#d97706" stroke-width="1.6"/>` : `<text x="232" y="18" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="8.5" font-weight="bold">Rf OPEN (Ideal)</text>`}`
+          : `<polyline points="164,79 164,42 205,42" fill="none" stroke="#059669" stroke-width="2"/>
+             <rect x="205" y="34" width="54" height="16" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+             <text x="232" y="63" text-anchor="middle" fill="#059669" font-family="monospace" font-size="8.5" font-weight="bold">Rf=${state.Rf_k.toFixed(0)}k</text>
+             <polyline points="259,42 318,42 318,98" fill="none" stroke="#059669" stroke-width="2"/>
+             ${state.compOn ? `<polyline points="164,42 164,16 228,16" fill="none" stroke="#d97706" stroke-width="1.6"/>
+             <line x1="228" y1="8" x2="228" y2="24" stroke="#d97706" stroke-width="2.2"/>
+             <line x1="235" y1="8" x2="235" y2="24" stroke="#d97706" stroke-width="2.2"/>
+             <text x="266" y="19" fill="#b45309" font-family="monospace" font-size="8" font-weight="bold">Cf 1nF</text>
+             <polyline points="235,16 318,16 318,42" fill="none" stroke="#d97706" stroke-width="1.6"/>` : `<text x="232" y="18" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="8.5" font-weight="bold">Uncompensated</text>`}`;
+
+        document.getElementById("liveSvgBox").innerHTML = `
+          <svg viewBox="0 0 460 185" width="100%" height="182">
+            <polygon points="205,58 205,138 286,98" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+            <text x="215" y="84" fill="#dc2626" font-size="13" font-weight="bold">−</text>
+            <text x="215" y="122" fill="#059669" font-size="13" font-weight="bold">+</text>
+            <text x="236" y="102" fill="#3730a3" font-size="10" font-weight="bold">741</text>
+            <!-- Input Source -->
+            <circle cx="40" cy="116" r="15" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+            <text x="40" y="120" text-anchor="middle" fill="#3730a3" font-size="9" font-weight="bold">V_in</text>
+            <polyline points="40,101 40,79 84,79" fill="none" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="40" y1="131" x2="40" y2="164" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="30" y1="164" x2="50" y2="164" stroke="#0f172a" stroke-width="2"/>
+            ${inputBranch}
+            ${fbBranch}
+            <!-- Pin 3 GND -->
+            <polyline points="205,117 164,117 164,164" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="154" y1="164" x2="174" y2="164" stroke="#0f172a" stroke-width="2"/>
+            <!-- Output & Live Badges -->
+            <line x1="286" y1="98" x2="355" y2="98" stroke="#0284c7" stroke-width="2.2"/>
+            <rect x="355" y="85" width="94" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="402" y="102" text-anchor="middle" fill="#0284c7" font-family="monospace" font-size="9.5" font-weight="bold">${state.sim.voutPP.toFixed(2)}Vpp</text>
+            <rect x="355" y="24" width="94" height="22" rx="5" fill="#ecfdf5" stroke="#059669"/>
+            <text x="402" y="39" text-anchor="middle" fill="#065f46" font-family="monospace" font-size="9" font-weight="bold">±${state.Vcc}V Rails</text>
+          </svg>
+        `;
+      }
+
+      function updateAll() {
+        document.getElementById("lblVin").textContent = state.vinPk.toFixed(1) + " Vp";
+        document.getElementById("rngVin").value = state.vinPk; document.getElementById("numVin").value = state.vinPk.toFixed(1);
+        document.getElementById("lblFreq").textContent = formatFreq(state.freqHz);
+        document.getElementById("lblR1").textContent = state.R1_k.toFixed(1) + " kΩ";
+        document.getElementById("rngR1").value = state.R1_k; document.getElementById("numR1").value = state.R1_k.toFixed(1);
+        document.getElementById("lblRf").textContent = state.Rf_k.toFixed(0) + " kΩ";
+        document.getElementById("rngRf").value = state.Rf_k; document.getElementById("numRf").value = state.Rf_k.toFixed(0);
+        document.getElementById("lblC").textContent = `${(state.C_F * 1e6).toFixed(3)} µF (${(state.C_F * 1e9).toFixed(1)} nF)`;
+        document.getElementById("lblVcc").textContent = "±" + state.Vcc.toFixed(1) + " V";
+        document.getElementById("rngVcc").value = state.Vcc; document.getElementById("numVcc").value = state.Vcc.toFixed(0);
+        document.getElementById("lblComp").innerHTML = state.mode === "int"
+          ? "Practical R<sub>f</sub> Connected (Limit DC Offset)"
+          : "Practical R<sub>1</sub> &amp; C<sub>f</sub> Compensation ON";
+
+        state.sim = solveTimeDomain();
+        const s = state.sim;
+
+        // Status Banner
+        const ban = document.getElementById("statusBanner");
+        const stT = document.getElementById("statusTitle");
+        const stS = document.getElementById("statusSub");
+        const stB = document.getElementById("statusBadge");
+        ban.className = "status-banner" + (s.regType === "danger" ? " danger" : (s.regType === "warn" ? " warn" : ""));
+        stB.textContent = s.regime.toUpperCase();
+        stB.className = "badge " + (s.regType === "danger" ? "badge-danger" : (s.regType === "warn" ? "badge-warn" : "badge-ok"));
+
+        if (s.regType === "danger" && !state.compOn && state.mode === "int") {
+          stT.textContent = "⚠ IDEAL INTEGRATOR DC OFFSET SATURATION (Connect R_f!)";
+        } else if (s.railClipped) {
+          stT.textContent = "⚠ OUTPUT RAIL SATURATION CLIPPING (±V_sat Reached)";
+        } else if (s.slewLimited) {
+          stT.textContent = "⚠ SLEW-RATE LIMITED (0.6 V/µs μA741 Limit Active)";
+        } else if (state.mode === "int") {
+          stT.textContent = s.regType === "ok" ? "✓ VALID INTEGRATION ZONE (f ≫ f_a)" : "⚠ BELOW BREAK FREQUENCY f_a (Acts as Inverting Amp)";
+        } else {
+          stT.textContent = s.regType === "ok" ? "✓ VALID DIFFERENTIATION ZONE (f ≤ f_b/2)" : "⚠ ABOVE BREAK FREQUENCY f_b (High-Freq Noise Roll-Off)";
+        }
+        stS.textContent = `f_a = ${formatFreq(s.tf.fa)} | f_b = ${formatFreq(s.tf.fb)} | τ = ${formatTau(s.tau)} | Phase = ${s.tf.phaseDeg.toFixed(1)}°`;
+
+        // 6 Readout Cards
+        document.getElementById("mVinPP").textContent  = (state.vinPk * 2).toFixed(2) + " Vpp";
+        document.getElementById("mVoutPP").textContent = s.voutPP.toFixed(2) + " Vpp";
+        document.getElementById("mGain").textContent   = `${s.tf.mag.toFixed(2)}× (${s.tf.dB.toFixed(1)}dB)`;
+        document.getElementById("mFafb").textContent   = `${formatFreq(s.tf.fa)} / ${formatFreq(s.tf.fb)}`;
+        document.getElementById("mTau").textContent    = formatTau(s.tau);
+        document.getElementById("mRegime").textContent = s.regime;
+
+        renderLiveSVG();
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab4").classList.contains("active")) renderNotebook();
+      }
+
+      // Bind Controls
+      document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+        state.mode = b.dataset.m;
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        if (state.mode === "int") { state.R1_k = 10.0; state.Rf_k = 100.0; }
+        else { state.R1_k = 1.0; state.Rf_k = 10.0; }
+        updateAll();
+      }));
+      document.querySelectorAll(".wave-btn").forEach(b => b.addEventListener("click", () => {
+        state.wave = b.dataset.w;
+        document.querySelectorAll(".wave-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        updateAll();
+      }));
+
+      // 4 Quick Presets
+      document.getElementById("preIntSq").addEventListener("click", () => {
+        state.mode = "int"; state.wave = "square"; state.vinPk = 2.0; state.freqHz = 1500; state.R1_k = 10; state.Rf_k = 100; state.C_F = 1e-8; state.compOn = true;
+        syncPresetUI(); showToast("Loaded Integrator: Square → Triangle (1.5 kHz).");
+      });
+      document.getElementById("preIntSin").addEventListener("click", () => {
+        state.mode = "int"; state.wave = "sine"; state.vinPk = 2.0; state.freqHz = 1600; state.R1_k = 10; state.Rf_k = 100; state.C_F = 1e-8; state.compOn = true;
+        syncPresetUI(); showToast("Loaded Integrator: Sine → +90° Shifted Cosine.");
+      });
+      document.getElementById("preDiffTri").addEventListener("click", () => {
+        state.mode = "diff"; state.wave = "triangle"; state.vinPk = 2.0; state.freqHz = 1000; state.R1_k = 1; state.Rf_k = 10; state.C_F = 1e-8; state.compOn = true;
+        syncPresetUI(); showToast("Loaded Differentiator: Triangle → Inverted Square (1 kHz).");
+      });
+      document.getElementById("preDiffSq").addEventListener("click", () => {
+        state.mode = "diff"; state.wave = "square"; state.vinPk = 1.0; state.freqHz = 1000; state.R1_k = 1; state.Rf_k = 10; state.C_F = 1e-8; state.compOn = true;
+        syncPresetUI(); showToast("Loaded Differentiator: Square → Exponential Spikes.");
+      });
+
+      function syncPresetUI() {
+        document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("active", x.dataset.m === state.mode));
+        document.querySelectorAll(".wave-btn").forEach(x => x.classList.toggle("active", x.dataset.w === state.wave));
+        document.getElementById("rngFreqLog").value = Math.log10(state.freqHz).toFixed(3);
+        document.getElementById("rngCLog").value = Math.log10(state.C_F).toFixed(2);
+        document.getElementById("chkComp").checked = state.compOn;
+        updateAll();
+      }
+
+      function bindPair(rngId, numId, key, min, max) {
+        const r = document.getElementById(rngId), n = document.getElementById(numId);
+        r.addEventListener("input", () => { state[key] = parseFloat(r.value); updateAll(); });
+        n.addEventListener("change", () => { state[key] = Math.min(max, Math.max(min, parseFloat(n.value) || min)); updateAll(); });
+      }
+      bindPair("rngVin", "numVin", "vinPk", 0.2, 5.0);
+      bindPair("rngR1", "numR1", "R1_k", 0.5, 50.0);
+      bindPair("rngRf", "numRf", "Rf_k", 1, 200);
+      bindPair("rngVcc", "numVcc", "Vcc", 5, 18);
+      document.getElementById("rngFreqLog").addEventListener("input", e => { state.freqHz = Math.pow(10, parseFloat(e.target.value)); updateAll(); });
+      document.getElementById("rngCLog").addEventListener("input", e => { state.C_F = Math.pow(10, parseFloat(e.target.value)); updateAll(); });
+      document.getElementById("chkComp").addEventListener("change", e => { state.compOn = e.target.checked; updateAll(); });
+      document.getElementById("chkCh1").addEventListener("change", e => { state.showCh1 = e.target.checked; });
+      document.getElementById("chkCh2").addEventListener("change", e => { state.showCh2 = e.target.checked; });
+      document.getElementById("chkAutoCh2").addEventListener("change", e => { state.autoCh2 = e.target.checked; });
+      document.getElementById("btnPauseCro").addEventListener("click", () => {
+        state.croPaused = !state.croPaused;
+        document.getElementById("btnPauseCro").textContent = state.croPaused ? "▶ Run" : "⏸ Pause";
+      });
+      document.getElementById("btnReset").addEventListener("click", () => { document.getElementById("preIntSq").click(); });
+
+      // Dual-Channel Live CRO
+      function drawScope() {
+        const canvas = document.getElementById("croCanvas");
+        if (!canvas || !document.getElementById("tab2").classList.contains("active")) {
+          requestAnimationFrame(drawScope);
+          return;
+        }
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        for (let j = 1; j < 8; j++) { const y = (h/8)*j; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const s = state.sim;
+        const N = s.vinArr.length;
+        if (!state.croPaused) state.phaseAnim = (state.phaseAnim + 3) % (N / 2);
+        const shift = Math.floor(state.phaseAnim);
+
+        const ch1Scale = (h * 0.22) / Math.max(0.2, state.vinPk);
+        const ch2Pk = Math.max(Math.abs(s.vMax), Math.abs(s.vMin), 0.2);
+        const ch2Scale = state.autoCh2 ? (h * 0.36) / ch2Pk : (h * 0.38) / Math.max(10, s.Vsat);
+
+        // CH1: Input Vin (Cyan)
+        if (state.showCh1) {
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for (let i = 0; i < N; i += 2) {
+            const idx = (i + shift) % N;
+            const px = (i / (N - 1)) * w;
+            const py = h / 2 - s.vinArr[idx] * ch1Scale;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // CH2: Output Vout (Emerald)
+        if (state.showCh2) {
+          ctx.strokeStyle = s.railClipped ? "#f87171" : "#34d399"; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let i = 0; i < N; i += 2) {
+            const idx = (i + shift) % N;
+            const px = (i / (N - 1)) * w;
+            const py = h / 2 - s.voutArr[idx] * ch2Scale;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#38bdf8"; ctx.fillText(`CH1 Vin (${state.wave}): ${(state.vinPk*2).toFixed(1)} Vpp`, 10, 17);
+        ctx.fillStyle = "#34d399"; ctx.fillText(`CH2 Vout: ${s.voutPP.toFixed(2)} Vpp`, 215, 17);
+        ctx.fillStyle = "#94a3b8"; ctx.fillText(`f = ${formatFreq(state.freqHz)}`, w - 95, 17);
+
+        requestAnimationFrame(drawScope);
+      }
+
+      // Observation Table & CSV Export
+      function renderObs() {
+        document.getElementById("obsBody").innerHTML = state.obs.length === 0
+          ? '<tr><td colspan="7" style="text-align:center; color:var(--text-light);">Click "+ Record Reading" or "Auto-Sweep (100Hz–100kHz)".</td></tr>'
+          : state.obs.map(r => `
+            <tr>
+              <td>${r.m}</td><td>${r.w}</td><td class="mono">${formatFreq(r.f)}</td>
+              <td class="mono">${r.vin.toFixed(2)}V</td><td class="mono">${r.vout.toFixed(2)}V</td>
+              <td class="mono">${r.av.toFixed(2)}</td><td class="mono" style="font-weight:700;">${r.db.toFixed(1)}</td>
+            </tr>
+          `).join("");
+      }
+
+      document.getElementById("btnRecord").addEventListener("click", () => {
+        const s = state.sim;
+        state.obs.push({ m: state.mode === "int" ? "Integrator" : "Differentiator", w: state.wave, f: state.freqHz, vin: state.vinPk * 2, vout: s.voutPP, av: s.tf.mag, db: s.tf.dB });
+        renderObs(); showToast("Recorded reading to Observation Table.");
+      });
+
+      document.getElementById("btnSweep").addEventListener("click", () => {
+        state.obs = [];
+        [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].forEach(f => {
+          const tf = evalTransfer(state.mode, f, state.R1_k, state.Rf_k, state.C_F, state.compOn);
+          const voutEst = Math.min((state.Vcc - 1.5) * 2, state.vinPk * 2 * tf.mag);
+          state.obs.push({ m: state.mode === "int" ? "Integrator" : "Differentiator", w: "sine", f, vin: state.vinPk * 2, vout: voutEst, av: tf.mag, db: tf.dB });
+        });
+        renderObs(); showToast("Auto-swept 10 frequency points (100 Hz – 100 kHz).");
+      });
+
+      document.getElementById("btnClearTbl").addEventListener("click", () => { state.obs = []; renderObs(); });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        let csv = "Mode,Waveform,Freq (Hz),Vin_pp (V),Vout_pp (V),|Av|,Gain (dB)\n";
+        state.obs.forEach(r => csv += `${r.m},${r.w},${r.f},${r.vin.toFixed(2)},${r.vout.toFixed(3)},${r.av.toFixed(3)},${r.db.toFixed(2)}\n`);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "BE_Exp11_Integrator_Differentiator.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported BE_Exp11_Integrator_Differentiator.csv");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. TAB 3: HIGH-DPI SEMI-LOG BODE MAGNITUDE & PHASE PLOTS (10Hz – 1MHz)
+         ----------------------------------------------------------------------- */
+      function drawBodePlot() {
+        const canvas = document.getElementById("bodeCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 20, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const logMin = 1.0, logMax = 6.0, yMin = -40, yMax = 40;
+        const xToPx = lf => padL + ((lf - logMin) / (logMax - logMin)) * pw;
+        const yToPx = db => padT + ph - ((Math.max(yMin, Math.min(yMax, db)) - yMin) / (yMax - yMin)) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Shaded Valid Operating Zone
+        const tf = state.sim.tf;
+        const pxFa = xToPx(Math.max(logMin, Math.min(logMax, Math.log10(Math.max(10, tf.fa)))));
+        const pxFb = xToPx(Math.max(logMin, Math.min(logMax, Math.log10(Math.max(10, tf.fb)))));
+        ctx.fillStyle = isDark ? "rgba(16, 185, 129, 0.10)" : "rgba(5, 150, 105, 0.08)";
+        if (state.mode === "int") ctx.fillRect(pxFa, padT, w - padR - pxFa, ph);
+        else ctx.fillRect(padL, padT, pxFb - padL, ph);
+
+        // Grid
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        [10, 100, 1000, 10000, 100000, 1000000].forEach(f => {
+          const px = xToPx(Math.log10(f));
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(formatFreq(f), px, h - padB + 15);
+        });
+        for (let db = yMin; db <= yMax; db += 20) {
+          const py = yToPx(db);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(db + "dB", padL - 6, py + 4);
+        }
+
+        // Ideal Slope (Dashed Amber)
+        ctx.strokeStyle = "#f59e0b"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const lf = logMin + (i / 100) * (logMax - logMin);
+          const f = Math.pow(10, lf);
+          const idealMag = state.mode === "int" ? (tf.fb / f) : (f / tf.fa);
+          const px = xToPx(lf), py = yToPx(20 * Math.log10(Math.max(1e-6, idealMag)));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Practical Curve (Solid Indigo)
+        ctx.strokeStyle = isDark ? "#818cf8" : "#4f46e5"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const lf = logMin + (i / 120) * (logMax - logMin);
+          const r = evalTransfer(state.mode, Math.pow(10, lf), state.R1_k, state.Rf_k, state.C_F, state.compOn);
+          const px = xToPx(lf), py = yToPx(r.dB);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Vertical fa & fb markers
+        ctx.strokeStyle = "#dc2626"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pxFa, padT); ctx.lineTo(pxFa, h - padB);
+        ctx.moveTo(pxFb, padT); ctx.lineTo(pxFb, h - padB);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#dc2626"; ctx.font = "bold 9.5px monospace";
+        ctx.textAlign = "left"; ctx.fillText("fa", pxFa + 3, padT + 12);
+        ctx.fillText("fb", pxFb + 3, padT + 24);
+
+        // Live Operating Dot
+        ctx.beginPath(); ctx.arc(xToPx(Math.log10(state.freqHz)), yToPx(tf.dB), 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#10b981"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      function drawPhasePlot() {
+        const canvas = document.getElementById("phaseCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const gridCol = isDark ? "#1e293b" : "#e2e8f0", textCol = isDark ? "#cbd5e1" : "#475569";
+        const padL = 52, padR = 20, padT = 28, padB = 40;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const logMin = 1.0, logMax = 6.0;
+        const yMin = state.mode === "int" ? 0 : -270;
+        const yMax = state.mode === "int" ? 190 : -80;
+        const xToPx = lf => padL + ((lf - logMin) / (logMax - logMin)) * pw;
+        const yToPx = deg => padT + ph - ((Math.max(yMin, Math.min(yMax, deg)) - yMin) / (yMax - yMin)) * ph;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.font = "10px monospace"; ctx.fillStyle = textCol;
+        [10, 100, 1000, 10000, 100000, 1000000].forEach(f => {
+          const px = xToPx(Math.log10(f));
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, h - padB); ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillText(formatFreq(f), px, h - padB + 15);
+        });
+        const yTicks = state.mode === "int" ? [0, 45, 90, 135, 180] : [-270, -225, -180, -135, -90];
+        yTicks.forEach(deg => {
+          const py = yToPx(deg);
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(w - padR, py); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(deg + "°", padL - 6, py + 4);
+        });
+
+        ctx.strokeStyle = "#059669"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const lf = logMin + (i / 120) * (logMax - logMin);
+          const r = evalTransfer(state.mode, Math.pow(10, lf), state.R1_k, state.Rf_k, state.C_F, state.compOn);
+          const px = xToPx(lf), py = yToPx(r.phaseDeg);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live Operating Dot
+        const tf = state.sim.tf;
+        ctx.beginPath(); ctx.arc(xToPx(Math.log10(state.freqHz)), yToPx(tf.phaseDeg), 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      function drawTab3Plots() { drawBodePlot(); drawPhasePlot(); }
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab3").classList.contains("active")) drawTab3Plots();
+        if (document.getElementById("tab5").classList.contains("active")) drawFaultMiniCRO();
+      });
+
+      /* -----------------------------------------------------------------------
+         6. TAB 4: RULED HANDWRITTEN NOTEBOOK CALCULATIONS
+         ----------------------------------------------------------------------- */
+      function renderNotebook() {
+        const s = state.sim, tf = s.tf;
+        const isInt = state.mode === "int";
+        document.getElementById("notebookContent").innerHTML = `
+          <div class="nb-heading">Basic Electronics Exp. 11: μA741 Practical ${isInt ? "Integrator" : "Differentiator"} — Calculations</div>
+          <div class="nb-step">
+            <div class="nb-step-title">1. Break Frequencies (f<sub>a</sub>, f<sub>b</sub>) &amp; Time Constant (τ):</div>
+            <div class="nb-eq">
+              ${isInt
+                ? `f_a = 1 / (2π · R_f · C_f) = <span class="nb-box">${formatFreq(tf.fa)}</span>  (Lower integration limit)<br/>f_b = 1 / (2π · R_1 · C_f) = <span class="nb-box">${formatFreq(tf.fb)}</span>  (Unity-gain frequency)<br/>Time Constant τ = R_1 · C_f = <strong>${formatTau(s.tau)}</strong>`
+                : `f_a = 1 / (2π · R_f · C_1) = <span class="nb-box">${formatFreq(tf.fa)}</span>  (Unity-gain frequency)<br/>f_b = 1 / (2π · R_1 · C_1) = <span class="nb-box">${formatFreq(tf.fb)}</span>  (Upper differentiation limit)<br/>Time Constant τ = R_f · C_1 = <strong>${formatTau(s.tau)}</strong>`}
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">2. Operating Regime &amp; Waveform Transformation (f = ${formatFreq(state.freqHz)}, Input: ${state.wave}):</div>
+            <div class="nb-eq">
+              Measured Output V_out(p-p) = <span class="nb-box ${s.regType==='ok'?'':'warn'}">${s.voutPP.toFixed(2)} Vpp (${s.regime})</span><br/>
+              Closed-Loop Gain |H(f)| = <strong>${tf.mag.toFixed(2)} V/V (${tf.dB.toFixed(2)} dB)</strong>,  Phase = <strong>${tf.phaseDeg.toFixed(1)}°</strong>
+            </div>
+          </div>
+          <div class="nb-step">
+            <div class="nb-step-title">3. Rail Saturation &amp; Slew-Rate Check (±V<sub>CC</sub> = ±${state.Vcc}V → ±V<sub>sat</sub> = ±${s.Vsat.toFixed(1)}V, SR = 0.6 V/µs):</div>
+            <div class="nb-eq">
+              Rail Clipping: <span class="nb-box ${s.railClipped?'warn':''}">${s.railClipped ? 'YES — Output clipped at ±'+s.Vsat.toFixed(1)+'V' : 'NO — Within ±'+s.Vsat.toFixed(1)+'V rails'}</span><br/>
+              Slew-Rate Limiting: <span class="nb-box ${s.slewLimited?'warn':''}">${s.slewLimited ? 'YES — Exceeds 0.6 V/µs' : 'NO — Clean edge fidelity'}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. TAB 5: 6-MODE FAULT INJECTION & DIAGNOSTIC QUIZ
+         ----------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          title: "1. Open R_f in Integrator (DC Offset Saturation)",
+          symptom: "Practical Integrator (Square wave 2 Vp, 1.5 kHz). Instead of a centered triangular wave, the output drifts and permanently saturates against the −13.5 V rail.",
+          fType: "dc_sat",
+          options: ["Feedback resistor R_f is open-circuited (DC offset integrates to rail)", "Feedback capacitor C_f is shorted", "Input frequency is too high", "Pin 7 (+V_CC) is disconnected"],
+          ans: 0,
+          explain: "Correct! Without R_f in parallel with C_f, the μA741's 2 mV DC input offset integrates continuously until the output slams into ±V_sat."
+        },
+        {
+          title: "2. Shorted C_f in Integrator",
+          symptom: "Practical Integrator (Square wave 2 Vp, 1.5 kHz). The CRO shows a completely flat 0.00 V output line despite a valid input signal.",
+          fType: "flat0",
+          options: ["Open R_f resistor", "Shorted feedback capacitor C_f (ties Pin 6 to virtual ground)", "Missing −V_EE supply rail", "Operating frequency too low"],
+          ans: 1,
+          explain: "Correct! A shorted C_f directly connects Pin 6 (V_out) to Pin 2 (virtual ground = 0 V), clamping the output to 0.00 V."
+        },
+        {
+          title: "3. Operating Frequency f ≪ f_a in Integrator",
+          symptom: "Practical Integrator (f_a = 159 Hz, Square wave at f = 30 Hz). Instead of a triangular wave, the output is a large inverted square wave!",
+          fType: "inv_sq",
+          options: ["Shorted C_f capacitor", "Operating frequency f ≪ f_a (C_f acts open; circuit acts as Inverting Amp)", "Open C_1 capacitor", "Slew-rate distortion"],
+          ans: 1,
+          explain: "Correct! When f ≪ f_a, X_Cf ≫ R_f so the circuit behaves as a simple inverting amplifier with gain −R_f/R_1 instead of an integrator."
+        },
+        {
+          title: "4. Missing −V_EE Supply Rail (Pin 4 Open)",
+          symptom: "Practical Integrator (Triangle output expected). The positive peaks of the triangular wave appear normally, but the negative half is clipped flat at ~0 V.",
+          fType: "half_clip",
+          options: ["Missing −V_EE supply rail on Pin 4", "Open R_f resistor", "Shorted C_f capacitor", "Open C_1 capacitor"],
+          ans: 0,
+          explain: "Correct! Without −15 V on Pin 4, the μA741 output stage cannot swing negative, clipping the entire negative half-cycle near 0 V."
+        },
+        {
+          title: "5. Open Input Capacitor C_1 in Differentiator",
+          symptom: "Practical Differentiator (Triangle wave 2 Vp, 1 kHz). The output on the CRO is a flat 0.00 V line across all frequencies.",
+          fType: "flat0",
+          options: ["Slew-rate distortion", "Open R_f resistor", "Open input capacitor C_1 (blocks AC signal path)", "Missing −V_EE supply"],
+          ans: 2,
+          explain: "Correct! An open C_1 completely breaks the input path to Pin 2, leaving V_out = 0.00 V."
+        },
+        {
+          title: "6. Slew-Rate Distortion at High Frequency/Amplitude",
+          symptom: "Practical Differentiator (Square wave 3 Vp, 40 kHz). Instead of sharp vertical edges, the output spikes have noticeably slanted ramps limited to 0.6 V/µs.",
+          fType: "slew",
+          options: ["Open C_1 capacitor", "Shorted C_f capacitor", "Slew-rate limiting of IC μA741 (SR = 0.6 V/µs)", "Operating frequency f ≪ f_a"],
+          ans: 2,
+          explain: "Correct! At 40 kHz with high amplitude, the required edge slope exceeds μA741's 0.6 V/µs slew rate, slanting the output edges."
+        }
+      ];
+
+      const faultSel = document.getElementById("faultSelector");
+      QUIZ.forEach((q, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fault-pill" + (idx === 0 ? " active" : "");
+        b.dataset.idx = idx;
+        b.innerHTML = `<div class="fault-radio"></div><div><div style="font-weight:700; font-size:0.81rem;">${q.title}</div></div>`;
+        b.addEventListener("click", () => { state.activeFaultIdx = idx; renderFaultScenario(); });
+        faultSel.appendChild(b);
+      });
+
+      function drawFaultMiniCRO() {
+        const canvas = document.getElementById("faultCroCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.fillStyle = "#090f1a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { const x = (w/10)*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+        const q = QUIZ[state.activeFaultIdx];
+        // Normal Expected (Dashed Emerald Triangle)
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.65)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const p = ((px / w) * 3) % 1;
+          const tri = p < 0.5 ? (1 - 4 * p) : (4 * p - 3);
+          const py = h / 2 - tri * (h * 0.28);
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Faulty Observed (Solid Orange)
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const p = ((px / w) * 3) % 1;
+          let y = 0;
+          if (q.fType === "dc_sat") y = -h * 0.36;
+          else if (q.fType === "flat0") y = 0;
+          else if (q.fType === "inv_sq") y = (p < 0.5 ? -1 : 1) * (h * 0.34);
+          else if (q.fType === "half_clip") {
+            const tri = p < 0.5 ? (1 - 4 * p) : (4 * p - 3);
+            y = Math.max(0, tri * (h * 0.28));
+          } else if (q.fType === "slew") {
+            const tri = p < 0.25 ? p * 4 : (p < 0.75 ? 2 - p * 4 : p * 4 - 4);
+            y = tri * (h * 0.22);
+          }
+          const py = h / 2 - y;
+          if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.font = "11px monospace";
+        ctx.fillStyle = "#34d399"; ctx.fillText("┅ Expected Normal Output", 10, 16);
+        ctx.fillStyle = "#f97316"; ctx.fillText("━ Observed Faulty Output", 195, 16);
+      }
+
+      function renderFaultScenario() {
+        const idx = state.activeFaultIdx;
+        const q = QUIZ[idx];
+        document.querySelectorAll(".fault-pill").forEach(p => {
+          const pi = parseInt(p.dataset.idx, 10);
+          p.classList.toggle("active", pi === idx);
+          p.classList.toggle("solved", state.solvedSet.has(pi));
+        });
+        document.getElementById("quizTitle").textContent = q.title;
+        document.getElementById("quizSymptom").textContent = q.symptom;
+        drawFaultMiniCRO();
+
+        const optWrap = document.getElementById("quizOptions");
+        optWrap.innerHTML = "";
+        const chosen = state.quizAnswers[idx];
+        q.options.forEach((txt, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "quiz-opt";
+          if (chosen !== undefined) {
+            if (oIdx === q.ans) b.classList.add("correct");
+            else if (oIdx === chosen) b.classList.add("wrong");
+          }
+          b.textContent = String.fromCharCode(65 + oIdx) + ". " + txt;
+          b.addEventListener("click", () => {
+            state.quizAnswers[idx] = oIdx;
+            if (oIdx === q.ans) state.solvedSet.add(idx);
+            const sc = state.solvedSet.size;
+            document.getElementById("quizScoreBadge").textContent = `Score: ${sc} / 6`;
+            document.getElementById("tabQuizLbl").textContent = `Fault Quiz (${sc}/6)`;
+            renderFaultScenario();
+          });
+          optWrap.appendChild(b);
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        if (chosen === undefined) fb.textContent = "";
+        else if (chosen === q.ans) { fb.style.color = "var(--emerald)"; fb.textContent = "✓ " + q.explain; }
+        else { fb.style.color = "var(--red)"; fb.textContent = "✗ Incorrect. Re-check the Mini-CRO waveform and symptom description above."; }
+      }
+
+      document.getElementById("btnPrevFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx - 1 + QUIZ.length) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnNextFault").addEventListener("click", () => {
+        state.activeFaultIdx = (state.activeFaultIdx + 1) % QUIZ.length;
+        renderFaultScenario();
+      });
+      document.getElementById("btnResetQuiz").addEventListener("click", () => {
+        state.quizAnswers = {}; state.solvedSet.clear();
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / 6";
+        document.getElementById("tabQuizLbl").textContent = "Fault Quiz (0/6)";
+        renderFaultScenario(); showToast("Quiz reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. INITIALIZE
+         ----------------------------------------------------------------------- */
+      updateAll();
+      renderObs();
+      renderNotebook();
+      renderFaultScenario();
+      drawScope();
+    });
+  </script>
+</body>
+</html>
